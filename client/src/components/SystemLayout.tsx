@@ -54,6 +54,7 @@ const menuConfig: MenuItem[] = [
     label: '系統管理',
     key: 'system',
     subItems: [
+      { label: '薪資管理', href: '/salary' },
       { label: '費用報表', href: '/reports' },
       { label: '系統設置', href: '/settings' },
       { label: '數據管理', href: '/settings' },
