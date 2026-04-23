@@ -17,6 +17,7 @@ import {
   calculateOvertimePay,
   LABOR_LAW_2026,
 } from '@/lib/holidays';
+import { openPayslipPreview, generatePayslipPDF, PayslipData } from '@/lib/payslip';
 
 interface Employee {
   id: string;
@@ -262,6 +263,62 @@ export default function SalaryManagement() {
     toast.success('已匯出CSV');
   };
 
+  // 生成薪資單數據
+  const generatePayslipData = (salary: any): PayslipData => {
+    return {
+      companyName: '統一超商股份有限公司',
+      employeeId: salary.employeeId,
+      employeeName: salary.employeeName,
+      position: salary.position,
+      department: user?.department || '總部',
+      payslipNo: `PAY-${salary.employeeId}-${salary.period.replace('-', '')}`,
+      payslipDate: new Date().toLocaleDateString('zh-TW'),
+      period: salary.period,
+      periodStart: `${salary.period}-01`,
+      periodEnd: `${salary.period}-${new Date(Number(salary.period.split('-')[0]), Number(salary.period.split('-')[1]), 0).getDate()}`,
+      specialBonus: 0,
+      hourlyWage: salary.baseSalary,
+      holidayAllowance: salary.holidayPay,
+      baseSalary: salary.baseSalary,
+      overtimePay: salary.overtimePay,
+      holidayPay: salary.holidayPay,
+      healthInsurance: salary.healthInsurance,
+      laborInsurance: salary.laborInsurance,
+      employmentInsurance: 0,
+      welfareContribution: 0,
+      retirementContribution: 0,
+      specialLeaveHours: 0,
+      overtimeHours: salary.overtimeHours,
+      holidayHours: 0,
+      dailyShiftHours: salary.regularHours,
+      companyBenefits: 0,
+      specialLeaveCarryover: 0,
+      remainingSpecialLeave: 0,
+      remainingCompDay: 0,
+      grossIncome: salary.baseSalary + salary.overtimePay + salary.holidayPay,
+      incomeTax: 0,
+      totalDeductions: salary.deductions,
+      netSalary: salary.netSalary,
+      workDays: salary.workDays,
+      totalHours: salary.totalHours,
+      regularHours: salary.regularHours,
+    };
+  };
+
+  // 預覽薪資單
+  const previewPayslip = (salary: any) => {
+    const data = generatePayslipData(salary);
+    openPayslipPreview(data);
+    toast.success('已開啟薪資單預覽');
+  };
+
+  // 匯出薪資單PDF
+  const exportPayslipPDF = (salary: any) => {
+    const data = generatePayslipData(salary);
+    generatePayslipPDF(data, `薪資單_${salary.employeeName}_${salary.period}.html`);
+    toast.success('已匯出薪資單');
+  };
+
   // 列印薪資條
   const printPayslip = (salary: any) => {
     const storeName = user?.department || '總部';
@@ -416,7 +473,8 @@ export default function SalaryManagement() {
                       <td className="border border-[#999] px-2 py-1 text-right font-bold bg-[#ffffcc]">${s.netSalary.toLocaleString()}</td>
                       <td className="border border-[#999] px-2 py-1 text-center">
                         <div className="flex gap-1 justify-center">
-                          <button onClick={() => setShowPayslip(s.employeeId)} className="text-[10px] bg-[#4a6fa5] text-white px-2 py-0.5 rounded-sm hover:bg-[#3a5f95]">明細</button>
+                            <button onClick={() => previewPayslip(s)} className="text-[10px] bg-[#4a6fa5] text-white px-2 py-0.5 rounded-sm hover:bg-[#3a5f95]">預覽</button>
+                          <button onClick={() => exportPayslipPDF(s)} className="text-[10px] bg-[#28a745] text-white px-2 py-0.5 rounded-sm hover:bg-[#218838]">匯出</button>
                           <button onClick={() => printPayslip(s)} className="text-[10px] bg-[#6c757d] text-white px-2 py-0.5 rounded-sm hover:bg-[#5a6268]">列印</button>
                         </div>
                       </td>
