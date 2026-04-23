@@ -12,6 +12,7 @@ import Employees from "./pages/Employees";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import InsuranceQuery from "./pages/InsuranceQuery";
+import LeaveManagement from "./pages/LeaveManagement";
 
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path={"/reports"} component={Reports} />
       <Route path={"/settings"} component={Settings} />
       <Route path={"/insurance-query"} component={InsuranceQuery} />
+      <Route path={"/leave-management"} component={LeaveManagement} />
       <Route path={"/"} component={Login} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

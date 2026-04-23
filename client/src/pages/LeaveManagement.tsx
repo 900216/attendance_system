@@ -1,0 +1,476 @@
+/**
+ * 休假管理頁面 - 仿原始考勤管理系統風格
+ * 功能：特代休、病假、事假、公出、喪假、生理假
+ * 正職超時8小時轉代休功能、代休累積計算
+ */
+import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { localStorage_util } from '@/lib/storage';
+import SystemLayout from '@/components/SystemLayout';
+import { toast } from 'sonner';
+
+interface Employee {
+  id: string;
+  name: string;
+  position: string;
+  employeeType: '正職' | '時薪制';
+  compDayBalance: number;
+  status: 'active' | 'inactive';
+}
+
+interface LeaveRecord {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  leaveType: string;
+  startDate: string;
+  endDate: string;
+  hours: number;
+  reason: string;
+  status: '待審核' | '已核准' | '已駁回';
+  createdAt: string;
+}
+
+interface OvertimeRecord {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  date: string;
+  scheduledHours: number;
+  actualHours: number;
+  overtimeHours: number;
+  convertedToCompDay: boolean;
+  compDayHours: number;
+}
+
+const LEAVE_TYPES = [
+  { value: '特代休', label: '特代休', color: 'bg-[#007bff]' },
+  { value: '病假', label: '病假', color: 'bg-[#dc3545]' },
+  { value: '事假', label: '事假', color: 'bg-[#ffc107]' },
+  { value: '公出', label: '公出', color: 'bg-[#28a745]' },
+  { value: '喪假', label: '喪假', color: 'bg-[#6c757d]' },
+  { value: '生理假', label: '生理假', color: 'bg-[#e83e8c]' },
+];
+
+type ViewMode = 'leave' | 'overtime' | 'compDay';
+
+export default function LeaveManagement() {
+  const [, setLocation] = useLocation();
+  const [user, setUser] = useState<any>(null);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
+  const [overtimeRecords, setOvertimeRecords] = useState<OvertimeRecord[]>([]);
+  const [viewMode, setViewMode] = useState<ViewMode>('leave');
+  const [showLeaveForm, setShowLeaveForm] = useState(false);
+  const [showOvertimeForm, setShowOvertimeForm] = useState(false);
+
+  const [leaveForm, setLeaveForm] = useState({
+    employeeId: '', leaveType: '特代休', startDate: new Date().toISOString().split('T')[0],
+    endDate: new Date().toISOString().split('T')[0], hours: 8, reason: '',
+  });
+
+  const [overtimeForm, setOvertimeForm] = useState({
+    employeeId: '', date: new Date().toISOString().split('T')[0],
+    scheduledHours: 8, actualHours: 10,
+  });
+
+  useEffect(() => {
+    const currentUser = localStorage_util.getUser();
+    if (!currentUser) { setLocation('/login'); return; }
+    setUser(currentUser);
+    const emps = JSON.parse(localStorage.getItem('employees') || '[]');
+    setEmployees(emps);
+    setLeaveRecords(JSON.parse(localStorage.getItem('leave_records') || '[]'));
+    setOvertimeRecords(JSON.parse(localStorage.getItem('overtime_records') || '[]'));
+  }, [setLocation]);
+
+  const saveLeaveRecords = (data: LeaveRecord[]) => {
+    localStorage.setItem('leave_records', JSON.stringify(data));
+    setLeaveRecords(data);
+  };
+
+  const saveOvertimeRecords = (data: OvertimeRecord[]) => {
+    localStorage.setItem('overtime_records', JSON.stringify(data));
+    setOvertimeRecords(data);
+  };
+
+  const handleSubmitLeave = () => {
+    if (!leaveForm.employeeId) { toast.error('請選擇員工'); return; }
+    const emp = employees.find((e) => e.id === leaveForm.employeeId);
+    if (!emp) { toast.error('員工不存在'); return; }
+
+    // 如果是特代休，檢查餘額
+    if (leaveForm.leaveType === '特代休') {
+      if ((emp.compDayBalance || 0) < leaveForm.hours) {
+        toast.error(`代休餘額不足！目前餘額：${emp.compDayBalance || 0}小時，申請：${leaveForm.hours}小時`);
+        return;
+      }
+    }
+
+    const newRecord: LeaveRecord = {
+      id: Date.now().toString(), employeeId: leaveForm.employeeId,
+      employeeName: emp.name, leaveType: leaveForm.leaveType,
+      startDate: leaveForm.startDate, endDate: leaveForm.endDate,
+      hours: leaveForm.hours, reason: leaveForm.reason,
+      status: '待審核', createdAt: new Date().toISOString(),
+    };
+    saveLeaveRecords([...leaveRecords, newRecord]);
+    toast.success('請假申請已提交');
+    setShowLeaveForm(false);
+    setLeaveForm({ employeeId: '', leaveType: '特代休', startDate: new Date().toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0], hours: 8, reason: '' });
+  };
+
+  const handleApproveLeave = (id: string) => {
+    const record = leaveRecords.find((r) => r.id === id);
+    if (!record) return;
+
+    // 如果核准特代休，扣除代休餘額
+    if (record.leaveType === '特代休') {
+      const updatedEmps = employees.map((e) => {
+        if (e.id === record.employeeId) {
+          return { ...e, compDayBalance: (e.compDayBalance || 0) - record.hours };
+        }
+        return e;
+      });
+      localStorage.setItem('employees', JSON.stringify(updatedEmps));
+      setEmployees(updatedEmps);
+    }
+
+    const updated = leaveRecords.map((r) => r.id === id ? { ...r, status: '已核准' as const } : r);
+    saveLeaveRecords(updated);
+    toast.success('已核准');
+  };
+
+  const handleRejectLeave = (id: string) => {
+    const updated = leaveRecords.map((r) => r.id === id ? { ...r, status: '已駁回' as const } : r);
+    saveLeaveRecords(updated);
+    toast.success('已駁回');
+  };
+
+  const handleSubmitOvertime = () => {
+    if (!overtimeForm.employeeId) { toast.error('請選擇員工'); return; }
+    const emp = employees.find((e) => e.id === overtimeForm.employeeId);
+    if (!emp) { toast.error('員工不存在'); return; }
+    if (emp.employeeType !== '正職') { toast.error('僅正職人員可轉代休'); return; }
+
+    const overtime = overtimeForm.actualHours - overtimeForm.scheduledHours;
+    if (overtime <= 0) { toast.error('實際工時未超過排定工時'); return; }
+
+    const convertHours = overtime > 8 ? overtime - 8 : 0;
+    const compDayHours = overtime >= 8 ? overtime - 8 : 0;
+
+    // 超時8小時以上的部分轉代休
+    if (compDayHours > 0) {
+      const updatedEmps = employees.map((e) => {
+        if (e.id === overtimeForm.employeeId) {
+          return { ...e, compDayBalance: (e.compDayBalance || 0) + compDayHours };
+        }
+        return e;
+      });
+      localStorage.setItem('employees', JSON.stringify(updatedEmps));
+      setEmployees(updatedEmps);
+    }
+
+    const newRecord: OvertimeRecord = {
+      id: Date.now().toString(), employeeId: overtimeForm.employeeId,
+      employeeName: emp.name, date: overtimeForm.date,
+      scheduledHours: overtimeForm.scheduledHours, actualHours: overtimeForm.actualHours,
+      overtimeHours: overtime,
+      convertedToCompDay: compDayHours > 0, compDayHours,
+    };
+    saveOvertimeRecords([...overtimeRecords, newRecord]);
+    toast.success(compDayHours > 0 ? `已記錄加班，超時${compDayHours}小時已轉入代休` : '已記錄加班');
+    setShowOvertimeForm(false);
+    setOvertimeForm({ employeeId: '', date: new Date().toISOString().split('T')[0], scheduledHours: 8, actualHours: 10 });
+  };
+
+  const getCompDaySummary = () => {
+    return employees.filter((e) => e.employeeType === '正職').map((emp) => {
+      const totalEarned = overtimeRecords.filter((r) => r.employeeId === emp.id && r.convertedToCompDay).reduce((t, r) => t + r.compDayHours, 0);
+      const totalUsed = leaveRecords.filter((r) => r.employeeId === emp.id && r.leaveType === '特代休' && r.status === '已核准').reduce((t, r) => t + r.hours, 0);
+      return { ...emp, totalEarned, totalUsed, balance: emp.compDayBalance || 0 };
+    });
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case '待審核': return 'bg-[#fff3cd] text-[#856404] border border-[#ffc107]';
+      case '已核准': return 'bg-[#d4edda] text-[#155724] border border-[#28a745]';
+      case '已駁回': return 'bg-[#f8d7da] text-[#721c24] border border-[#dc3545]';
+      default: return '';
+    }
+  };
+
+  if (!user) return null;
+
+  return (
+    <SystemLayout activeMenu="scheduling" activeSubMenu="/leave-management">
+      <div className="max-w-full mx-auto">
+        {/* 標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center justify-between">
+          <span className="text-sm font-bold">休假管理</span>
+          <div className="flex gap-2">
+            <button onClick={() => setViewMode('leave')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'leave' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>請假管理</button>
+            <button onClick={() => setViewMode('overtime')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'overtime' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>加班/轉代休</button>
+            <button onClick={() => setViewMode('compDay')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'compDay' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>代休餘額總覽</button>
+          </div>
+        </div>
+
+        {/* ===== 請假管理 ===== */}
+        {viewMode === 'leave' && (
+          <>
+            <div className="bg-[#f0f0f0] border border-[#999] border-t-0 px-3 py-2 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-[#333] font-bold">假別類型：</span>
+                {LEAVE_TYPES.map((lt) => (
+                  <span key={lt.value} className="flex items-center gap-1 text-[10px]">
+                    <span className={`inline-block w-2.5 h-2.5 rounded-sm ${lt.color}`}></span>
+                    <span className="text-[#333]">{lt.label}</span>
+                  </span>
+                ))}
+              </div>
+              <button onClick={() => setShowLeaveForm(true)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">+ 新增請假</button>
+            </div>
+
+            {showLeaveForm && (
+              <div className="bg-[#fffff0] border border-[#999] border-t-0 p-4">
+                <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
+                  <h3 className="text-xs font-bold text-[#333]">新增請假申請</h3>
+                </div>
+                <div className="grid grid-cols-3 gap-3 mb-3 text-[11px]">
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">員工 *</label>
+                    <select value={leaveForm.employeeId} onChange={(e) => setLeaveForm({...leaveForm, employeeId: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                      <option value="">請選擇</option>
+                      {employees.filter((e) => e.status === 'active').map((e) => <option key={e.id} value={e.id}>{e.name} ({e.id}) - {e.employeeType}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">假別 *</label>
+                    <select value={leaveForm.leaveType} onChange={(e) => setLeaveForm({...leaveForm, leaveType: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                      {LEAVE_TYPES.map((lt) => <option key={lt.value} value={lt.value}>{lt.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">時數</label>
+                    <input type="number" value={leaveForm.hours} onChange={(e) => setLeaveForm({...leaveForm, hours: Number(e.target.value)})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">開始日期</label>
+                    <input type="date" value={leaveForm.startDate} onChange={(e) => setLeaveForm({...leaveForm, startDate: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">結束日期</label>
+                    <input type="date" value={leaveForm.endDate} onChange={(e) => setLeaveForm({...leaveForm, endDate: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">事由</label>
+                    <input type="text" value={leaveForm.reason} onChange={(e) => setLeaveForm({...leaveForm, reason: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" placeholder="請輸入請假事由" />
+                  </div>
+                </div>
+                {leaveForm.leaveType === '特代休' && leaveForm.employeeId && (
+                  <div className="bg-[#e8f4fd] border border-[#b8daff] rounded-sm px-3 py-2 mb-3 text-[11px] text-[#004085]">
+                    目前代休餘額：{employees.find((e) => e.id === leaveForm.employeeId)?.compDayBalance || 0} 小時
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <button onClick={handleSubmitLeave} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">提交</button>
+                  <button onClick={() => setShowLeaveForm(false)} className="px-4 py-1 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+              <table className="w-full text-[11px] border-collapse">
+                <thead>
+                  <tr className="bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0]">
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">員工</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">假別</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">開始日期</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">結束日期</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">時數</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">事由</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">狀態</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {leaveRecords.length === 0 ? (
+                    <tr><td colSpan={8} className="border border-[#ccc] px-4 py-6 text-center text-[#999]">暫無請假記錄</td></tr>
+                  ) : (
+                    leaveRecords.map((r, idx) => {
+                      const lt = LEAVE_TYPES.find((t) => t.value === r.leaveType);
+                      return (
+                        <tr key={r.id} className={`hover:bg-[#e8f0ff] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.employeeName} ({r.employeeId})</td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                            <span className={`px-2 py-0.5 rounded-sm text-[10px] text-white font-medium ${lt?.color || 'bg-[#6c757d]'}`}>{r.leaveType}</span>
+                          </td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.startDate}</td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.endDate}</td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#333]">{r.hours}h</td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.reason || '-'}</td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                            <span className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${getStatusColor(r.status)}`}>{r.status}</span>
+                          </td>
+                          <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                            {r.status === '待審核' && (
+                              <div className="flex gap-1 justify-center">
+                                <button onClick={() => handleApproveLeave(r.id)} className="text-[10px] bg-[#28a745] text-white px-2 py-0.5 rounded-sm hover:bg-[#218838]">核准</button>
+                                <button onClick={() => handleRejectLeave(r.id)} className="text-[10px] bg-[#dc3545] text-white px-2 py-0.5 rounded-sm hover:bg-[#c82333]">駁回</button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {/* ===== 加班/轉代休 ===== */}
+        {viewMode === 'overtime' && (
+          <>
+            <div className="bg-[#f0f0f0] border border-[#999] border-t-0 px-3 py-2 flex items-center justify-between">
+              <span className="text-xs text-[#333] font-bold">正職考勤 - 超時8小時轉代休</span>
+              <button onClick={() => setShowOvertimeForm(true)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">+ 新增加班記錄</button>
+            </div>
+
+            <div className="bg-[#e8f4fd] border border-[#b8daff] border-t-0 px-3 py-2 text-[11px] text-[#004085]">
+              <strong>規則說明：</strong>正職人員當日實際工時超過排定工時8小時以上的部分，自動轉入代休餘額。例如排定8小時，實際工作12小時，超時4小時（12-8=4），其中超過8小時的部分（4小時）轉為代休。
+            </div>
+
+            {showOvertimeForm && (
+              <div className="bg-[#fffff0] border border-[#999] border-t-0 p-4">
+                <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
+                  <h3 className="text-xs font-bold text-[#333]">新增加班記錄</h3>
+                </div>
+                <div className="grid grid-cols-4 gap-3 mb-3 text-[11px]">
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">正職員工 *</label>
+                    <select value={overtimeForm.employeeId} onChange={(e) => setOvertimeForm({...overtimeForm, employeeId: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                      <option value="">請選擇</option>
+                      {employees.filter((e) => e.employeeType === '正職' && e.status === 'active').map((e) => <option key={e.id} value={e.id}>{e.name} ({e.id})</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">日期</label>
+                    <input type="date" value={overtimeForm.date} onChange={(e) => setOvertimeForm({...overtimeForm, date: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">排定工時</label>
+                    <input type="number" value={overtimeForm.scheduledHours} onChange={(e) => setOvertimeForm({...overtimeForm, scheduledHours: Number(e.target.value)})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-[#666] mb-1">實際工時</label>
+                    <input type="number" value={overtimeForm.actualHours} onChange={(e) => setOvertimeForm({...overtimeForm, actualHours: Number(e.target.value)})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  </div>
+                </div>
+                {overtimeForm.actualHours > overtimeForm.scheduledHours && (
+                  <div className="bg-[#fff3cd] border border-[#ffc107] rounded-sm px-3 py-2 mb-3 text-[11px] text-[#856404]">
+                    超時 {overtimeForm.actualHours - overtimeForm.scheduledHours} 小時
+                    {(overtimeForm.actualHours - overtimeForm.scheduledHours) > 0 && (
+                      <span className="ml-2 font-bold">
+                        → 轉代休 {overtimeForm.actualHours - overtimeForm.scheduledHours} 小時
+                      </span>
+                    )}
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <button onClick={handleSubmitOvertime} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">提交</button>
+                  <button onClick={() => setShowOvertimeForm(false)} className="px-4 py-1 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+              <table className="w-full text-[11px] border-collapse">
+                <thead>
+                  <tr className="bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0]">
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">員工</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">日期</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">排定工時</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">實際工時</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">超時</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">轉代休</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">代休時數</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {overtimeRecords.length === 0 ? (
+                    <tr><td colSpan={7} className="border border-[#ccc] px-4 py-6 text-center text-[#999]">暫無加班記錄</td></tr>
+                  ) : (
+                    overtimeRecords.map((r, idx) => (
+                      <tr key={r.id} className={`hover:bg-[#e8f0ff] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.employeeName} ({r.employeeId})</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.date}</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#333]">{r.scheduledHours}h</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#333]">{r.actualHours}h</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#cc0000] font-bold">{r.overtimeHours}h</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                          {r.convertedToCompDay ? <span className="text-[10px] bg-[#28a745] text-white px-2 py-0.5 rounded-sm">已轉換</span> : <span className="text-[10px] text-[#999]">-</span>}
+                        </td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#333]">{r.compDayHours > 0 ? `${r.compDayHours}h` : '-'}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {/* ===== 代休餘額總覽 ===== */}
+        {viewMode === 'compDay' && (
+          <>
+            <div className="bg-[#f0f0f0] border border-[#999] border-t-0 px-3 py-2">
+              <span className="text-xs text-[#333] font-bold">正職人員代休餘額總覽</span>
+            </div>
+            <div className="bg-[#e8f4fd] border border-[#b8daff] border-t-0 px-3 py-2 text-[11px] text-[#004085]">
+              代休餘額 = 累計加班轉代休時數 - 已使用特代休時數
+            </div>
+            <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+              <table className="w-full text-[11px] border-collapse">
+                <thead>
+                  <tr className="bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0]">
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">員工編號</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">姓名</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">職位</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">累計加班轉代休</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">已使用代休</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">代休餘額</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {getCompDaySummary().length === 0 ? (
+                    <tr><td colSpan={6} className="border border-[#ccc] px-4 py-6 text-center text-[#999]">暫無正職人員資料</td></tr>
+                  ) : (
+                    getCompDaySummary().map((emp, idx) => (
+                      <tr key={emp.id} className={`hover:bg-[#e8f0ff] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333] font-mono">{emp.id}</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{emp.name}</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{emp.position}</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#28a745] font-bold">{emp.totalEarned}h</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#dc3545] font-bold">{emp.totalUsed}h</td>
+                        <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#333] font-bold text-sm">{emp.balance}h</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
+          {viewMode === 'leave' && `請假記錄：共 ${leaveRecords.length} 筆`}
+          {viewMode === 'overtime' && `加班記錄：共 ${overtimeRecords.length} 筆`}
+          {viewMode === 'compDay' && `正職人員：共 ${getCompDaySummary().length} 位`}
+        </div>
+      </div>
+    </SystemLayout>
+  );
+}

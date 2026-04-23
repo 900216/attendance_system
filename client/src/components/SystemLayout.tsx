@@ -26,7 +26,7 @@ const menuConfig: MenuItem[] = [
     key: 'attendance',
     subItems: [
       { label: '簽到/簽退', href: '/attendance' },
-      { label: '出勤記錄查詢', href: '/attendance-query' },
+      { label: '出勤記錄查詢', href: '/attendance' },
       { label: '加退保作業後查詢', href: '/insurance-query' },
     ],
   },
@@ -34,9 +34,10 @@ const menuConfig: MenuItem[] = [
     label: '班表作業',
     key: 'scheduling',
     subItems: [
-      { label: '排班作業', href: '/scheduling' },
-      { label: '排班報表查詢', href: '/schedule-report' },
-      { label: '個人排班資料查詢', href: '/personal-schedule' },
+      { label: '安排班表', href: '/scheduling' },
+      { label: '開啟本週費用排班表', href: '/scheduling?tab=cost' },
+      { label: '列印本週班表', href: '/scheduling?tab=print' },
+      { label: '休假管理', href: '/leave-management' },
     ],
   },
   {
@@ -44,9 +45,9 @@ const menuConfig: MenuItem[] = [
     key: 'employees',
     subItems: [
       { label: '員工基本資料維護', href: '/employees' },
-      { label: '加保作業', href: '/insurance-add' },
-      { label: '退保作業', href: '/insurance-remove' },
-      { label: '員工基本資料查詢', href: '/employee-query' },
+      { label: '加保作業', href: '/insurance-query?tab=add' },
+      { label: '退保作業', href: '/insurance-query?tab=remove' },
+      { label: '員工基本資料查詢', href: '/employees' },
     ],
   },
   {
@@ -55,7 +56,7 @@ const menuConfig: MenuItem[] = [
     subItems: [
       { label: '費用報表', href: '/reports' },
       { label: '系統設置', href: '/settings' },
-      { label: '數據管理', href: '/data-management' },
+      { label: '數據管理', href: '/settings' },
     ],
   },
 ];
