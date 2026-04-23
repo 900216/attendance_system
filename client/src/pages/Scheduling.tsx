@@ -1,50 +1,39 @@
 /**
- * 排班管理頁面
- * 功能：班表建立、編輯、查詢和工時分配
+ * 排班管理頁面 - 仿原始考勤管理系統風格
+ * 包含週區間選擇、工作類型、建議工時、排班表格
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { localStorage_util } from '@/lib/storage';
+import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import {
-  ChevronLeft,
-  Plus,
-  Edit2,
-  Trash2,
-  Calendar,
-  Clock,
-} from 'lucide-react';
 
-interface Schedule {
+interface Employee {
   id: string;
+  name: string;
+  position: string;
+  hourlyRate: number;
+}
+
+interface ScheduleEntry {
   employeeId: string;
   date: string;
   startTime: string;
   endTime: string;
-  shiftType: string;
   hours: number;
 }
 
 export default function Scheduling() {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<any>(null);
-  const [schedules, setSchedules] = useState<Schedule[]>([]);
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split('T')[0]
-  );
-  const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState<Partial<Schedule>>({
-    employeeId: '',
-    date: selectedDate,
-    startTime: '09:00',
-    endTime: '17:00',
-    shiftType: '標準班',
-    hours: 8,
-  });
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [schedules, setSchedules] = useState<ScheduleEntry[]>([]);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedWorkType, setSelectedWorkType] = useState('全部');
+  const [editingCell, setEditingCell] = useState<string | null>(null);
+  const [editStart, setEditStart] = useState('');
+  const [editEnd, setEditEnd] = useState('');
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -53,317 +42,384 @@ export default function Scheduling() {
       return;
     }
     setUser(currentUser);
-    loadSchedules();
+
+    const emps: Employee[] = JSON.parse(localStorage.getItem('employees') || '[]');
+    setEmployees(emps);
+
+    const scheds: ScheduleEntry[] = JSON.parse(localStorage.getItem('schedules') || '[]');
+    setSchedules(scheds);
   }, [setLocation]);
 
-  const loadSchedules = () => {
-    // 從 localStorage 加載排班數據
-    const data = localStorage.getItem('schedules');
-    if (data) {
-      setSchedules(JSON.parse(data));
+  // 計算當前週的日期
+  const weekDates = useMemo(() => {
+    const now = new Date();
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - now.getDay() + 1 + weekOffset * 7);
+    const dates: Date[] = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      dates.push(d);
     }
+    return dates;
+  }, [weekOffset]);
+
+  const weekRangeStr = useMemo(() => {
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    return `${fmt(weekDates[0])}~${fmt(weekDates[6])}`;
+  }, [weekDates]);
+
+  const dayNames = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+
+  const getScheduleForCell = (empId: string, date: Date) => {
+    const dateStr = date.toISOString().split('T')[0];
+    return schedules.find((s) => s.employeeId === empId && s.date === dateStr);
   };
 
-  const saveSchedules = (data: Schedule[]) => {
-    localStorage.setItem('schedules', JSON.stringify(data));
-    setSchedules(data);
+  const calculateHours = (start: string, end: string): number => {
+    if (!start || !end) return 0;
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    let hours = eh + em / 60 - (sh + sm / 60);
+    if (hours < 0) hours += 24;
+    return Math.round(hours * 10) / 10;
   };
 
-  const calculateHours = (startTime: string, endTime: string) => {
-    const [startHour, startMin] = startTime.split(':').map(Number);
-    const [endHour, endMin] = endTime.split(':').map(Number);
-    const startMinutes = startHour * 60 + startMin;
-    const endMinutes = endHour * 60 + endMin;
-    return Math.max(0, (endMinutes - startMinutes) / 60);
-  };
+  const handleSaveCell = (empId: string, date: Date) => {
+    const dateStr = date.toISOString().split('T')[0];
+    const hours = calculateHours(editStart, editEnd);
 
-  const handleAddSchedule = () => {
-    if (!formData.employeeId || !formData.date || !formData.startTime || !formData.endTime) {
-      toast.error('請填寫所有必填欄位');
-      return;
+    const newSchedules = schedules.filter(
+      (s) => !(s.employeeId === empId && s.date === dateStr)
+    );
+
+    if (editStart && editEnd) {
+      newSchedules.push({
+        employeeId: empId,
+        date: dateStr,
+        startTime: editStart,
+        endTime: editEnd,
+        hours,
+      });
     }
 
-    const hours = calculateHours(formData.startTime!, formData.endTime!);
-    const newSchedule: Schedule = {
-      id: Date.now().toString(),
-      employeeId: formData.employeeId!,
-      date: formData.date!,
-      startTime: formData.startTime!,
-      endTime: formData.endTime!,
-      shiftType: formData.shiftType || '標準班',
-      hours,
-    };
-
-    saveSchedules([...schedules, newSchedule]);
-    setFormData({
-      employeeId: '',
-      date: selectedDate,
-      startTime: '09:00',
-      endTime: '17:00',
-      shiftType: '標準班',
-      hours: 8,
-    });
-    setShowForm(false);
-    toast.success('排班已添加');
+    setSchedules(newSchedules);
+    localStorage.setItem('schedules', JSON.stringify(newSchedules));
+    setEditingCell(null);
+    toast.success('排班已保存');
   };
 
-  const handleDeleteSchedule = (id: string) => {
-    saveSchedules(schedules.filter((s) => s.id !== id));
-    toast.success('排班已刪除');
+  const getEmployeeWeekHours = (empId: string) => {
+    return weekDates.reduce((total, date) => {
+      const schedule = getScheduleForCell(empId, date);
+      return total + (schedule?.hours || 0);
+    }, 0);
   };
 
-  const filteredSchedules = schedules.filter((s) => s.date === selectedDate);
+  const getEmployeeWeekCost = (empId: string) => {
+    const emp = employees.find((e) => e.id === empId);
+    if (!emp) return 0;
+    return getEmployeeWeekHours(empId) * emp.hourlyRate;
+  };
 
-  if (!user) {
-    return null;
-  }
+  const getDayTotalHours = (date: Date) => {
+    return employees.reduce((total, emp) => {
+      const schedule = getScheduleForCell(emp.id, date);
+      return total + (schedule?.hours || 0);
+    }, 0);
+  };
+
+  const getDayTotalCost = (date: Date) => {
+    return employees.reduce((total, emp) => {
+      const schedule = getScheduleForCell(emp.id, date);
+      return total + (schedule?.hours || 0) * emp.hourlyRate;
+    }, 0);
+  };
+
+  if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 頂部導航 */}
-      <header className="bg-card border-b border-border px-8 py-4 flex items-center gap-4">
-        <button
-          onClick={() => setLocation('/dashboard')}
-          className="p-2 hover:bg-secondary rounded-md transition-colors"
-        >
-          <ChevronLeft size={24} className="text-foreground" />
-        </button>
-        <h1 className="text-2xl font-bold text-foreground">排班管理</h1>
-      </header>
+    <SystemLayout activeMenu="scheduling" activeSubMenu="/scheduling">
+      <div className="max-w-full mx-auto">
+        {/* 排班作業標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center gap-2">
+          <span className="text-sm font-bold">排班作業</span>
+        </div>
 
-      <div className="p-8 max-w-6xl mx-auto">
-        {/* 日期選擇和操作 */}
-        <Card className="p-6 mb-6 border-border/50">
-          <div className="flex flex-col md:flex-row gap-4 items-end">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                選擇日期
-              </label>
-              <Input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full"
-              />
+        {/* 查詢條件區域 */}
+        <div className="bg-white border border-[#999] border-t-0 p-3 mb-0">
+          <div className="flex items-center gap-4 flex-wrap mb-3">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">請選擇門市：</label>
+              <select className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                <option>總部</option>
+              </select>
+              <select className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                <option>總部</option>
+              </select>
+              <select className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                <option>總部</option>
+              </select>
             </div>
-            <Button
-              onClick={() => setShowForm(!showForm)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
-            >
-              <Plus size={18} />
-              添加排班
-            </Button>
           </div>
-        </Card>
 
-        {/* 添加排班表單 */}
-        {showForm && (
-          <Card className="p-6 mb-6 border-border/50">
-            <h3 className="text-lg font-semibold text-foreground mb-4">新增排班</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
+          <div className="flex items-center gap-4 flex-wrap mb-3">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">請選擇週區間：</label>
+              <input
+                type="text"
+                value={weekRangeStr}
+                readOnly
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-[#f8f8f8] text-[#333] w-48"
+              />
+              <button
+                onClick={() => setWeekOffset((o) => o - 1)}
+                className="px-2 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]"
+              >
+                ◀ 上週
+              </button>
+              <button
+                onClick={() => setWeekOffset(0)}
+                className="px-2 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]"
+              >
+                本週
+              </button>
+              <button
+                onClick={() => setWeekOffset((o) => o + 1)}
+                className="px-2 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]"
+              >
+                下週 ▶
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">工作類型：</label>
+              <select
+                value={selectedWorkType}
+                onChange={(e) => setSelectedWorkType(e.target.value)}
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
+              >
+                <option>全部</option>
+                <option>正職</option>
+                <option>兼職</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">時段（24小時制）：</label>
+              <select className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                <option>全部</option>
+                <option>早班 06:00-14:00</option>
+                <option>中班 14:00-22:00</option>
+                <option>晚班 22:00-06:00</option>
+              </select>
+            </div>
+            <button className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium">
+              確定
+            </button>
+            <span className="text-[10px] text-[#cc0000]">
+              ※請確認「週區間」、「工作類型」後，點擊「確定」即可帶出班表。
+            </span>
+          </div>
+        </div>
+
+        {/* 開啟本週費用排班表按鈕 */}
+        <div className="bg-[#fff3cd] border border-[#ffc107] border-t-0 px-3 py-2 flex items-center gap-2">
+          <span className="text-xs text-[#856404] font-medium">
+            📋 開啟本週費用排班表
+          </span>
+        </div>
+
+        {/* 排班表格 */}
+        <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+          <table className="w-full text-[11px] border-collapse">
+            <thead>
+              <tr className="bg-[#e8e8e8]">
+                <th className="border border-[#ccc] px-2 py-1.5 text-[#333] font-semibold text-left min-w-[60px]" rowSpan={2}>
                   員工編號
-                </label>
-                <Input
-                  type="text"
-                  placeholder="輸入員工編號"
-                  value={formData.employeeId || ''}
-                  onChange={(e) =>
-                    setFormData({ ...formData, employeeId: e.target.value })
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  班別類型
-                </label>
-                <select
-                  value={formData.shiftType || '標準班'}
-                  onChange={(e) =>
-                    setFormData({ ...formData, shiftType: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground"
-                >
-                  <option>標準班</option>
-                  <option>早班</option>
-                  <option>晚班</option>
-                  <option>夜班</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  開始時間
-                </label>
-                <Input
-                  type="time"
-                  value={formData.startTime || '09:00'}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      startTime: e.target.value,
-                      hours: calculateHours(
-                        e.target.value,
-                        formData.endTime || '17:00'
-                      ),
-                    })
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  結束時間
-                </label>
-                <Input
-                  type="time"
-                  value={formData.endTime || '17:00'}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      endTime: e.target.value,
-                      hours: calculateHours(formData.startTime || '09:00', e.target.value),
-                    })
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  工時（小時）
-                </label>
-                <Input
-                  type="number"
-                  value={formData.hours || 0}
-                  readOnly
-                  className="bg-secondary"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                onClick={handleAddSchedule}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
-              >
-                保存
-              </Button>
-              <Button
-                onClick={() => setShowForm(false)}
-                variant="outline"
-                className="border-border"
-              >
-                取消
-              </Button>
-            </div>
-          </Card>
-        )}
-
-        {/* 排班列表 */}
-        <Card className="border-border/50">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border/30 bg-secondary/30">
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    員工編號
+                </th>
+                <th className="border border-[#ccc] px-2 py-1.5 text-[#333] font-semibold text-left min-w-[60px]" rowSpan={2}>
+                  姓名
+                </th>
+                {weekDates.map((date, i) => (
+                  <th
+                    key={i}
+                    className={`border border-[#ccc] px-2 py-1 text-center min-w-[100px] ${
+                      i >= 5 ? 'bg-[#ffe0e0]' : 'bg-[#e8e8e8]'
+                    }`}
+                  >
+                    <div className="text-[10px] text-[#666]">
+                      {date.getFullYear()}/{String(date.getMonth() + 1).padStart(2, '0')}/{String(date.getDate()).padStart(2, '0')}
+                    </div>
+                    <div className="text-[#333] font-semibold">{dayNames[i]}</div>
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    班別類型
+                ))}
+                <th className="border border-[#ccc] px-2 py-1.5 text-[#333] font-semibold text-center min-w-[50px]" rowSpan={2}>
+                  工時
+                </th>
+                <th className="border border-[#ccc] px-2 py-1.5 text-[#333] font-semibold text-center min-w-[60px]" rowSpan={2}>
+                  費用
+                </th>
+              </tr>
+              <tr className="bg-[#f0f0f0]">
+                {weekDates.map((_, i) => (
+                  <th
+                    key={i}
+                    className={`border border-[#ccc] px-2 py-1 text-center text-[10px] text-[#666] ${
+                      i >= 5 ? 'bg-[#fff0f0]' : 'bg-[#f0f0f0]'
+                    }`}
+                  >
+                    建議工時：25~29
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    開始時間
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    結束時間
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    工時
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    操作
-                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {employees.length === 0 ? (
+                <tr>
+                  <td colSpan={11} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">
+                    暫無員工資料。請先至「員工資料」新增員工後再進行排班。
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {filteredSchedules.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
-                      此日期暫無排班記錄
+              ) : (
+                employees.map((emp, empIdx) => (
+                  <tr key={emp.id} className={empIdx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}>
+                    <td className="border border-[#ccc] px-2 py-1 text-[#333] font-mono">
+                      {emp.id}
+                    </td>
+                    <td className="border border-[#ccc] px-2 py-1 text-[#333]">
+                      {emp.name}
+                    </td>
+                    {weekDates.map((date, di) => {
+                      const cellKey = `${emp.id}-${date.toISOString().split('T')[0]}`;
+                      const schedule = getScheduleForCell(emp.id, date);
+                      const isEditing = editingCell === cellKey;
+
+                      return (
+                        <td
+                          key={di}
+                          className={`border border-[#ccc] px-1 py-1 text-center cursor-pointer hover:bg-[#e8f0ff] ${
+                            di >= 5 ? 'bg-[#fff8f8]' : ''
+                          }`}
+                          onClick={() => {
+                            if (!isEditing) {
+                              setEditingCell(cellKey);
+                              setEditStart(schedule?.startTime || '09:00');
+                              setEditEnd(schedule?.endTime || '18:00');
+                            }
+                          }}
+                        >
+                          {isEditing ? (
+                            <div className="flex flex-col gap-1">
+                              <input
+                                type="time"
+                                value={editStart}
+                                onChange={(e) => setEditStart(e.target.value)}
+                                className="text-[10px] border border-[#999] rounded-sm px-1 py-0.5 w-full"
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                              <input
+                                type="time"
+                                value={editEnd}
+                                onChange={(e) => setEditEnd(e.target.value)}
+                                className="text-[10px] border border-[#999] rounded-sm px-1 py-0.5 w-full"
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                              <div className="flex gap-1">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSaveCell(emp.id, date);
+                                  }}
+                                  className="text-[9px] bg-[#4a6fa5] text-white px-1 py-0.5 rounded-sm flex-1"
+                                >
+                                  存
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setEditingCell(null);
+                                  }}
+                                  className="text-[9px] bg-[#999] text-white px-1 py-0.5 rounded-sm flex-1"
+                                >
+                                  取消
+                                </button>
+                              </div>
+                            </div>
+                          ) : schedule ? (
+                            <div>
+                              <div className="text-[10px] text-[#333]">
+                                {schedule.startTime}~{schedule.endTime}
+                              </div>
+                              <div className="text-[9px] text-[#666]">
+                                {schedule.hours}h
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-[#ccc]">-</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td className="border border-[#ccc] px-2 py-1 text-center text-[#333] font-semibold">
+                      {getEmployeeWeekHours(emp.id).toFixed(1)}
+                    </td>
+                    <td className="border border-[#ccc] px-2 py-1 text-center text-[#333] font-semibold">
+                      {getEmployeeWeekCost(emp.id).toFixed(0)}
                     </td>
                   </tr>
-                ) : (
-                  filteredSchedules.map((schedule) => (
-                    <tr
-                      key={schedule.id}
-                      className="border-b border-border/30 hover:bg-secondary/20 transition-colors"
-                    >
-                      <td className="px-6 py-3 text-foreground">{schedule.employeeId}</td>
-                      <td className="px-6 py-3 text-foreground">{schedule.shiftType}</td>
-                      <td className="px-6 py-3 text-foreground">{schedule.startTime}</td>
-                      <td className="px-6 py-3 text-foreground">{schedule.endTime}</td>
-                      <td className="px-6 py-3 text-foreground">{schedule.hours}h</td>
-                      <td className="px-6 py-3">
-                        <div className="flex gap-2">
-                          <button className="p-2 hover:bg-secondary rounded-md transition-colors">
-                            <Edit2 size={16} className="text-primary" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteSchedule(schedule.id)}
-                            className="p-2 hover:bg-destructive/10 rounded-md transition-colors"
-                          >
-                            <Trash2 size={16} className="text-destructive" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                ))
+              )}
 
-        {/* 統計信息 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <Calendar size={24} className="text-primary/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">此日期排班數</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {filteredSchedules.length}
-                </p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <Clock size={24} className="text-accent/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">總工時</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {filteredSchedules.reduce((sum, s) => sum + s.hours, 0).toFixed(1)}h
-                </p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">平均工時</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {filteredSchedules.length > 0
-                    ? (
-                        filteredSchedules.reduce((sum, s) => sum + s.hours, 0) /
-                        filteredSchedules.length
-                      ).toFixed(1)
-                    : 0}
-                  h
-                </p>
-              </div>
-            </div>
-          </Card>
+              {/* 合計行 */}
+              {employees.length > 0 && (
+                <>
+                  <tr className="bg-[#e8e8e8] font-semibold">
+                    <td colSpan={2} className="border border-[#ccc] px-2 py-1 text-[#333]">
+                      本店上班總計(A)
+                    </td>
+                    {weekDates.map((date, di) => (
+                      <td key={di} className="border border-[#ccc] px-2 py-1 text-center text-[#333]">
+                        {getDayTotalHours(date).toFixed(1)}
+                      </td>
+                    ))}
+                    <td className="border border-[#ccc] px-2 py-1 text-center text-[#333]">
+                      {employees.reduce((t, e) => t + getEmployeeWeekHours(e.id), 0).toFixed(1)}
+                    </td>
+                    <td className="border border-[#ccc] px-2 py-1 text-center text-[#333]">
+                      {employees.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toFixed(0)}
+                    </td>
+                  </tr>
+                  <tr className="bg-[#e0e0e0] font-semibold">
+                    <td colSpan={2} className="border border-[#ccc] px-2 py-1 text-[#333]">
+                      本店上班費用(A1)
+                    </td>
+                    {weekDates.map((date, di) => (
+                      <td key={di} className="border border-[#ccc] px-2 py-1 text-center text-[#333]">
+                        {getDayTotalCost(date).toFixed(0)}
+                      </td>
+                    ))}
+                    <td className="border border-[#ccc] px-2 py-1 text-center text-[#333]">
+                      -
+                    </td>
+                    <td className="border border-[#ccc] px-2 py-1 text-center text-[#333]">
+                      {employees.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toFixed(0)}
+                    </td>
+                  </tr>
+                </>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 底部信息 */}
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
+          <p>📌 上次修改人：{user?.name || '-'} 　上次修改時間：{new Date().toLocaleString('zh-TW')}</p>
+          <p className="mt-1">*報表僅計算在本店上班的排班排班類工時(非審核工時)。</p>
         </div>
       </div>
-    </div>
+    </SystemLayout>
   );
 }

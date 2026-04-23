@@ -1,29 +1,16 @@
 /**
- * 系統設置頁面
- * 功能：個人資料、系統配置、數據管理
+ * 系統設置頁面 - 仿原始考勤管理系統風格
  */
 
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { localStorage_util } from '@/lib/storage';
+import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import {
-  ChevronLeft,
-  Download,
-  Upload,
-  RotateCcw,
-  Settings as SettingsIcon,
-  User,
-  Database,
-} from 'lucide-react';
 
 export default function Settings() {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<any>(null);
-  const [preferences, setPreferences] = useState<any>({});
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -32,15 +19,7 @@ export default function Settings() {
       return;
     }
     setUser(currentUser);
-
-    const prefs = localStorage_util.getPreferences();
-    setPreferences(prefs);
   }, [setLocation]);
-
-  const handleSavePreferences = () => {
-    localStorage_util.setPreferences(preferences);
-    toast.success('設置已保存');
-  };
 
   const handleExportData = () => {
     const data = {
@@ -54,17 +33,9 @@ export default function Settings() {
       type: 'application/json;charset=utf-8;',
     });
     const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute(
-      'download',
-      `考勤系統備份_${new Date().toISOString().split('T')[0]}.json`
-    );
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
+    link.href = URL.createObjectURL(blob);
+    link.download = `考勤系統備份_${new Date().toISOString().split('T')[0]}.json`;
     link.click();
-    document.body.removeChild(link);
-
     toast.success('數據已導出');
   };
 
@@ -75,25 +46,16 @@ export default function Settings() {
     input.onchange = (e: any) => {
       const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (event: any) => {
         try {
           const data = JSON.parse(event.target.result);
-
-          if (data.employees) {
-            localStorage.setItem('employees', JSON.stringify(data.employees));
-          }
-          if (data.schedules) {
-            localStorage.setItem('schedules', JSON.stringify(data.schedules));
-          }
-          if (data.attendance) {
-            localStorage.setItem('attendance', JSON.stringify(data.attendance));
-          }
-
+          if (data.employees) localStorage.setItem('employees', JSON.stringify(data.employees));
+          if (data.schedules) localStorage.setItem('schedules', JSON.stringify(data.schedules));
+          if (data.attendance) localStorage.setItem('attendance', JSON.stringify(data.attendance));
           toast.success('數據已導入');
           window.location.reload();
-        } catch (error) {
+        } catch {
           toast.error('導入失敗，請檢查文件格式');
         }
       };
@@ -103,11 +65,7 @@ export default function Settings() {
   };
 
   const handleClearData = () => {
-    if (
-      confirm(
-        '確定要清除所有數據嗎？此操作無法撤銷。\n\n請確保您已備份重要數據。'
-      )
-    ) {
+    if (confirm('確定要清除所有數據嗎？此操作無法撤銷。')) {
       localStorage.removeItem('employees');
       localStorage.removeItem('schedules');
       localStorage.removeItem('attendance');
@@ -116,214 +74,133 @@ export default function Settings() {
     }
   };
 
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
+
+  const empCount = JSON.parse(localStorage.getItem('employees') || '[]').length;
+  const schedCount = JSON.parse(localStorage.getItem('schedules') || '[]').length;
+  const attCount = JSON.parse(localStorage.getItem('attendance') || '[]').length;
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 頂部導航 */}
-      <header className="bg-card border-b border-border px-8 py-4 flex items-center gap-4">
-        <button
-          onClick={() => setLocation('/dashboard')}
-          className="p-2 hover:bg-secondary rounded-md transition-colors"
-        >
-          <ChevronLeft size={24} className="text-foreground" />
-        </button>
-        <h1 className="text-2xl font-bold text-foreground">系統設置</h1>
-      </header>
+    <SystemLayout activeMenu="system" activeSubMenu="/settings">
+      <div className="max-w-4xl mx-auto">
+        {/* 標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm">
+          <span className="text-sm font-bold">系統設置</span>
+        </div>
 
-      <div className="p-8 max-w-4xl mx-auto">
         {/* 個人資料 */}
-        <Card className="p-6 mb-6 border-border/50">
-          <div className="flex items-center gap-3 mb-6">
-            <User size={24} className="text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">個人資料</h2>
+        <div className="bg-white border border-[#999] border-t-0 p-4">
+          <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
+            <h3 className="text-xs font-bold text-[#333]">個人資料</h3>
           </div>
-
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  員工編號
-                </label>
-                <Input value={user.id} disabled className="bg-secondary" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  姓名
-                </label>
-                <Input value={user.name} disabled className="bg-secondary" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  職位
-                </label>
-                <Input value={user.position} disabled className="bg-secondary" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  部門
-                </label>
-                <Input value={user.department} disabled className="bg-secondary" />
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* 系統偏好設置 */}
-        <Card className="p-6 mb-6 border-border/50">
-          <div className="flex items-center gap-3 mb-6">
-            <SettingsIcon size={24} className="text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">系統偏好</h2>
-          </div>
-
-          <div className="space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                <input
-                  type="checkbox"
-                  checked={preferences.notifications ?? true}
-                  onChange={(e) =>
-                    setPreferences({
-                      ...preferences,
-                      notifications: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                啟用通知提醒
-              </label>
+              <label className="block text-[10px] text-[#666] mb-1">員工編號</label>
+              <input
+                type="text"
+                value={user.id}
+                disabled
+                className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-[#e8e8e8] text-[#333]"
+              />
             </div>
-
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                <input
-                  type="checkbox"
-                  checked={preferences.autoSave ?? true}
-                  onChange={(e) =>
-                    setPreferences({
-                      ...preferences,
-                      autoSave: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                自動保存數據
-              </label>
+              <label className="block text-[10px] text-[#666] mb-1">姓名</label>
+              <input
+                type="text"
+                value={user.name}
+                disabled
+                className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-[#e8e8e8] text-[#333]"
+              />
             </div>
-
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                <input
-                  type="checkbox"
-                  checked={preferences.darkMode ?? false}
-                  onChange={(e) =>
-                    setPreferences({
-                      ...preferences,
-                      darkMode: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                深色模式（即將推出）
-              </label>
+              <label className="block text-[10px] text-[#666] mb-1">職位</label>
+              <input
+                type="text"
+                value={user.position || '-'}
+                disabled
+                className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-[#e8e8e8] text-[#333]"
+              />
             </div>
-
-            <Button
-              onClick={handleSavePreferences}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground mt-4"
-            >
-              保存設置
-            </Button>
+            <div>
+              <label className="block text-[10px] text-[#666] mb-1">部門</label>
+              <input
+                type="text"
+                value={user.department || '-'}
+                disabled
+                className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-[#e8e8e8] text-[#333]"
+              />
+            </div>
           </div>
-        </Card>
+        </div>
 
         {/* 數據管理 */}
-        <Card className="p-6 mb-6 border-border/50">
-          <div className="flex items-center gap-3 mb-6">
-            <Database size={24} className="text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">數據管理</h2>
+        <div className="bg-white border border-[#999] border-t-0 p-4">
+          <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
+            <h3 className="text-xs font-bold text-[#333]">數據管理</h3>
           </div>
 
-          <div className="space-y-4">
-            <div className="bg-secondary/30 border border-border/30 rounded-lg p-4">
-              <p className="text-sm text-foreground mb-3">
-                本系統所有數據存儲在您的設備本地，不會上傳到任何服務器。
-              </p>
-              <p className="text-sm text-muted-foreground">
-                您可以隨時備份或導入數據。建議定期備份重要數據。
-              </p>
-            </div>
+          <div className="bg-[#e8f4fd] border border-[#b8daff] rounded-sm p-3 mb-3 text-[11px] text-[#004085]">
+            本系統所有數據存儲在您的設備本地（LocalStorage），不會上傳到任何服務器。建議定期備份重要數據。
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Button
-                onClick={handleExportData}
-                variant="outline"
-                className="border-border gap-2 justify-center"
-              >
-                <Download size={18} />
-                導出數據
-              </Button>
-              <Button
-                onClick={handleImportData}
-                variant="outline"
-                className="border-border gap-2 justify-center"
-              >
-                <Upload size={18} />
-                導入數據
-              </Button>
+          {/* 數據統計 */}
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="border border-[#ccc] rounded-sm p-3 bg-[#f8f8f8] text-center">
+              <p className="text-[10px] text-[#666]">員工資料</p>
+              <p className="text-lg font-bold text-[#333]">{empCount}</p>
+              <p className="text-[10px] text-[#999]">筆</p>
+            </div>
+            <div className="border border-[#ccc] rounded-sm p-3 bg-[#f8f8f8] text-center">
+              <p className="text-[10px] text-[#666]">排班記錄</p>
+              <p className="text-lg font-bold text-[#333]">{schedCount}</p>
+              <p className="text-[10px] text-[#999]">筆</p>
+            </div>
+            <div className="border border-[#ccc] rounded-sm p-3 bg-[#f8f8f8] text-center">
+              <p className="text-[10px] text-[#666]">出勤記錄</p>
+              <p className="text-lg font-bold text-[#333]">{attCount}</p>
+              <p className="text-[10px] text-[#999]">筆</p>
             </div>
           </div>
-        </Card>
+
+          <div className="flex gap-2 flex-wrap">
+            <button
+              onClick={handleExportData}
+              className="px-4 py-1.5 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
+            >
+              導出全部數據
+            </button>
+            <button
+              onClick={handleImportData}
+              className="px-4 py-1.5 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333] font-medium"
+            >
+              導入數據
+            </button>
+          </div>
+        </div>
 
         {/* 危險操作 */}
-        <Card className="p-6 border-destructive/20 bg-destructive/5">
-          <div className="flex items-center gap-3 mb-6">
-            <RotateCcw size={24} className="text-destructive" />
-            <h2 className="text-xl font-semibold text-foreground">危險操作</h2>
+        <div className="bg-[#fff5f5] border border-[#999] border-t-0 p-4">
+          <div className="bg-gradient-to-b from-[#f8d7da] to-[#f5c6cb] px-3 py-2 mb-3 border border-[#dc3545]">
+            <h3 className="text-xs font-bold text-[#721c24]">⚠️ 危險操作</h3>
           </div>
-
-          <div className="space-y-4">
-            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
-              <p className="text-sm text-foreground font-medium mb-2">
-                ⚠️ 清除所有數據
-              </p>
-              <p className="text-sm text-muted-foreground mb-3">
-                此操作將永久刪除所有員工、排班和出勤記錄。此操作無法撤銷。
-              </p>
-              <Button
-                onClick={handleClearData}
-                className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-              >
-                清除所有數據
-              </Button>
-            </div>
-          </div>
-        </Card>
+          <p className="text-[11px] text-[#721c24] mb-3">
+            此操作將永久刪除所有員工、排班和出勤記錄。此操作無法撤銷，請確保已備份。
+          </p>
+          <button
+            onClick={handleClearData}
+            className="px-4 py-1.5 text-xs bg-[#dc3545] text-white border border-[#c82333] rounded-sm hover:bg-[#c82333] font-medium"
+          >
+            清除所有數據
+          </button>
+        </div>
 
         {/* 系統信息 */}
-        <Card className="p-6 border-border/50 mt-6">
-          <h2 className="text-lg font-semibold text-foreground mb-4">系統信息</h2>
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              <strong>系統名稱：</strong>考勤管理系統 (Rostering System)
-            </p>
-            <p>
-              <strong>版本：</strong>1.0.0
-            </p>
-            <p>
-              <strong>運行模式：</strong>單機離線版
-            </p>
-            <p>
-              <strong>數據存儲：</strong>本地 LocalStorage
-            </p>
-            <p>
-              <strong>最後更新：</strong>{new Date().toLocaleDateString('zh-TW')}
-            </p>
-          </div>
-        </Card>
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
+          <p><strong>系統名稱：</strong>考勤管理系統 (Rostering System)</p>
+          <p><strong>版本：</strong>1.0.0 單機離線版</p>
+          <p><strong>數據存儲：</strong>本地 LocalStorage</p>
+        </div>
       </div>
-    </div>
+    </SystemLayout>
   );
 }

@@ -1,35 +1,18 @@
 /**
- * 費用報表頁面
- * 功能：費用估算、工時統計、報表生成和導出
+ * 費用報表頁面 - 仿原始考勤管理系統風格
  */
 
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { localStorage_util } from '@/lib/storage';
+import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import {
-  ChevronLeft,
-  Download,
-  BarChart3,
-  TrendingUp,
-  FileText,
-  Calendar,
-} from 'lucide-react';
 
 interface Employee {
   id: string;
   name: string;
   position: string;
   hourlyRate: number;
-}
-
-interface Schedule {
-  employeeId: string;
-  date: string;
-  hours: number;
 }
 
 interface CostReport {
@@ -67,23 +50,20 @@ export default function Reports() {
 
   const generateReport = () => {
     const employees: Employee[] = JSON.parse(localStorage.getItem('employees') || '[]');
-    const schedules: Schedule[] = JSON.parse(localStorage.getItem('schedules') || '[]');
+    const schedules = JSON.parse(localStorage.getItem('schedules') || '[]');
 
-    // 過濾日期範圍內的排班
     const filteredSchedules = schedules.filter(
-      (s) => s.date >= startDate && s.date <= endDate
+      (s: any) => s.date >= startDate && s.date <= endDate
     );
 
-    // 按員工分組計算
     const costMap = new Map<string, CostReport>();
 
-    filteredSchedules.forEach((schedule) => {
+    filteredSchedules.forEach((schedule: any) => {
       const employee = employees.find((e) => e.id === schedule.employeeId);
       if (!employee) return;
 
-      const key = employee.id;
-      if (!costMap.has(key)) {
-        costMap.set(key, {
+      if (!costMap.has(employee.id)) {
+        costMap.set(employee.id, {
           employeeId: employee.id,
           employeeName: employee.name,
           position: employee.position,
@@ -93,20 +73,15 @@ export default function Reports() {
         });
       }
 
-      const report = costMap.get(key)!;
+      const report = costMap.get(employee.id)!;
       report.totalHours += schedule.hours;
       report.totalCost = report.totalHours * report.hourlyRate;
     });
 
     const reportArray = Array.from(costMap.values());
     setReports(reportArray);
-
-    const total = reportArray.reduce((sum, r) => sum + r.totalCost, 0);
-    const hours = reportArray.reduce((sum, r) => sum + r.totalHours, 0);
-
-    setTotalCost(total);
-    setTotalHours(hours);
-
+    setTotalCost(reportArray.reduce((sum, r) => sum + r.totalCost, 0));
+    setTotalHours(reportArray.reduce((sum, r) => sum + r.totalHours, 0));
     toast.success('報表已生成');
   };
 
@@ -115,250 +90,159 @@ export default function Reports() {
       toast.error('請先生成報表');
       return;
     }
-
-    let csv = '員工編號,員工姓名,職位,總工時,時薪,總費用\n';
-    reports.forEach((report) => {
-      csv += `${report.employeeId},${report.employeeName},${report.position},${report.totalHours.toFixed(1)},${report.hourlyRate.toFixed(0)},${report.totalCost.toFixed(2)}\n`;
+    let csv = '\uFEFF員工編號,員工姓名,職位,總工時,時薪,總費用\n';
+    reports.forEach((r) => {
+      csv += `${r.employeeId},${r.employeeName},${r.position},${r.totalHours.toFixed(1)},${r.hourlyRate},${r.totalCost.toFixed(2)}\n`;
     });
-    csv += `\n總計,,,${totalHours.toFixed(1)},,${totalCost.toFixed(2)}\n`;
+    csv += `\n合計,,,${totalHours.toFixed(1)},,${totalCost.toFixed(2)}\n`;
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute(
-      'download',
-      `費用報表_${startDate}_${endDate}.csv`
-    );
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
+    link.href = URL.createObjectURL(blob);
+    link.download = `費用報表_${startDate}_${endDate}.csv`;
     link.click();
-    document.body.removeChild(link);
-
-    toast.success('報表已導出');
+    toast.success('CSV已導出');
   };
 
-  const handleExportJSON = () => {
-    if (reports.length === 0) {
-      toast.error('請先生成報表');
-      return;
-    }
-
-    const data = {
-      reportDate: new Date().toISOString(),
-      dateRange: { startDate, endDate },
-      summary: {
-        totalEmployees: reports.length,
-        totalHours,
-        totalCost,
-      },
-      details: reports,
-    };
-
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json;charset=utf-8;',
-    });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute(
-      'download',
-      `費用報表_${startDate}_${endDate}.json`
-    );
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    toast.success('報表已導出');
-  };
-
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 頂部導航 */}
-      <header className="bg-card border-b border-border px-8 py-4 flex items-center gap-4">
-        <button
-          onClick={() => setLocation('/dashboard')}
-          className="p-2 hover:bg-secondary rounded-md transition-colors"
-        >
-          <ChevronLeft size={24} className="text-foreground" />
-        </button>
-        <h1 className="text-2xl font-bold text-foreground">費用報表</h1>
-      </header>
+    <SystemLayout activeMenu="system" activeSubMenu="/reports">
+      <div className="max-w-6xl mx-auto">
+        {/* 標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm">
+          <span className="text-sm font-bold">當週人事費用推估參考</span>
+        </div>
 
-      <div className="p-8 max-w-6xl mx-auto">
-        {/* 報表生成控制 */}
-        <Card className="p-6 mb-6 border-border/50">
-          <h2 className="text-lg font-semibold text-foreground mb-4">報表生成</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                開始日期
-              </label>
-              <Input
+        {/* 查詢條件 */}
+        <div className="bg-white border border-[#999] border-t-0 p-3">
+          <div className="flex items-center gap-4 flex-wrap mb-2">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">營業日期：</label>
+              <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                結束日期
-              </label>
-              <Input
+              <span className="text-xs text-[#666]">~</span>
+              <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
               />
             </div>
-            <Button
+            <button
               onClick={generateReport}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
             >
-              <BarChart3 size={18} className="mr-2" />
               生成報表
-            </Button>
-            <Button
+            </button>
+            <button
               onClick={handleExportCSV}
-              variant="outline"
-              className="border-border"
+              className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333] font-medium"
             >
-              <Download size={18} className="mr-2" />
               導出 CSV
-            </Button>
+            </button>
           </div>
-          <div className="mt-4 flex gap-2">
-            <Button
-              onClick={handleExportJSON}
-              variant="outline"
-              className="border-border"
-            >
-              <Download size={18} className="mr-2" />
-              導出 JSON
-            </Button>
+          <div className="text-[10px] text-[#666]">
+            <span>店號/店名：100001 / 總部</span>
+            <span className="ml-4">製表日期：{new Date().toLocaleString('zh-TW')}</span>
           </div>
-        </Card>
+        </div>
 
-        {/* 報表摘要 */}
-        {reports.length > 0 && (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <Card className="p-6 border-border/50">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">員工人數</p>
-                    <p className="text-3xl font-bold text-foreground">{reports.length}</p>
-                  </div>
-                  <FileText size={32} className="text-primary/20" />
-                </div>
-              </Card>
+        {/* 報表表格 */}
+        <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+          <table className="w-full text-[11px] border-collapse">
+            <thead>
+              <tr className="bg-[#e8e8e8]">
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  員工編號
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  姓名
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  職位
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-center">
+                  總工時
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-center">
+                  時薪
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-center">
+                  費用小記
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {reports.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">
+                    請選擇日期範圍並點擊「生成報表」
+                  </td>
+                </tr>
+              ) : (
+                reports.map((r, idx) => (
+                  <tr
+                    key={r.employeeId}
+                    className={`hover:bg-[#e8f0ff] ${
+                      idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'
+                    }`}
+                  >
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] font-mono">
+                      {r.employeeId}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      {r.employeeName}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      {r.position}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      {r.totalHours.toFixed(1)}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      {r.hourlyRate}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center font-semibold">
+                      {r.totalCost.toFixed(0)}
+                    </td>
+                  </tr>
+                ))
+              )}
+              {reports.length > 0 && (
+                <>
+                  <tr className="bg-[#e8e8e8] font-semibold">
+                    <td colSpan={3} className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      全店工時費用(A1+B1)
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      {totalHours.toFixed(1)}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      -
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      {totalCost.toFixed(0)}
+                    </td>
+                  </tr>
+                </>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-              <Card className="p-6 border-border/50">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">總工時</p>
-                    <p className="text-3xl font-bold text-foreground">
-                      {totalHours.toFixed(1)}h
-                    </p>
-                  </div>
-                  <Calendar size={32} className="text-accent/20" />
-                </div>
-              </Card>
-
-              <Card className="p-6 border-border/50">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">總費用</p>
-                    <p className="text-3xl font-bold text-foreground">
-                      ${totalCost.toFixed(2)}
-                    </p>
-                  </div>
-                  <TrendingUp size={32} className="text-primary/20" />
-                </div>
-              </Card>
-            </div>
-
-            {/* 詳細報表 */}
-            <Card className="border-border/50">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-border/30 bg-secondary/30">
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                        員工編號
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                        姓名
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                        職位
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                        總工時
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                        時薪
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                        總費用
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reports.map((report) => (
-                      <tr
-                        key={report.employeeId}
-                        className="border-b border-border/30 hover:bg-secondary/20 transition-colors"
-                      >
-                        <td className="px-6 py-3 text-foreground font-medium">
-                          {report.employeeId}
-                        </td>
-                        <td className="px-6 py-3 text-foreground">{report.employeeName}</td>
-                        <td className="px-6 py-3 text-foreground">{report.position}</td>
-                        <td className="px-6 py-3 text-foreground">
-                          {report.totalHours.toFixed(1)}h
-                        </td>
-                        <td className="px-6 py-3 text-foreground">
-                          ${report.hourlyRate.toFixed(0)}/h
-                        </td>
-                        <td className="px-6 py-3 text-foreground font-semibold">
-                          ${report.totalCost.toFixed(2)}
-                        </td>
-                      </tr>
-                    ))}
-                    <tr className="bg-secondary/30 font-semibold">
-                      <td colSpan={3} className="px-6 py-3 text-foreground">
-                        合計
-                      </td>
-                      <td className="px-6 py-3 text-foreground">
-                        {totalHours.toFixed(1)}h
-                      </td>
-                      <td colSpan={1} className="px-6 py-3 text-foreground" />
-                      <td className="px-6 py-3 text-foreground">
-                        ${totalCost.toFixed(2)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </>
-        )}
-
-        {/* 空狀態 */}
-        {reports.length === 0 && (
-          <Card className="p-12 border-border/50 text-center">
-            <BarChart3 size={48} className="mx-auto mb-4 text-muted-foreground/50" />
-            <p className="text-muted-foreground mb-4">
-              請選擇日期範圍並點擊「生成報表」以查看費用統計
-            </p>
-          </Card>
-        )}
+        {/* 底部說明 */}
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
+          <p>*報表僅計算在本店上班的排班排班類工時(非審核工時)。</p>
+          <p>*單一門市上班才計算加班工時。補假位名額計算於本單位發生工時×平均時薪（不計算假日加班費用）。</p>
+          <p>*正職員工休息日、例假日、國定假日未上班均須納入人事費用參考。</p>
+          <p className="mt-1 text-[#cc0000]">*公司內部文件，禁止翻拍。</p>
+        </div>
       </div>
-    </div>
+    </SystemLayout>
   );
 }

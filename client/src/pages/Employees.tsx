@@ -1,24 +1,13 @@
 /**
- * 員工管理頁面
- * 功能：員工資料管理、職位設置、薪資配置
+ * 員工管理頁面 - 仿原始考勤管理系統風格
+ * 功能：員工基本資料維護
  */
 
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { localStorage_util } from '@/lib/storage';
+import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import {
-  ChevronLeft,
-  Plus,
-  Edit2,
-  Trash2,
-  Users,
-  Briefcase,
-  DollarSign,
-} from 'lucide-react';
 
 interface Employee {
   id: string;
@@ -69,12 +58,11 @@ export default function Employees() {
 
   const handleAddEmployee = () => {
     if (!formData.name || !formData.id) {
-      toast.error('請填寫所有必填欄位');
+      toast.error('請填寫員工編號和姓名');
       return;
     }
 
     if (editingId) {
-      // 編輯模式
       const updated = employees.map((e) =>
         e.id === editingId ? { ...e, ...formData } : e
       );
@@ -82,7 +70,10 @@ export default function Employees() {
       toast.success('員工資料已更新');
       setEditingId(null);
     } else {
-      // 新增模式
+      if (employees.find((e) => e.id === formData.id)) {
+        toast.error('員工編號已存在');
+        return;
+      }
       const newEmployee: Employee = {
         id: formData.id!,
         name: formData.name!,
@@ -92,12 +83,6 @@ export default function Employees() {
         joinDate: formData.joinDate || new Date().toISOString().split('T')[0],
         status: formData.status || 'active',
       };
-
-      if (employees.find((e) => e.id === newEmployee.id)) {
-        toast.error('員工編號已存在');
-        return;
-      }
-
       saveEmployees([...employees, newEmployee]);
       toast.success('員工已添加');
     }
@@ -120,31 +105,21 @@ export default function Employees() {
   };
 
   const handleDeleteEmployee = (id: string) => {
-    saveEmployees(employees.filter((e) => e.id !== id));
-    toast.success('員工已刪除');
+    if (confirm('確定要刪除此員工嗎？')) {
+      saveEmployees(employees.filter((e) => e.id !== id));
+      toast.success('員工已刪除');
+    }
   };
 
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 頂部導航 */}
-      <header className="bg-card border-b border-border px-8 py-4 flex items-center gap-4">
-        <button
-          onClick={() => setLocation('/dashboard')}
-          className="p-2 hover:bg-secondary rounded-md transition-colors"
-        >
-          <ChevronLeft size={24} className="text-foreground" />
-        </button>
-        <h1 className="text-2xl font-bold text-foreground">員工管理</h1>
-      </header>
-
-      <div className="p-8 max-w-6xl mx-auto">
-        {/* 操作按鈕 */}
-        <div className="mb-6">
-          <Button
+    <SystemLayout activeMenu="employees" activeSubMenu="/employees">
+      <div className="max-w-6xl mx-auto">
+        {/* 標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center justify-between">
+          <span className="text-sm font-bold">員工基本資料維護</span>
+          <button
             onClick={() => {
               setShowForm(!showForm);
               setEditingId(null);
@@ -157,68 +132,63 @@ export default function Employees() {
                 status: 'active',
               });
             }}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+            className="px-3 py-1 text-xs bg-white text-[#4a6fa5] border border-white rounded-sm hover:bg-[#e8f0ff] font-medium"
           >
-            <Plus size={18} />
-            添加員工
-          </Button>
+            + 新增員工
+          </button>
         </div>
 
-        {/* 添加/編輯表單 */}
+        {/* 新增/編輯表單 */}
         {showForm && (
-          <Card className="p-6 mb-6 border-border/50">
-            <h3 className="text-lg font-semibold text-foreground mb-4">
-              {editingId ? '編輯員工' : '新增員工'}
+          <div className="bg-[#fffff0] border border-[#999] border-t-0 p-4">
+            <h3 className="text-xs font-bold text-[#333] mb-3">
+              {editingId ? '編輯員工資料' : '新增員工資料'}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  員工編號
-                </label>
-                <Input
+                <label className="block text-[10px] text-[#666] mb-1">員工編號</label>
+                <input
                   type="text"
-                  placeholder="輸入 6 位數字編號"
+                  placeholder="6位數字"
                   value={formData.id || ''}
                   onChange={(e) => setFormData({ ...formData, id: e.target.value })}
                   disabled={!!editingId}
                   maxLength={6}
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] disabled:bg-[#e8e8e8]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  姓名
-                </label>
-                <Input
+                <label className="block text-[10px] text-[#666] mb-1">姓名</label>
+                <input
                   type="text"
                   placeholder="輸入姓名"
                   value={formData.name || ''}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  職位
-                </label>
+                <label className="block text-[10px] text-[#666] mb-1">職位</label>
                 <select
                   value={formData.position || '員工'}
                   onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                  className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground"
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
                 >
                   <option>員工</option>
                   <option>主管</option>
                   <option>經理</option>
                   <option>店長</option>
                   <option>副店長</option>
+                  <option>FT</option>
+                  <option>PT</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  部門
-                </label>
+                <label className="block text-[10px] text-[#666] mb-1">部門</label>
                 <select
                   value={formData.department || '一般部門'}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                  className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground"
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
                 >
                   <option>一般部門</option>
                   <option>銷售部</option>
@@ -227,41 +197,33 @@ export default function Employees() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  時薪（元/小時）
-                </label>
-                <Input
+                <label className="block text-[10px] text-[#666] mb-1">時薪（元/小時）</label>
+                <input
                   type="number"
-                  placeholder="輸入時薪"
                   value={formData.hourlyRate || 150}
                   onChange={(e) =>
                     setFormData({ ...formData, hourlyRate: parseFloat(e.target.value) })
                   }
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  入職日期
-                </label>
-                <Input
+                <label className="block text-[10px] text-[#666] mb-1">入職日期</label>
+                <input
                   type="date"
                   value={formData.joinDate || ''}
                   onChange={(e) => setFormData({ ...formData, joinDate: e.target.value })}
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  狀態
-                </label>
+                <label className="block text-[10px] text-[#666] mb-1">狀態</label>
                 <select
                   value={formData.status || 'active'}
                   onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      status: e.target.value as 'active' | 'inactive',
-                    })
+                    setFormData({ ...formData, status: e.target.value as 'active' | 'inactive' })
                   }
-                  className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground"
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
                 >
                   <option value="active">在職</option>
                   <option value="inactive">離職</option>
@@ -269,151 +231,144 @@ export default function Employees() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button
+              <button
                 onClick={handleAddEmployee}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
               >
                 {editingId ? '更新' : '保存'}
-              </Button>
-              <Button
+              </button>
+              <button
                 onClick={() => {
                   setShowForm(false);
                   setEditingId(null);
                 }}
-                variant="outline"
-                className="border-border"
+                className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]"
               >
                 取消
-              </Button>
+              </button>
             </div>
-          </Card>
+          </div>
         )}
 
         {/* 員工列表 */}
-        <Card className="border-border/50">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border/30 bg-secondary/30">
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    編號
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    姓名
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    職位
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    部門
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    時薪
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    狀態
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    操作
-                  </th>
+        <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+          <table className="w-full text-[11px] border-collapse">
+            <thead>
+              <tr className="bg-[#e8e8e8]">
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  編號
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  姓名
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  職位
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  部門
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  時薪
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  入職日期
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  狀態
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  操作
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {employees.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">
+                    暫無員工記錄，請點擊「新增員工」添加。
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {employees.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">
-                      暫無員工記錄
+              ) : (
+                employees.map((emp, idx) => (
+                  <tr
+                    key={emp.id}
+                    className={`hover:bg-[#e8f0ff] ${
+                      idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'
+                    }`}
+                  >
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] font-mono">
+                      {emp.id}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      {emp.name}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      {emp.position}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      {emp.department}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      ${emp.hourlyRate}/h
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                      {emp.joinDate}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${
+                          emp.status === 'active'
+                            ? 'bg-[#d4edda] text-[#155724] border border-[#28a745]'
+                            : 'bg-[#f8d7da] text-[#721c24] border border-[#dc3545]'
+                        }`}
+                      >
+                        {emp.status === 'active' ? '在職' : '離職'}
+                      </span>
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2">
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => handleEditEmployee(emp)}
+                          className="px-2 py-0.5 text-[10px] bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]"
+                        >
+                          編輯
+                        </button>
+                        <button
+                          onClick={() => handleDeleteEmployee(emp.id)}
+                          className="px-2 py-0.5 text-[10px] bg-[#f8d7da] border border-[#dc3545] rounded-sm hover:bg-[#f5c6cb] text-[#721c24]"
+                        >
+                          刪除
+                        </button>
+                      </div>
                     </td>
                   </tr>
-                ) : (
-                  employees.map((employee) => (
-                    <tr
-                      key={employee.id}
-                      className="border-b border-border/30 hover:bg-secondary/20 transition-colors"
-                    >
-                      <td className="px-6 py-3 text-foreground font-medium">{employee.id}</td>
-                      <td className="px-6 py-3 text-foreground">{employee.name}</td>
-                      <td className="px-6 py-3 text-foreground">{employee.position}</td>
-                      <td className="px-6 py-3 text-foreground">{employee.department}</td>
-                      <td className="px-6 py-3 text-foreground">
-                        ${employee.hourlyRate.toFixed(0)}/h
-                      </td>
-                      <td className="px-6 py-3">
-                        <span
-                          className={`inline-block px-2 py-1 rounded text-xs font-medium ${
-                            employee.status === 'active'
-                              ? 'bg-accent/10 text-accent'
-                              : 'bg-destructive/10 text-destructive'
-                          }`}
-                        >
-                          {employee.status === 'active' ? '在職' : '離職'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleEditEmployee(employee)}
-                            className="p-2 hover:bg-secondary rounded-md transition-colors"
-                          >
-                            <Edit2 size={16} className="text-primary" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteEmployee(employee.id)}
-                            className="p-2 hover:bg-destructive/10 rounded-md transition-colors"
-                          >
-                            <Trash2 size={16} className="text-destructive" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
 
-        {/* 統計信息 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <Users size={24} className="text-primary/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">總員工數</p>
-                <p className="text-2xl font-bold text-foreground">{employees.length}</p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <Briefcase size={24} className="text-accent/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">在職員工</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {employees.filter((e) => e.status === 'active').length}
-                </p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <DollarSign size={24} className="text-primary/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">平均時薪</p>
-                <p className="text-2xl font-bold text-foreground">
-                  $
-                  {employees.length > 0
-                    ? (
-                        employees.reduce((sum, e) => sum + e.hourlyRate, 0) /
-                        employees.length
-                      ).toFixed(0)
-                    : 0}
-                </p>
-              </div>
-            </div>
-          </Card>
+        {/* 統計區域 */}
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2">
+          <div className="flex items-center gap-6 text-[11px] text-[#333]">
+            <span>
+              <strong>總員工數：</strong>{employees.length}
+            </span>
+            <span>
+              <strong>在職：</strong>{employees.filter((e) => e.status === 'active').length}
+            </span>
+            <span>
+              <strong>離職：</strong>{employees.filter((e) => e.status === 'inactive').length}
+            </span>
+            <span>
+              <strong>平均時薪：</strong>$
+              {employees.length > 0
+                ? (employees.reduce((s, e) => s + e.hourlyRate, 0) / employees.length).toFixed(0)
+                : 0}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+    </SystemLayout>
   );
 }

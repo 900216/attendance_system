@@ -1,43 +1,36 @@
 /**
- * 出勤記錄頁面
- * 功能：簽到/簽退、出勤查詢和統計
+ * 出勤管理頁面 - 仿原始考勤管理系統風格
+ * 功能：出勤記錄查詢、簽到簽退管理
  */
 
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { localStorage_util } from '@/lib/storage';
+import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import {
-  ChevronLeft,
-  LogIn,
-  LogOut,
-  Check,
-  X,
-  Clock,
-  Calendar,
-} from 'lucide-react';
 
 interface AttendanceRecord {
   id: string;
   employeeId: string;
   date: string;
-  checkInTime: string;
+  checkInTime?: string;
   checkOutTime?: string;
-  status: 'present' | 'absent' | 'late' | 'early_leave';
-  notes?: string;
+  status: string;
 }
 
 export default function Attendance() {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<any>(null);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
-  const [selectedDate, setSelectedDate] = useState(
+  const [startDate, setStartDate] = useState(
+    new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      .toISOString()
+      .split('T')[0]
+  );
+  const [endDate, setEndDate] = useState(
     new Date().toISOString().split('T')[0]
   );
-  const [todayRecord, setTodayRecord] = useState<AttendanceRecord | null>(null);
+  const [filterEmployee, setFilterEmployee] = useState('');
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -49,15 +42,6 @@ export default function Attendance() {
     loadRecords();
   }, [setLocation]);
 
-  useEffect(() => {
-    // 查找今天的記錄
-    const today = new Date().toISOString().split('T')[0];
-    const record = records.find(
-      (r) => r.employeeId === user?.id && r.date === today
-    );
-    setTodayRecord(record || null);
-  }, [records, user]);
-
   const loadRecords = () => {
     const data = localStorage.getItem('attendance');
     if (data) {
@@ -65,20 +49,16 @@ export default function Attendance() {
     }
   };
 
-  const saveRecords = (data: AttendanceRecord[]) => {
-    localStorage.setItem('attendance', JSON.stringify(data));
-    setRecords(data);
-  };
-
   const handleCheckIn = () => {
-    const today = new Date().toISOString().split('T')[0];
     const now = new Date().toTimeString().split(' ')[0];
-
-    if (todayRecord) {
-      toast.error('今日已簽到，請勿重複簽到');
+    const today = new Date().toISOString().split('T')[0];
+    const existing = records.find(
+      (r) => r.employeeId === user.id && r.date === today && !r.checkOutTime
+    );
+    if (existing) {
+      toast.error('今日已簽到，尚未簽退');
       return;
     }
-
     const newRecord: AttendanceRecord = {
       id: Date.now().toString(),
       employeeId: user.id,
@@ -86,237 +66,219 @@ export default function Attendance() {
       checkInTime: now,
       status: 'present',
     };
-
-    saveRecords([...records, newRecord]);
+    const updated = [...records, newRecord];
+    localStorage.setItem('attendance', JSON.stringify(updated));
+    setRecords(updated);
     toast.success(`簽到成功：${now}`);
   };
 
   const handleCheckOut = () => {
-    if (!todayRecord) {
-      toast.error('請先簽到');
+    const now = new Date().toTimeString().split(' ')[0];
+    const today = new Date().toISOString().split('T')[0];
+    const idx = records.findIndex(
+      (r) => r.employeeId === user.id && r.date === today && !r.checkOutTime
+    );
+    if (idx === -1) {
+      toast.error('今日尚未簽到或已簽退');
       return;
     }
-
-    const now = new Date().toTimeString().split(' ')[0];
-    const updated = records.map((r) =>
-      r.id === todayRecord.id ? { ...r, checkOutTime: now } : r
-    );
-
-    saveRecords(updated);
+    const updated = [...records];
+    updated[idx] = { ...updated[idx], checkOutTime: now };
+    localStorage.setItem('attendance', JSON.stringify(updated));
+    setRecords(updated);
     toast.success(`簽退成功：${now}`);
   };
 
-  const getStatusBadge = (status: string) => {
-    const statusMap: Record<string, { bg: string; text: string; label: string }> = {
-      present: { bg: 'bg-accent/10', text: 'text-accent', label: '出勤' },
-      absent: { bg: 'bg-destructive/10', text: 'text-destructive', label: '缺勤' },
-      late: { bg: 'bg-yellow-500/10', text: 'text-yellow-600', label: '遲到' },
-      early_leave: { bg: 'bg-orange-500/10', text: 'text-orange-600', label: '早退' },
-    };
-    const s = statusMap[status] || statusMap.present;
-    return (
-      <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${s.bg} ${s.text}`}>
-        {s.label}
-      </span>
-    );
-  };
+  const filteredRecords = records.filter((r) => {
+    const dateMatch = r.date >= startDate && r.date <= endDate;
+    const empMatch = filterEmployee
+      ? r.employeeId.includes(filterEmployee)
+      : true;
+    return dateMatch && empMatch;
+  });
 
-  const filteredRecords = records.filter((r) => r.date === selectedDate);
-
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 頂部導航 */}
-      <header className="bg-card border-b border-border px-8 py-4 flex items-center gap-4">
-        <button
-          onClick={() => setLocation('/dashboard')}
-          className="p-2 hover:bg-secondary rounded-md transition-colors"
-        >
-          <ChevronLeft size={24} className="text-foreground" />
-        </button>
-        <h1 className="text-2xl font-bold text-foreground">出勤記錄</h1>
-      </header>
+    <SystemLayout activeMenu="attendance" activeSubMenu="/attendance">
+      <div className="max-w-6xl mx-auto">
+        {/* 標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm">
+          <span className="text-sm font-bold">簽到/簽退</span>
+        </div>
 
-      <div className="p-8 max-w-6xl mx-auto">
-        {/* 今日簽到/簽退卡片 */}
-        <Card className="p-8 mb-6 bg-gradient-to-br from-primary/5 to-secondary/5 border-border/50">
-          <h2 className="text-xl font-semibold text-foreground mb-6">今日簽到/簽退</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* 簽到信息 */}
-            <div className="bg-card rounded-lg p-6 border border-border/50">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm text-muted-foreground">簽到時間</span>
-                <LogIn size={20} className="text-primary" />
-              </div>
-              {todayRecord ? (
-                <p className="text-3xl font-bold text-foreground">
-                  {todayRecord.checkInTime}
-                </p>
-              ) : (
-                <p className="text-3xl font-bold text-muted-foreground">--:--</p>
-              )}
-              <Button
-                onClick={handleCheckIn}
-                disabled={!!todayRecord}
-                className="w-full mt-4 bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-50"
-              >
-                <Check size={18} className="mr-2" />
-                簽到
-              </Button>
+        {/* 快速簽到簽退 */}
+        <div className="bg-white border border-[#999] border-t-0 p-4 mb-0">
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[#333] font-medium">目前帳號：</span>
+              <span className="text-xs text-[#333] font-bold">{user.id}</span>
+              <span className="text-xs text-[#666]">({user.name})</span>
             </div>
-
-            {/* 簽退信息 */}
-            <div className="bg-card rounded-lg p-6 border border-border/50">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm text-muted-foreground">簽退時間</span>
-                <LogOut size={20} className="text-accent" />
-              </div>
-              {todayRecord?.checkOutTime ? (
-                <p className="text-3xl font-bold text-foreground">
-                  {todayRecord.checkOutTime}
-                </p>
-              ) : (
-                <p className="text-3xl font-bold text-muted-foreground">--:--</p>
-              )}
-              <Button
-                onClick={handleCheckOut}
-                disabled={!todayRecord || !!todayRecord.checkOutTime}
-                className="w-full mt-4 bg-accent hover:bg-accent/90 text-accent-foreground disabled:opacity-50"
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[#333] font-medium">目前時間：</span>
+              <span className="text-xs text-[#333] font-bold">
+                {new Date().toLocaleString('zh-TW')}
+              </span>
+            </div>
+            <div className="flex gap-2 ml-auto">
+              <button
+                onClick={handleCheckIn}
+                className="px-4 py-1.5 text-xs bg-[#28a745] text-white border border-[#1e7e34] rounded-sm hover:bg-[#218838] font-medium"
               >
-                <LogOut size={18} className="mr-2" />
+                簽到
+              </button>
+              <button
+                onClick={handleCheckOut}
+                className="px-4 py-1.5 text-xs bg-[#dc3545] text-white border border-[#c82333] rounded-sm hover:bg-[#c82333] font-medium"
+              >
                 簽退
-              </Button>
+              </button>
             </div>
           </div>
-        </Card>
+        </div>
 
-        {/* 出勤記錄查詢 */}
-        <Card className="p-6 mb-6 border-border/50">
-          <div className="flex flex-col md:flex-row gap-4 items-end">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                選擇日期
-              </label>
-              <Input
+        {/* 查詢條件 */}
+        <div className="bg-[#f0f0f0] border border-[#999] border-t-0 p-3">
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">開始日期：</label>
+              <input
                 type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
               />
             </div>
-            <Button variant="outline" className="border-border">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">結束日期：</label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#333] font-medium">員工編號：</label>
+              <input
+                type="text"
+                value={filterEmployee}
+                onChange={(e) => setFilterEmployee(e.target.value)}
+                placeholder="篩選員工"
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] w-32"
+              />
+            </div>
+            <button
+              onClick={loadRecords}
+              className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
+            >
               查詢
-            </Button>
+            </button>
           </div>
-        </Card>
+        </div>
 
-        {/* 出勤記錄列表 */}
-        <Card className="border-border/50">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border/30 bg-secondary/30">
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    日期
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    員工編號
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    簽到時間
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    簽退時間
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    工時
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">
-                    狀態
-                  </th>
+        {/* 出勤記錄表格 */}
+        <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
+          <table className="w-full text-[11px] border-collapse">
+            <thead>
+              <tr className="bg-[#e8e8e8]">
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  員工編號
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  日期
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  簽到時間
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  簽退時間
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  工時
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+                  狀態
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRecords.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">
+                    查無出勤記錄
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {filteredRecords.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
-                      此日期暫無出勤記錄
-                    </td>
-                  </tr>
-                ) : (
-                  filteredRecords.map((record) => {
-                    const checkInTime = new Date(`${record.date}T${record.checkInTime}`);
-                    const checkOutTime = record.checkOutTime
-                      ? new Date(`${record.date}T${record.checkOutTime}`)
-                      : null;
-                    const hours = checkOutTime
-                      ? (checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)
-                      : 0;
+              ) : (
+                filteredRecords.map((record, idx) => {
+                  let hours = '-';
+                  if (record.checkInTime && record.checkOutTime) {
+                    const [ih, im] = record.checkInTime.split(':').map(Number);
+                    const [oh, om] = record.checkOutTime.split(':').map(Number);
+                    const h = oh + om / 60 - (ih + im / 60);
+                    hours = h > 0 ? h.toFixed(1) + 'h' : '-';
+                  }
 
-                    return (
-                      <tr
-                        key={record.id}
-                        className="border-b border-border/30 hover:bg-secondary/20 transition-colors"
-                      >
-                        <td className="px-6 py-3 text-foreground">{record.date}</td>
-                        <td className="px-6 py-3 text-foreground">{record.employeeId}</td>
-                        <td className="px-6 py-3 text-foreground">{record.checkInTime}</td>
-                        <td className="px-6 py-3 text-foreground">
-                          {record.checkOutTime || '--:--'}
-                        </td>
-                        <td className="px-6 py-3 text-foreground">
-                          {hours > 0 ? hours.toFixed(1) : '--'}h
-                        </td>
-                        <td className="px-6 py-3">{getStatusBadge(record.status)}</td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                  return (
+                    <tr
+                      key={record.id}
+                      className={`border-b border-[#e0e0e0] hover:bg-[#e8f0ff] ${
+                        idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'
+                      }`}
+                    >
+                      <td className="border border-[#ccc] px-3 py-2 text-[#333] font-mono">
+                        {record.employeeId}
+                      </td>
+                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                        {record.date}
+                      </td>
+                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                        {record.checkInTime || '-'}
+                      </td>
+                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                        {record.checkOutTime || '-'}
+                      </td>
+                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
+                        {hours}
+                      </td>
+                      <td className="border border-[#ccc] px-3 py-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${
+                            record.checkOutTime
+                              ? 'bg-[#d4edda] text-[#155724] border border-[#28a745]'
+                              : 'bg-[#fff3cd] text-[#856404] border border-[#ffc107]'
+                          }`}
+                        >
+                          {record.checkOutTime ? '已簽退' : '已簽到'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 統計區域 */}
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2">
+          <div className="flex items-center gap-6 text-[11px] text-[#333]">
+            <span>
+              <strong>總記錄數：</strong>
+              {filteredRecords.length}
+            </span>
+            <span>
+              <strong>已簽退：</strong>
+              {filteredRecords.filter((r) => r.checkOutTime).length}
+            </span>
+            <span>
+              <strong>未簽退：</strong>
+              {filteredRecords.filter((r) => !r.checkOutTime).length}
+            </span>
           </div>
-        </Card>
-
-        {/* 統計信息 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <Calendar size={24} className="text-primary/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">此日期記錄數</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {filteredRecords.length}
-                </p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <Check size={24} className="text-accent/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">出勤人數</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {filteredRecords.filter((r) => r.status === 'present').length}
-                </p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4 border-border/50">
-            <div className="flex items-center gap-3">
-              <X size={24} className="text-destructive/50" />
-              <div>
-                <p className="text-sm text-muted-foreground">缺勤人數</p>
-                <p className="text-2xl font-bold text-foreground">
-                  {filteredRecords.filter((r) => r.status === 'absent').length}
-                </p>
-              </div>
-            </div>
-          </Card>
         </div>
       </div>
-    </div>
+    </SystemLayout>
   );
 }
