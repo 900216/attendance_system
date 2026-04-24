@@ -13,7 +13,7 @@ import {
   LABOR_LAW_2026,
 } from '@/lib/holidays';
 
-type SettingsTab = 'zone' | 'store' | 'labor' | 'data' | 'system';
+type SettingsTab = 'zone' | 'store' | 'labor' | 'salary' | 'data' | 'system';
 
 export default function Settings() {
   const [, setLocation] = useLocation();
@@ -28,6 +28,9 @@ export default function Settings() {
   const [newZoneName, setNewZoneName] = useState('');
   const [newZoneManager, setNewZoneManager] = useState('');
   const [newStore, setNewStore] = useState<Partial<Store>>({ code: '', name: '', zoneId: '', district: '', address: '', phone: '', manager: '' });
+  const [minHourlyWage, setMinHourlyWage] = useState(LABOR_LAW_2026.minHourlyWage);
+  const [minMonthlyWage, setMinMonthlyWage] = useState(LABOR_LAW_2026.minMonthlyWage);
+  const [editingSalary, setEditingSalary] = useState(false);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -35,7 +38,20 @@ export default function Settings() {
     setUser(currentUser);
     setZones(getZones());
     setStoresState(getStores());
+    const saved = localStorage.getItem('salary_settings');
+    if (saved) {
+      const settings = JSON.parse(saved);
+      setMinHourlyWage(settings.minHourlyWage || LABOR_LAW_2026.minHourlyWage);
+      setMinMonthlyWage(settings.minMonthlyWage || LABOR_LAW_2026.minMonthlyWage);
+    }
   }, [setLocation]);
+
+  const handleSaveSalarySettings = () => {
+    const settings = { minHourlyWage, minMonthlyWage };
+    localStorage.setItem('salary_settings', JSON.stringify(settings));
+    setEditingSalary(false);
+    toast.success('薪資設定已保存');
+  };
 
   // ZONE 管理
   const handleAddZone = () => {
@@ -164,6 +180,7 @@ export default function Settings() {
     { id: 'zone', label: 'ZONE 管理' },
     { id: 'store', label: '門市管理' },
     { id: 'labor', label: '勞基法參數' },
+    { id: 'salary', label: '薪資設定' },
     { id: 'data', label: '數據管理' },
     { id: 'system', label: '系統資訊' },
   ];
@@ -371,6 +388,56 @@ export default function Settings() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          )}
+
+          {/* 薪資設定 */}
+          {activeTab === 'salary' && (
+            <div>
+              <h3 className="text-xs font-bold text-[#333] mb-3">薪資設定</h3>
+              <div className="bg-[#e8f4fd] border border-[#b8daff] rounded-sm p-3 mb-4 text-[11px] text-[#004085]">
+                設定基本時薪和基本月薪，系統將在薪資計算時使用這些數值。
+              </div>
+              {editingSalary ? (
+                <div className="bg-[#f0f8ff] border border-[#99ccff] rounded-sm p-4 mb-4">
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-xs font-bold text-[#333] mb-2">基本時薪 (NT$)</label>
+                      <input type="number" value={minHourlyWage} onChange={e => setMinHourlyWage(Number(e.target.value))} className="w-full text-sm border border-[#999] rounded-sm px-3 py-2 text-[#333]" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#333] mb-2">基本月薪 (NT$)</label>
+                      <input type="number" value={minMonthlyWage} onChange={e => setMinMonthlyWage(Number(e.target.value))} className="w-full text-sm border border-[#999] rounded-sm px-3 py-2 text-[#333]" />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={handleSaveSalarySettings} className="px-4 py-2 text-xs bg-[#28a745] text-white rounded-sm hover:bg-[#218838] font-bold">保存</button>
+                    <button onClick={() => setEditingSalary(false)} className="px-4 py-2 text-xs bg-[#6c757d] text-white rounded-sm hover:bg-[#5a6268]">取消</button>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <table className="w-full text-xs border-collapse mb-4">
+                    <thead>
+                      <tr className="bg-[#f0f0f0] border-b border-[#ccc]">
+                        <th className="px-3 py-2 text-left text-[#333] font-semibold border-r border-[#ddd]">項目</th>
+                        <th className="px-3 py-2 text-center text-[#333] font-semibold">數值</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="bg-white border-b border-[#e0e0e0]">
+                        <td className="px-3 py-2 text-[#333] font-medium border-r border-[#e0e0e0]">基本時薪</td>
+                        <td className="px-3 py-2 text-center font-bold text-[#4a6fa5]">NT$ {minHourlyWage.toLocaleString()}</td>
+                      </tr>
+                      <tr className="bg-[#f8f8f8] border-b border-[#e0e0e0]">
+                        <td className="px-3 py-2 text-[#333] font-medium border-r border-[#e0e0e0]">基本月薪</td>
+                        <td className="px-3 py-2 text-center font-bold text-[#4a6fa5]">NT$ {minMonthlyWage.toLocaleString()}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <button onClick={() => setEditingSalary(true)} className="px-4 py-2 text-xs bg-[#ffc107] text-[#333] rounded-sm hover:bg-[#ffb300] font-bold">編輯</button>
+                </div>
+              )}
             </div>
           )}
 
