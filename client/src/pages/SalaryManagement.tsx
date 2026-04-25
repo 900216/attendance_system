@@ -172,13 +172,14 @@ export default function SalaryManagement() {
             dayBase = rate * 8;
             regularHours += 8;
             const otHours = hours - 8;
-            overtimeHours += otHours;
-            // 如果有已核准的特代休，則不計算加班費
+            // 如果有已核准的特代休，則不計算加班費及加班工時
             if (!hasApprovedCompDay) {
+              overtimeHours += otHours;
               const otResult = calculateOvertimePay(rate, otHours, 'workday');
               dayOT = otResult.pay;
               overtimePay += dayOT;
             }
+            // 如果有已核准的特代休，加班工時和加班費都不計算
           }
         }
 
@@ -316,7 +317,8 @@ export default function SalaryManagement() {
       companyBenefits: 0,
       specialLeaveCarryover: 0,
       remainingSpecialLeave: 0,
-      remainingCompDay: salary.compDayHours || 0, // 本月使用特代休
+      remainingCompDay: 0, // 刻餘代休假（暫不計算）
+      compDayAccumulated: salary.compDayHours || 0, // 本月已轉入特代休時數
       grossIncome: salary.baseSalary + salary.overtimePay + salary.holidayPay,
       incomeTax: 0,
       totalDeductions: salary.deductions,

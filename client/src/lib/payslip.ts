@@ -46,6 +46,7 @@ export interface PayslipData {
   specialLeaveCarryover: number;  // 特別假結轉時數
   remainingSpecialLeave: number;  // 刻餘特別假
   remainingCompDay: number;       // 刻餘代休假
+  compDayAccumulated: number;    // 本月已轉入特代休時數
   
   // 計算結果
   grossIncome: number;       // 應稅合計
@@ -427,7 +428,7 @@ export function generatePayslipHTML(data: PayslipData): string {
         </tr>
         <tr>
           <td>本月使用特代休</td>
-          <td class="amount">${data.remainingCompDay.toFixed(1)}</td>
+          <td class="amount">${data.compDayAccumulated.toFixed(1)}</td>
           <td>本月已轉入特代休時數</td>
         </tr>
       </table>
