@@ -11,11 +11,9 @@ import {
   getZones, saveZones, getStores, saveStores,
   type Zone, type Store,
   LABOR_LAW_2026,
-  getHolidaysForYear,
-  type Holiday,
 } from '@/lib/holidays';
 
-type SettingsTab = 'zone' | 'store' | 'labor' | 'salary' | 'holiday' | 'data' | 'system';
+type SettingsTab = 'zone' | 'store' | 'labor' | 'salary' | 'data' | 'system';
 
 export default function Settings() {
   const [, setLocation] = useLocation();
@@ -33,8 +31,6 @@ export default function Settings() {
   const [minHourlyWage, setMinHourlyWage] = useState(LABOR_LAW_2026.minHourlyWage);
   const [minMonthlyWage, setMinMonthlyWage] = useState(LABOR_LAW_2026.minMonthlyWage);
   const [editingSalary, setEditingSalary] = useState(false);
-  const [holidays, setHolidays] = useState<Holiday[]>([]);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -42,14 +38,13 @@ export default function Settings() {
     setUser(currentUser);
     setZones(getZones());
     setStoresState(getStores());
-    setHolidays(getHolidaysForYear(selectedYear));
     const saved = localStorage.getItem('salary_settings');
     if (saved) {
       const settings = JSON.parse(saved);
       setMinHourlyWage(settings.minHourlyWage || LABOR_LAW_2026.minHourlyWage);
       setMinMonthlyWage(settings.minMonthlyWage || LABOR_LAW_2026.minMonthlyWage);
     }
-  }, [setLocation, selectedYear]);
+  }, [setLocation]);
 
   const handleSaveSalarySettings = () => {
     const settings = { minHourlyWage, minMonthlyWage };
@@ -186,7 +181,6 @@ export default function Settings() {
     { id: 'store', label: '門市管理' },
     { id: 'labor', label: '勞基法參數' },
     { id: 'salary', label: '薪資設定' },
-    { id: 'holiday', label: '國定假日' },
     { id: 'data', label: '數據管理' },
     { id: 'system', label: '系統資訊' },
   ];
@@ -393,59 +387,6 @@ export default function Settings() {
                     {stores.length === 0 && <tr><td colSpan={7} className="px-3 py-4 text-center text-[#999]">尚無門市資料</td></tr>}
                   </tbody>
                 </table>
-              </div>
-            </div>
-          )}
-
-          {/* 國定假日 */}
-          {activeTab === 'holiday' && (
-            <div>
-              <h3 className="text-xs font-bold text-[#333] mb-3">2026年度國定假日一覽表</h3>
-              <div className="bg-[#e8f4fd] border border-[#b8daff] rounded-sm p-3 mb-4 text-[11px] text-[#004085]">
-                依據行政院人事行政總處公告之國定假日。系統將自動計算補假日期。
-              </div>
-              <div className="mb-4">
-                <label className="block text-xs font-bold text-[#333] mb-2">選擇年度</label>
-                <select value={selectedYear} onChange={e => setSelectedYear(Number(e.target.value))} className="px-3 py-2 text-xs border border-[#999] rounded-sm text-[#333]">
-                  {[2024, 2025, 2026, 2027, 2028, 2029, 2030].map(y => <option key={y} value={y}>{y}年</option>)}
-                </select>
-              </div>
-              <table className="w-full text-xs border-collapse">
-                <thead>
-                  <tr className="bg-[#f0f0f0] border-b border-[#ccc]">
-                    <th className="px-3 py-2 text-left text-[#333] font-semibold border-r border-[#ddd] w-12">#</th>
-                    <th className="px-3 py-2 text-left text-[#333] font-semibold border-r border-[#ddd]">日期</th>
-                    <th className="px-3 py-2 text-left text-[#333] font-semibold border-r border-[#ddd]">假日名稱</th>
-                    <th className="px-3 py-2 text-center text-[#333] font-semibold border-r border-[#ddd]">類型</th>
-                    <th className="px-3 py-2 text-center text-[#333] font-semibold">星期</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {holidays.map((h, idx) => {
-                    const date = new Date(h.date);
-                    const dayOfWeek = ['日', '一', '二', '三', '四', '五', '六'][date.getDay()];
-                    const isNational = h.type === 'national';
-                    return (
-                      <tr key={h.date} className={`border-b border-[#e0e0e0] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
-                        <td className="px-3 py-2 text-[#666] border-r border-[#e0e0e0]">{idx + 1}</td>
-                        <td className="px-3 py-2 text-[#333] font-medium border-r border-[#e0e0e0]">{h.date}</td>
-                        <td className="px-3 py-2 text-[#333] border-r border-[#e0e0e0]">{h.name}</td>
-                        <td className={`px-3 py-2 text-center font-bold border-r border-[#e0e0e0] ${isNational ? 'text-[#d32f2f]' : 'text-[#f57c00]'}`}>
-                          {isNational ? '國定假日' : '補班日'}
-                        </td>
-                        <td className="px-3 py-2 text-center text-[#666]">週{dayOfWeek}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <div className="mt-4 text-[11px] text-[#666]">
-                <p className="mb-2"><strong>說明：</strong></p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>國定假日遇週六提前至週五補假，遇週日順延至週一補假</li>
-                  <li>農曆假期（春節、端午、中秋）依農曆日期計算</li>
-                  <li>清明節與兒童節同日時合併計算</li>
-                </ul>
               </div>
             </div>
           )}

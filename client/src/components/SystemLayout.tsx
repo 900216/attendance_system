@@ -26,7 +26,6 @@ const menuConfig: MenuItem[] = [
     subItems: [
       { label: '簽到/簽退', href: '/attendance' },
       { label: '出勤記錄查詢', href: '/attendance' },
-      { label: '加班紀錄', href: '/overtime-record' },
       { label: '加退保作業後查詢', href: '/insurance-query' },
     ],
   },
@@ -54,7 +53,6 @@ const menuConfig: MenuItem[] = [
     label: '系統管理',
     key: 'system',
     subItems: [
-      { label: '加班紀錄', href: '/overtime-record' },
       { label: '薪資管理', href: '/salary' },
       { label: '費用報表', href: '/reports' },
       { label: '系統設置', href: '/settings' },
