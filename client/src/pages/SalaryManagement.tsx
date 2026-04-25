@@ -96,6 +96,16 @@ export default function SalaryManagement() {
     const endDate = new Date(year, month, 0);
     const isPartTime = emp.employeeType === '時薪制人員' || emp.employeeType === '時薪制' || emp.employeeType === 'parttime';
 
+    // 檢查是否有已核准的特代休記錄
+    const leaveRecords: any[] = JSON.parse(localStorage.getItem('leave_records') || '[]');
+    const approvedCompDayRecords = leaveRecords.filter(r => 
+      r.employeeId === emp.id && 
+      r.leaveType === '特代休' && 
+      r.status === '已核准' &&
+      r.date && r.date.startsWith(monthStr)
+    );
+    const hasApprovedCompDay = approvedCompDayRecords.length > 0;
+
     let totalHours = 0;
     let regularHours = 0;
     let overtimeHours = 0;
@@ -103,6 +113,7 @@ export default function SalaryManagement() {
     let overtimePay = 0;
     let holidayPay = 0;
     let workDays = 0;
+    let compDayHours = 0; // 特代休時數
     const dailyDetails: any[] = [];
 
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
@@ -111,6 +122,12 @@ export default function SalaryManagement() {
       const lawType = getDayTypeByLaw(dateStr);
       const holiday = isNationalHoliday(dateStr);
       const rate = isPartTime ? (emp.hourlyRate || LABOR_LAW_2026.minHourlyWage) : (emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage));
+      
+      // 檢查是否有該日期的特代休記錄
+      const dayCompDayRecord = approvedCompDayRecords.find(r => r.date === dateStr);
+      if (dayCompDayRecord) {
+        compDayHours += dayCompDayRecord.hours || 0;
+      }
 
       if (schedule && schedule.hours > 0 && !schedule.isLeave) {
         const hours = schedule.hours;
@@ -156,9 +173,12 @@ export default function SalaryManagement() {
             regularHours += 8;
             const otHours = hours - 8;
             overtimeHours += otHours;
-            const otResult = calculateOvertimePay(rate, otHours, 'workday');
-            dayOT = otResult.pay;
-            overtimePay += dayOT;
+            // 如果有已核准的特代休，則不計算加班費
+            if (!hasApprovedCompDay) {
+              const otResult = calculateOvertimePay(rate, otHours, 'workday');
+              dayOT = otResult.pay;
+              overtimePay += dayOT;
+            }
           }
         }
 
@@ -208,6 +228,8 @@ export default function SalaryManagement() {
       dailyDetails,
       hourlyRate: emp.hourlyRate || LABOR_LAW_2026.minHourlyWage,
       monthlySalary: emp.monthlySalary || 0,
+      compDayHours, // 特代休時數
+      hasApprovedCompDay, // 是否有已核准的特代休
     };
   };
 
@@ -294,7 +316,7 @@ export default function SalaryManagement() {
       companyBenefits: 0,
       specialLeaveCarryover: 0,
       remainingSpecialLeave: 0,
-      remainingCompDay: 0,
+      remainingCompDay: salary.compDayHours || 0, // 本月使用特代休
       grossIncome: salary.baseSalary + salary.overtimePay + salary.holidayPay,
       incomeTax: 0,
       totalDeductions: salary.deductions,

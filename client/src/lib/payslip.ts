@@ -425,6 +425,11 @@ export function generatePayslipHTML(data: PayslipData): string {
           <td class="amount">${data.remainingCompDay.toFixed(1)}</td>
           <td>本月可用代休假</td>
         </tr>
+        <tr>
+          <td>本月使用特代休</td>
+          <td class="amount">${data.remainingCompDay.toFixed(1)}</td>
+          <td>本月已轉入特代休時數</td>
+        </tr>
       </table>
     </div>
 
@@ -440,7 +445,8 @@ export function generatePayslipHTML(data: PayslipData): string {
       <p>2. 加班費計算依據：平日加班前2小時×1.34，後續時數×1.67；休息日加班前2小時×1.34，後續時數×1.67。</p>
       <p>3. 國定假日出勤依勞基法§39加倍發給工資。</p>
       <p>4. 代休假累積：超時8小時自動轉為代休假。</p>
-      <p>5. 如有疑問請洽人事部門。本文件為公司內部文件，禁止外洩。</p>
+      <p>5. 特代休轉入：正職超時或國定假日/休上班自動轉為特代休，已核准後自動移除加班費。</p>
+      <p>6. 如有疑問請洽人事部門。本文件為公司內部文件，禁止外洩。</p>
     </div>
 
     <!-- 頁腳 -->
