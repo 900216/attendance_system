@@ -57,6 +57,7 @@ interface SalaryRecord {
   laborInsurance: number;
   healthInsurance: number;
   netSalary: number;
+  compDayHours?: number; // 特代休時数
   createdAt: string;
 }
 
@@ -99,12 +100,18 @@ export default function SalaryManagement() {
     // 檢查是否有已核准的特代休記錄
     const leaveRecords: any[] = JSON.parse(localStorage.getItem('leave_records') || '[]');
     const approvedCompDayRecords = leaveRecords.filter(r => 
-      r.employeeId === emp.id && 
+      String(r.employeeId) === String(emp.id) && 
       r.leaveType === '特代休' && 
       r.status === '已核准' &&
-      r.date && r.date.startsWith(monthStr)
+      (r.startDate || r.date) && (r.startDate || r.date).startsWith(monthStr)
     );
     const hasApprovedCompDay = approvedCompDayRecords.length > 0;
+    
+    // 調試日誌
+    const allCompDayRecords = leaveRecords.filter(r => r.leaveType === '特代休');
+    if (allCompDayRecords.length > 0) {
+      console.warn(`DEBUG - Total comp day records: ${allCompDayRecords.length}, emp.id: ${emp.id}, monthStr: ${monthStr}, approved: ${approvedCompDayRecords.length}`);
+    }
 
     let totalHours = 0;
     let regularHours = 0;
@@ -123,8 +130,8 @@ export default function SalaryManagement() {
       const holiday = isNationalHoliday(dateStr);
       const rate = isPartTime ? (emp.hourlyRate || LABOR_LAW_2026.minHourlyWage) : (emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage));
       
-      // 檢查是否有該日期的特代休記錄
-      const dayCompDayRecord = approvedCompDayRecords.find(r => r.date === dateStr);
+      // 検查是否有該日期的特代休記錄
+      const dayCompDayRecord = approvedCompDayRecords.find(r => (r.startDate || r.date) === dateStr);
       if (dayCompDayRecord) {
         compDayHours += dayCompDayRecord.hours || 0;
       }
@@ -209,6 +216,11 @@ export default function SalaryManagement() {
     const deductions = laborInsurance + healthInsurance;
     const netSalary = baseSalary + overtimePay + holidayPay - deductions;
 
+    // 調試：顯示compDayHours
+    if (compDayHours > 0) {
+      console.log(`${emp.name} 的特代休時數: ${compDayHours}`);
+    }
+    
     return {
       employeeId: emp.id,
       employeeName: emp.name,
@@ -262,6 +274,7 @@ export default function SalaryManagement() {
       laborInsurance: s.laborInsurance,
       healthInsurance: s.healthInsurance,
       netSalary: s.netSalary,
+      compDayHours: s.compDayHours || 0, // 特代休時數
       createdAt: new Date().toISOString(),
     }));
     // 移除同期同人舊記錄
@@ -288,6 +301,8 @@ export default function SalaryManagement() {
 
   // 生成薪資單數據
   const generatePayslipData = (salary: any): PayslipData => {
+    console.log('generatePayslipData - salary object:', salary);
+    console.log('generatePayslipData - salary.compDayHours:', salary.compDayHours);
     return {
       companyName: '統一超商股份有限公司',
       employeeId: salary.employeeId,
@@ -331,7 +346,10 @@ export default function SalaryManagement() {
 
   // 預覽薪資單
   const previewPayslip = (salary: any) => {
+    console.log('Preview salary object:', salary);
+    console.log('compDayHours:', salary.compDayHours);
     const data = generatePayslipData(salary);
+    console.log('Generated payslip data compDayAccumulated:', data.compDayAccumulated);
     openPayslipPreview(data);
     toast.success('已開啟薪資單預覽');
   };

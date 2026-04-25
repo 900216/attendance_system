@@ -427,9 +427,9 @@ export function generatePayslipHTML(data: PayslipData): string {
           <td>本月可用代休假</td>
         </tr>
         <tr>
-          <td>本月使用特代休</td>
-          <td class="amount">${data.compDayAccumulated.toFixed(1)}</td>
           <td>本月已轉入特代休時數</td>
+          <td class="amount">${data.compDayAccumulated.toFixed(1)}</td>
+          <td>本月已轉入代休時數</td>
         </tr>
       </table>
     </div>
