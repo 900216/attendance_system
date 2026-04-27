@@ -91,6 +91,7 @@ export default function Scheduling() {
   const [selectedStore, setSelectedStore] = useState('');
   const [zones, setZonesState] = useState<Zone[]>([]);
   const [filteredStores, setFilteredStores] = useState<Store[]>([]);
+  const [draggedSchedule, setDraggedSchedule] = useState<ScheduleEntry | null>(null);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -123,6 +124,50 @@ export default function Scheduling() {
       if (fs.length > 0 && !fs.find(s => s.id === selectedStore)) setSelectedStore(fs[0].id);
     }
   }, [selectedZone]);
+
+  // 拖拉複製處理函數
+  const handleDragStart = (e: React.DragEvent, schedule: ScheduleEntry) => {
+    // 只允許上下班時間相同的班表被拖拉
+    if (schedule.startTime && schedule.endTime) {
+      setDraggedSchedule(schedule);
+      e.dataTransfer.effectAllowed = 'copy';
+    } else {
+      e.preventDefault();
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleDrop = (e: React.DragEvent, empId: string, date: Date) => {
+    e.preventDefault();
+    if (!draggedSchedule) return;
+    
+    const dateStr = fmtDate(date);
+    const cellKey = `${empId}-${dateStr}`;
+    
+    // 複製班表到新位置
+    const newSchedule: ScheduleEntry = {
+      ...draggedSchedule,
+      employeeId: empId,
+      date: dateStr,
+      storeId: selectedStore
+    };
+    
+    const updated = schedules.map(s => 
+      s.employeeId === empId && s.date === dateStr ? newSchedule : s
+    );
+    
+    if (!updated.find(s => s.employeeId === empId && s.date === dateStr)) {
+      updated.push(newSchedule);
+    }
+    
+    setSchedules(updated);
+    localStorage.setItem('schedules', JSON.stringify(updated));
+    setDraggedSchedule(null);
+  };
 
   // 讀取已核准的請假記錄
   const approvedLeaves = useMemo(() => {
@@ -762,6 +807,14 @@ export default function Scheduling() {
                             ) : (
                               /* ===== 顯示模式 ===== */
                               <div className="cursor-pointer min-h-[40px] flex flex-col items-center justify-center"
+                                draggable={schedule && schedule.startTime && schedule.endTime ? true : false}
+                                onDragStart={(e) => schedule && handleDragStart(e, schedule)}
+                                onDragOver={handleDragOver}
+                                onDrop={(e) => handleDrop(e, emp.id, date)}
+                                style={{
+                                  opacity: draggedSchedule?.employeeId === emp.id && draggedSchedule?.date === cellKey.split('-')[1] ? 0.5 : 1,
+                                  backgroundColor: draggedSchedule?.employeeId === emp.id && draggedSchedule?.date === cellKey.split('-')[1] ? '#f0f0f0' : 'transparent'
+                                }}
                                 onClick={() => {
                                   setEditingCell(cellKey);
                                   setEditShiftType(schedule?.shiftType || (info.type === 'holiday' ? '例假日' : info.type === 'restday' ? '休假日' : '正常班'));
