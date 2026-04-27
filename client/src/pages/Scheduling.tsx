@@ -51,7 +51,8 @@ interface ScheduleEntry {
 const SHIFT_TYPES = [
   { value: '正常班', label: '正常班', color: '#333', needsTime: true },
   { value: '公出', label: '公出', color: '#0066cc', needsTime: true },
-  { value: 'FC支援', label: 'FC支援', color: '#6633cc', needsTime: true },
+  { value: 'FC烈嶼', label: 'FC烈嶼', color: '#6633cc', needsTime: true, isSupportShift: true },
+  { value: 'FC小金', label: 'FC小金', color: '#6633cc', needsTime: true, isSupportShift: true },
   { value: 'FC駐店輔導', label: 'FC駐店輔導', color: '#cc6600', needsTime: true },
   { value: '休息日公出', label: '休息日公出', color: '#cc3300', needsTime: true },
   { value: '休上班', label: '休上班', color: '#993300', needsTime: true },
@@ -218,8 +219,13 @@ export default function Scheduling() {
 
   const calculateHours = (start: string, end: string): number => {
     if (!start || !end) return 0;
-    const [sh, sm] = start.split(':').map(Number);
-    const [eh, em] = end.split(':').map(Number);
+    // 支持 HH:MM 或 H:MM 格式
+    const startParts = start.trim().split(':');
+    const endParts = end.trim().split(':');
+    if (startParts.length !== 2 || endParts.length !== 2) return 0;
+    const [sh, sm] = startParts.map(Number);
+    const [eh, em] = endParts.map(Number);
+    if (isNaN(sh) || isNaN(sm) || isNaN(eh) || isNaN(em)) return 0;
     let hours = eh + em / 60 - (sh + sm / 60);
     if (hours < 0) hours += 24;
     return Math.round(hours * 10) / 10;
@@ -371,11 +377,11 @@ export default function Scheduling() {
     return Math.round(total);
   };
 
-  // 計算他店支援費用(B) - FC支援、FC駐店輔導、休息日FC支援
+  // 計算他店支援費用(B) - FC烈嶼、FC小金、FC駐店輔導、休息日FC支援
   const getEmployeeSupportCost = (empId: string) => {
     const emp = employees.find(e => e.id === empId);
     if (!emp) return 0;
-    const fcShiftTypes = ['FC支援', 'FC駐店輔導', '休息日FC支援'];
+    const fcShiftTypes = ['FC烈嶼', 'FC小金', 'FC駐店輔導', '休息日FC支援'];
     let total = 0;
     weekDates.forEach(d => {
       const s = getScheduleForCell(empId, d);
@@ -403,7 +409,7 @@ export default function Scheduling() {
 
   // 計算每日他店支援費用
   const getDaySupportCost = (date: Date) => {
-    const fcShiftTypes = ['FC支援', 'FC駐店輔導', '休息日FC支援'];
+    const fcShiftTypes = ['FC烈嶼', 'FC小金', 'FC駐店輔導', '休息日FC支援'];
     return filteredEmps.reduce((t, emp) => {
       const s = getScheduleForCell(emp.id, date);
       if (!s || !s.hours || !fcShiftTypes.includes(s.shiftType)) return t;
@@ -732,16 +738,16 @@ export default function Scheduling() {
                                     {LEAVE_TYPES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
                                   </optgroup>
                                 </select>
-                                {/* 時間輸入（僅班別需要） */}
+                                {/* 時間輸入（僅班別需要） - 24小時制 HH:MM */}
                                 {ALL_TYPES.find(t => t.value === editShiftType)?.needsTime && (
                                   <div className="grid grid-cols-2 gap-0.5">
-                                    <input type="time" value={editStart} 
-                                      onChange={e => {setEditStart(e.target.value); console.log('onChange editStart:', e.target.value, 'state:', editStart);}}
-                                      onInput={e => {setEditStart(e.currentTarget.value); console.log('onInput editStart:', e.currentTarget.value);}}
+                                    <input type="text" placeholder="09:00" value={editStart} 
+                                      onChange={e => setEditStart(e.target.value)}
+                                      maxLength={5}
                                       className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
-                                    <input type="time" value={editEnd} 
-                                      onChange={e => {setEditEnd(e.target.value); console.log('onChange editEnd:', e.target.value, 'state:', editEnd);}}
-                                      onInput={e => {setEditEnd(e.currentTarget.value); console.log('onInput editEnd:', e.currentTarget.value);}}
+                                    <input type="text" placeholder="17:00" value={editEnd} 
+                                      onChange={e => setEditEnd(e.target.value)}
+                                      maxLength={5}
                                       className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
                                   </div>
                                 )}
