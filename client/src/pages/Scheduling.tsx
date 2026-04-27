@@ -362,6 +362,58 @@ export default function Scheduling() {
     return Math.round(total);
   };
 
+  // 計算他店支援費用(B) - FC支援、FC駐店輔導、休息日FC支援
+  const getEmployeeSupportCost = (empId: string) => {
+    const emp = employees.find(e => e.id === empId);
+    if (!emp) return 0;
+    const fcShiftTypes = ['FC支援', 'FC駐店輔導', '休息日FC支援'];
+    let total = 0;
+    weekDates.forEach(d => {
+      const s = getScheduleForCell(empId, d);
+      if (!s || !s.hours || !fcShiftTypes.includes(s.shiftType)) return;
+      const dateStr = fmtDate(d);
+      const lawType = getDayTypeByLaw(dateStr);
+      const rate = emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage);
+      if (lawType === 'national_holiday' || lawType === 'holiday') {
+        const { pay } = calculateOvertimePay(rate, s.hours, lawType);
+        total += pay;
+      } else if (lawType === 'restday') {
+        if (s.hours <= 8) { total += rate * s.hours; } else {
+          total += rate * 8;
+          total += calculateOvertimePay(rate, s.hours - 8, 'restday').pay;
+        }
+      } else {
+        if (s.hours <= 8) { total += rate * s.hours; } else {
+          total += rate * 8;
+          total += calculateOvertimePay(rate, s.hours - 8, 'workday').pay;
+        }
+      }
+    });
+    return Math.round(total);
+  };
+
+  // 計算每日他店支援費用
+  const getDaySupportCost = (date: Date) => {
+    const fcShiftTypes = ['FC支援', 'FC駐店輔導', '休息日FC支援'];
+    return filteredEmps.reduce((t, emp) => {
+      const s = getScheduleForCell(emp.id, date);
+      if (!s || !s.hours || !fcShiftTypes.includes(s.shiftType)) return t;
+      const dateStr = fmtDate(date);
+      const lawType = getDayTypeByLaw(dateStr);
+      const rate = emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage);
+      if (lawType === 'national_holiday') {
+        return t + rate * s.hours * 2; // 國定假日加倍
+      } else if (lawType === 'holiday') {
+        return t + calculateOvertimePay(rate, s.hours, 'holiday').pay;
+      } else if (lawType === 'restday') {
+        return t + calculateOvertimePay(rate, s.hours, 'restday').pay;
+      } else if (s.hours > 8) {
+        return t + rate * 8 + calculateOvertimePay(rate, s.hours - 8, 'workday').pay;
+      }
+      return t + rate * s.hours;
+    }, 0);
+  };
+
   // 每日建議工時與實際工時
   const getDaySuggestedHours = (date: Date) => {
     const info = getSmartDayType(date);
@@ -793,15 +845,15 @@ export default function Scheduling() {
                     <>
                       <tr className="bg-[#f0f0f0]">
                         <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#f0f0f0] z-10">他店支援費用(B)</td>
-                        {weekDates.map((_, i) => <td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#999]">0.0</td>)}
-                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#999]">0.0</td>
-                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#999]">0</td>
+                        {weekDates.map((d, i) => <td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{Math.round(getDaySupportCost(d)).toLocaleString()}</td>)}
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeSupportCost(e.id), 0).toLocaleString()}</td>
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeSupportCost(e.id), 0).toLocaleString()}</td>
                       </tr>
                       <tr className="bg-[#d8d8d8] font-bold">
                         <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#d8d8d8] z-10">全店工時費用(A+B)</td>
-                        {weekDates.map((d, i) => <td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{getDayActualHours(d).toFixed(1)}</td>)}
-                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekHours(e.id), 0).toFixed(1)}</td>
-                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toLocaleString()}</td>
+                        {weekDates.map((d, i) => (<td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{(Math.round(getDayActualCost(d)) + Math.round(getDaySupportCost(d))).toLocaleString()}</td>))}
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">-</td>
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{(filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0) + filteredEmps.reduce((t, e) => t + getEmployeeSupportCost(e.id), 0)).toLocaleString()}</td>
                       </tr>
                       <tr className="bg-[#d0d0d0] font-bold">
                         <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#d0d0d0] z-10">全店工時費用合計</td>
