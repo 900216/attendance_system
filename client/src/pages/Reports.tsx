@@ -22,6 +22,8 @@ interface CostReport {
   totalHours: number;
   hourlyRate: number;
   totalCost: number;
+  fcSupportHours: number; // FC支援時數
+  fcSupportCost: number; // 他店支援費用（B）
 }
 
 export default function Reports() {
@@ -38,6 +40,7 @@ export default function Reports() {
   const [reports, setReports] = useState<CostReport[]>([]);
   const [totalCost, setTotalCost] = useState(0);
   const [totalHours, setTotalHours] = useState(0);
+  const [totalFcSupportCost, setTotalFcSupportCost] = useState(0);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -70,18 +73,28 @@ export default function Reports() {
           totalHours: 0,
           hourlyRate: employee.hourlyRate,
           totalCost: 0,
+          fcSupportHours: 0,
+          fcSupportCost: 0,
         });
       }
 
       const report = costMap.get(employee.id)!;
       report.totalHours += schedule.hours;
       report.totalCost = report.totalHours * report.hourlyRate;
+      
+      // 計算他店支援費用（B）
+      const fcTypes = ['FC支援', 'FC駐店輔導', '休息日FC支援'];
+      if (fcTypes.includes(schedule.shiftType)) {
+        report.fcSupportHours += schedule.hours;
+        report.fcSupportCost = report.fcSupportHours * report.hourlyRate;
+      }
     });
 
     const reportArray = Array.from(costMap.values());
     setReports(reportArray);
     setTotalCost(reportArray.reduce((sum, r) => sum + r.totalCost, 0));
     setTotalHours(reportArray.reduce((sum, r) => sum + r.totalHours, 0));
+    setTotalFcSupportCost(reportArray.reduce((sum, r) => sum + r.fcSupportCost, 0));
     toast.success('報表已生成');
   };
 
@@ -90,11 +103,11 @@ export default function Reports() {
       toast.error('請先生成報表');
       return;
     }
-    let csv = '\uFEFF員工編號,員工姓名,職位,總工時,時薪,總費用\n';
+    let csv = '\uFEFF員工編號,員工姓名,職位,總工時,時薪,總費用,他店支援時數,他店支援費用(B)\n';
     reports.forEach((r) => {
-      csv += `${r.employeeId},${r.employeeName},${r.position},${r.totalHours.toFixed(1)},${r.hourlyRate},${r.totalCost.toFixed(2)}\n`;
+      csv += `${r.employeeId},${r.employeeName},${r.position},${r.totalHours.toFixed(1)},${r.hourlyRate},${r.totalCost.toFixed(2)},${r.fcSupportHours.toFixed(1)},${r.fcSupportCost.toFixed(2)}\n`;
     });
-    csv += `\n合計,,,${totalHours.toFixed(1)},,${totalCost.toFixed(2)}\n`;
+    csv += `\n合計,,,${totalHours.toFixed(1)},,${totalCost.toFixed(2)},,${totalFcSupportCost.toFixed(2)}\n`;
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
@@ -175,6 +188,12 @@ export default function Reports() {
                 <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-center">
                   費用小記
                 </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-center">
+                  他店支援時數
+                </th>
+                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-center">
+                  他店支援費用(B)
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -210,6 +229,12 @@ export default function Reports() {
                     <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center font-semibold">
                       {r.totalCost.toFixed(0)}
                     </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      {r.fcSupportHours.toFixed(1)}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center font-semibold">
+                      {r.fcSupportCost.toFixed(0)}
+                    </td>
                   </tr>
                 ))
               )}
@@ -227,6 +252,12 @@ export default function Reports() {
                     </td>
                     <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
                       {totalCost.toFixed(0)}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      -
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-2 text-[#333] text-center">
+                      {totalFcSupportCost.toFixed(0)}
                     </td>
                   </tr>
                 </>
