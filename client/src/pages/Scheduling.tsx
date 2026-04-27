@@ -738,16 +738,14 @@ export default function Scheduling() {
                                     {LEAVE_TYPES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
                                   </optgroup>
                                 </select>
-                                {/* 時間輸入（僅班別需要） - 24小時制 HH:MM */}
+                                {/* 時間輸入（僅班別需要） - 12小時制 */}
                                 {ALL_TYPES.find(t => t.value === editShiftType)?.needsTime && (
                                   <div className="grid grid-cols-2 gap-0.5">
-                                    <input type="text" placeholder="09:00" value={editStart} 
+                                    <input type="time" value={editStart} 
                                       onChange={e => setEditStart(e.target.value)}
-                                      maxLength={5}
                                       className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
-                                    <input type="text" placeholder="17:00" value={editEnd} 
+                                    <input type="time" value={editEnd} 
                                       onChange={e => setEditEnd(e.target.value)}
-                                      maxLength={5}
                                       className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
                                   </div>
                                 )}
