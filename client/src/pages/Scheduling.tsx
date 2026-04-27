@@ -824,7 +824,7 @@ export default function Scheduling() {
                                 {schedule ? (
                                   <>
                                     {/* 班別/假別標籤 */}
-                                    <div className="text-[9px] font-medium px-1 py-0.5 rounded-sm inline-block mb-0.5"
+                                    <div className="text-[11px] font-medium px-1 py-0.5 rounded-sm inline-block mb-0.5"
                                       style={{
                                         color: shiftDef?.color || '#333',
                                         backgroundColor: (shiftDef?.color || '#333') + '15',
@@ -834,15 +834,15 @@ export default function Scheduling() {
                                     </div>
                                     {/* 時間 */}
                                     {schedule.startTime && schedule.endTime && (
-                                      <div className="text-[9px] text-[#333]">
+                                      <div className="text-[11px] text-[#333]">
                                         {schedule.startTime}~{schedule.endTime}
                                       </div>
                                     )}
                                     {/* 工時 */}
                                     {schedule.hours > 0 && (
-                                      <div className="text-[9px] font-semibold text-[#333]">
+                                      <div className="text-[11px] font-semibold text-[#333]">
                                         {schedule.hours}h
-                                        {schedule.hours > 8 && <span className="text-[#cc0000] text-[8px] ml-0.5">+{(schedule.hours - 8).toFixed(1)}OT</span>}
+                                        {schedule.hours > 8 && <span className="text-[#cc0000] text-[10px] ml-0.5">+{(schedule.hours - 8).toFixed(1)}OT</span>}
                                       </div>
                                     )}
                                   </>
