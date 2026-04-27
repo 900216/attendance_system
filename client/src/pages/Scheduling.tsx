@@ -155,7 +155,31 @@ export default function Scheduling() {
   // 檢查該員工該日是否有已核准的假
   const getApprovedLeave = (empId: string, date: Date) => {
     const dateStr = fmtDate(date);
-    return approvedLeaves.find((r: any) => r.employeeId === empId && r.date === dateStr);
+    return approvedLeaves.find((r: any) => r.employeeId === empId && (r.startDate === dateStr || r.date === dateStr));
+  };
+
+  // 獲取當天已核准的代休假時數
+  const getApprovedCompDayHours = (empId: string, date: Date) => {
+    const dateStr = fmtDate(date);
+    const records = JSON.parse(localStorage.getItem('leave_records') || '[]');
+    
+    if (empId === '10000001' && dateStr.includes('2026-04')) {
+      (window as any).DEBUG_RECORDS = records;
+      (window as any).DEBUG_DATE = dateStr;
+    }
+    
+    const compDayRecords = records.filter((r: any) => {
+      const matchesEmployee = String(r.employeeId) === String(empId);
+      const matchesType = r.leaveType === '特代休';
+      const matchesStatus = r.status === '已核准';
+      const matchesDate = (r.startDate === dateStr || r.date === dateStr);
+      return matchesEmployee && matchesType && matchesStatus && matchesDate;
+    });
+    const total = compDayRecords.reduce((sum: number, r: any) => sum + (r.hours || 0), 0);
+    if (total > 0) {
+      console.log(`[DEBUG] ${empId} on ${dateStr}: found ${compDayRecords.length} comp day records, total hours: ${total}`);
+    }
+    return total;
   };
 
   const getSmartDayType = (date: Date): { type: string; label: string; isHoliday: boolean; holidayName?: string } => {
@@ -601,13 +625,13 @@ export default function Scheduling() {
               {filteredEmps.length === 0 ? (
                 <tr><td colSpan={showCostTable ? 11 : 10} className="border border-[#999] px-4 py-8 text-center text-[#999]">暫無員工資料，請先至「員工資料」新增員工後再進行排班。</td></tr>
               ) : (
-                filteredEmps.map(emp => {
+                filteredEmps.flatMap(emp => {
                   const weekHours = getEmployeeWeekHours(emp.id);
                   const weekCost = getEmployeeWeekCost(emp.id);
                   const isOvertime = weekHours > LABOR_LAW_2026.regularHoursPerWeek;
                   const isPartTime = emp.employeeType === '時薪制人員' || emp.employeeType === '時薪制' || emp.employeeType === 'parttime';
 
-                  return (
+                  return [
                     <tr key={emp.id} className="hover:bg-[#fafafa]">
                       {/* 員工編號+類型 */}
                       <td className="border border-[#999] px-1 py-1 text-center sticky left-0 bg-white z-10">
@@ -731,8 +755,29 @@ export default function Scheduling() {
                       {showCostTable && (
                         <td className="border border-[#999] px-1 py-1 text-center font-semibold text-[11px] text-[#333]">{weekCost.toLocaleString()}</td>
                       )}
+                    </tr>,
+                    /* 代休假時數行 */
+                    <tr key={`comp-${emp.id}`} className="bg-[#f0f8f0]">
+                      <td colSpan={2} className="border border-[#999] px-1 py-0.5 text-center text-[9px] text-[#008800] font-semibold sticky left-0 bg-[#f0f8f0] z-10">轉入代休假</td>
+                      {weekDates.map((date, di) => {
+                        const compDayHours = getApprovedCompDayHours(emp.id, date);
+                        return (
+                          <td key={`comp-${di}`} className={`border border-[#999] px-0.5 py-0.5 text-center min-w-[120px] ${getDayBgColor(date)}`}>
+                            {compDayHours > 0 && (
+                              <div className="text-[9px] text-[#008800] font-semibold">
+                                <div className="bg-[#e8ffe8] px-1 py-0.5 rounded-sm border border-[#88cc88]">
+                                  特代休
+                                </div>
+                                <div className="text-[8px] font-semibold">{compDayHours}h</div>
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="border border-[#999] px-1 py-1 text-center text-[9px] text-[#999]"></td>
+                      {showCostTable && <td className="border border-[#999] px-1 py-1 text-center text-[9px] text-[#999]"></td>}
                     </tr>
-                  );
+                  ];
                 })
               )}
               {/* ===== 合計行 ===== */}
@@ -771,6 +816,7 @@ export default function Scheduling() {
             </tbody>
           </table>
         </div>
+
 
         {/* 底部說明 */}
         <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
