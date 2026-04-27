@@ -30,6 +30,7 @@ interface Employee {
   employeeType?: string;
   hourlyRate: number;
   department?: string;
+  storeId?: string;
   monthlySalary?: number;
   compDayBalance?: number;
 }
@@ -37,6 +38,7 @@ interface Employee {
 interface ScheduleEntry {
   employeeId: string;
   date: string;
+  storeId?: string; // 班表所屬門市
   shiftType: string; // 班別：正常班、公出、FC支援、FC駐店輔導、休息日公出、休上班、休息日FC支援、例假日、休假日、特代休、病假、事假、喪假、生理假
   startTime: string;
   endTime: string;
@@ -95,7 +97,13 @@ export default function Scheduling() {
     setUser(currentUser);
     const emps: Employee[] = JSON.parse(localStorage.getItem('employees') || '[]');
     setEmployees(emps);
-    const scheds: ScheduleEntry[] = JSON.parse(localStorage.getItem('schedules') || '[]');
+    let scheds: ScheduleEntry[] = JSON.parse(localStorage.getItem('schedules') || '[]');
+    // 為舊班表數據添加默認 storeId（龜山門市 s1）
+    scheds = scheds.map(s => ({
+      ...s,
+      storeId: s.storeId || 's1'
+    }));
+    localStorage.setItem('schedules', JSON.stringify(scheds));
     setSchedules(scheds);
     const z = getZones();
     setZonesState(z);
@@ -149,7 +157,7 @@ export default function Scheduling() {
 
   const getScheduleForCell = (empId: string, date: Date) => {
     const dateStr = fmtDate(date);
-    return schedules.find(s => s.employeeId === empId && s.date === dateStr);
+    return schedules.find(s => s.employeeId === empId && s.date === dateStr && s.storeId === selectedStore);
   };
 
   // 檢查該員工該日是否有已核准的假
@@ -228,6 +236,7 @@ export default function Scheduling() {
     newSchedules.push({
       employeeId: empId,
       date: dateStr,
+      storeId: selectedStore,
       shiftType: editShiftType,
       startTime: shiftDef?.needsTime ? editStart : '',
       endTime: shiftDef?.needsTime ? editEnd : '',
@@ -459,11 +468,15 @@ export default function Scheduling() {
   }, [employees, schedules, weekDates]);
 
   const filteredEmps = useMemo(() => {
-    if (selectedWorkType === '全部') return employees;
-    if (selectedWorkType === '正職') return employees.filter(e => e.employeeType !== '時薪制人員' && e.employeeType !== '時薪制' && e.employeeType !== 'parttime');
-    if (selectedWorkType === '時薪') return employees.filter(e => e.employeeType === '時薪制人員' || e.employeeType === '時薪制' || e.employeeType === 'parttime');
-    return employees;
-  }, [employees, selectedWorkType]);
+    let emps = employees;
+    if (selectedStore) {
+      emps = emps.filter(e => e.storeId === selectedStore);
+    }
+    if (selectedWorkType === '全部') return emps;
+    if (selectedWorkType === '正職') return emps.filter(e => e.employeeType !== '時薪制人員' && e.employeeType !== '時薪制' && e.employeeType !== 'parttime');
+    if (selectedWorkType === '時薪') return emps.filter(e => e.employeeType === '時薪制人員' || e.employeeType === '時薪制' || e.employeeType === 'parttime');
+    return emps;
+  }, [employees, selectedWorkType, selectedStore]);
 
   const handlePrint = () => setShowPrintPreview(true);
 

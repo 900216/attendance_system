@@ -7,6 +7,7 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
+import { getZones, getStores, getStoresByZone, type Zone, type Store } from '@/lib/holidays';
 
 interface Employee {
   id: string;
@@ -14,6 +15,7 @@ interface Employee {
   position: string;
   employeeType: '正職' | '時薪制';
   department: string;
+  storeId?: string; // 員工所屬門市
   hourlyRate: number;
   monthlySalary: number;
   joinDate: string;
@@ -29,8 +31,11 @@ export default function Employees() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [filterType, setFilterType] = useState<'全部' | '正職' | '時薪制'>('全部');
+  const [zones, setZones] = useState<Zone[]>([]);
+  const [filteredStores, setFilteredStores] = useState<Store[]>([]);
+  const [selectedZone, setSelectedZone] = useState('');
   const [formData, setFormData] = useState<Partial<Employee>>({
-    name: '', position: '店職員', employeeType: '正職', department: '門市',
+    name: '', position: '店職員', employeeType: '正職', department: '門市', storeId: '',
     hourlyRate: 183, monthlySalary: 28590, joinDate: new Date().toISOString().split('T')[0],
     birthDate: '', idNumber: '', status: 'active', compDayBalance: 0,
   });
@@ -41,6 +46,13 @@ export default function Employees() {
     if (!currentUser) { setLocation('/login'); return; }
     setUser(currentUser);
     loadEmployees();
+    const z = getZones();
+    setZones(z);
+    if (z.length > 0) {
+      setSelectedZone(z[0].id);
+      const fs = getStoresByZone(z[0].id);
+      setFilteredStores(fs);
+    }
   }, [setLocation]);
 
   const loadEmployees = () => {
@@ -65,6 +77,7 @@ export default function Employees() {
       const newEmp: Employee = {
         id: formData.id!, name: formData.name!, position: formData.position || '店職員',
         employeeType: formData.employeeType || '正職', department: formData.department || '門市',
+        storeId: formData.storeId || '',
         hourlyRate: formData.hourlyRate || 183, monthlySalary: formData.monthlySalary || 28590,
         joinDate: formData.joinDate || new Date().toISOString().split('T')[0],
         birthDate: formData.birthDate || '', idNumber: formData.idNumber || '',
@@ -79,14 +92,36 @@ export default function Employees() {
 
   const resetForm = () => {
     setFormData({
-      name: '', position: '店職員', employeeType: '正職', department: '門市',
+      name: '', position: '店職員', employeeType: '正職', department: '門市', storeId: '',
       hourlyRate: 183, monthlySalary: 28590, joinDate: new Date().toISOString().split('T')[0],
       birthDate: '', idNumber: '', status: 'active', compDayBalance: 0,
     });
     setEditingId(null);
   };
 
-  const handleEdit = (emp: Employee) => { setFormData(emp); setEditingId(emp.id); setShowForm(true); };
+  const handleEdit = (emp: Employee) => {
+    setFormData({...emp, storeId: emp.storeId || ''});
+    setEditingId(emp.id);
+    const allStores = getStores();
+    if (emp.storeId) {
+      const store = allStores.find(s => s.id === emp.storeId);
+      if (store) {
+        setSelectedZone(store.zoneId);
+        const fs = getStoresByZone(store.zoneId);
+        setFilteredStores(fs);
+      }
+    } else {
+      // 如果員工沒有 storeId，使用預設的分區
+      const z = getZones();
+      if (z.length > 0) {
+        setSelectedZone(z[0].id);
+        const fs = getStoresByZone(z[0].id);
+        setFilteredStores(fs);
+        setFormData(prev => ({...prev, storeId: fs.length > 0 ? fs[0].id : ''}));
+      }
+    }
+    setShowForm(true);
+  };
   const handleDelete = (id: string) => { if (confirm('確定要刪除此員工嗎？')) { saveEmployees(employees.filter((e) => e.id !== id)); toast.success('員工已刪除'); } };
 
   const filteredEmployees = employees.filter((e) => filterType === '全部' || e.employeeType === filterType);
@@ -145,6 +180,26 @@ export default function Employees() {
                 <select value={formData.position || '店職員'} onChange={(e) => setFormData({...formData, position: e.target.value})}
                   className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
                   <option>店經理</option><option>副店長</option><option>店職員</option><option>大夜主管</option><option>時薪制人員</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">分區</label>
+                <select value={selectedZone} onChange={(e) => {
+                  setSelectedZone(e.target.value);
+                  const fs = getStoresByZone(e.target.value);
+                  setFilteredStores(fs);
+                  setFormData({...formData, storeId: fs.length > 0 ? fs[0].id : ''});
+                }}
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                  {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">門市</label>
+                <select value={formData.storeId || ''} onChange={(e) => setFormData({...formData, storeId: e.target.value})}
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                  <option value="">-- 請選擇 --</option>
+                  {filteredStores.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
                 </select>
               </div>
               <div>
@@ -213,6 +268,7 @@ export default function Employees() {
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">姓名</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">人員類型</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">職位</th>
+                <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">門市</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">部門</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">薪資</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">到職日</th>
@@ -223,7 +279,7 @@ export default function Employees() {
             </thead>
             <tbody>
               {filteredEmployees.length === 0 ? (
-                <tr><td colSpan={10} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">暫無員工記錄，請點擊「新增員工」添加。</td></tr>
+                <tr><td colSpan={11} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">暫無員工記錄，請點擊「新增員工」添加。</td></tr>
               ) : (
                 filteredEmployees.map((emp, idx) => (
                   <tr key={emp.id} className={`hover:bg-[#e8f0ff] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
@@ -233,6 +289,12 @@ export default function Employees() {
                       <span className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${emp.employeeType === '正職' ? 'bg-[#d4edda] text-[#155724] border border-[#28a745]' : 'bg-[#cce5ff] text-[#004085] border border-[#007bff]'}`}>{emp.employeeType}</span>
                     </td>
                     <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{emp.position}</td>
+                    <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">
+                      {emp.storeId ? (() => {
+                        const store = getStores().find(s => s.id === emp.storeId);
+                        return store ? `${store.code} ${store.name}` : '-';
+                      })() : '-'}
+                    </td>
                     <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{emp.department}</td>
                     <td className="border border-[#ccc] px-3 py-1.5 text-[#333] text-right font-mono">
                       {emp.employeeType === '時薪制' ? `$${emp.hourlyRate}/hr` : `$${(emp.monthlySalary || 0).toLocaleString()}/月`}
