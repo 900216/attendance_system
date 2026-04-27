@@ -740,26 +740,15 @@ export default function Scheduling() {
                                 </select>
                                 {/* 時間輸入（僅班別需要） - 24小時制 HH:MM */}
                                 {ALL_TYPES.find(t => t.value === editShiftType)?.needsTime && (
-                                  <div className="flex flex-col gap-0.5">
-                                    <div className="grid grid-cols-2 gap-0.5">
-                                      <input type="text" placeholder="09:00" value={editStart} 
-                                        onChange={e => setEditStart(e.target.value)}
-                                        maxLength={5}
-                                        className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
-                                      <input type="text" placeholder="17:00" value={editEnd} 
-                                        onChange={e => setEditEnd(e.target.value)}
-                                        maxLength={5}
-                                        className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
-                                    </div>
-                                    {/* 時數顯示 */}
-                                    {editStart && editEnd && (() => {
-                                      const hours = calculateHours(editStart, editEnd);
-                                      return (
-                                        <div className="text-[9px] font-semibold text-center px-1 py-0.5 bg-[#e8f5e9] border border-[#4caf50] rounded-sm text-[#2e7d32]">
-                                          {editStart}~{editEnd} = {hours}h
-                                        </div>
-                                      );
-                                    })()}
+                                  <div className="grid grid-cols-2 gap-0.5">
+                                    <input type="text" placeholder="09:00" value={editStart} 
+                                      onChange={e => setEditStart(e.target.value)}
+                                      maxLength={5}
+                                      className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
+                                    <input type="text" placeholder="17:00" value={editEnd} 
+                                      onChange={e => setEditEnd(e.target.value)}
+                                      maxLength={5}
+                                      className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
                                   </div>
                                 )}
                                 {/* 操作按鈕 */}
