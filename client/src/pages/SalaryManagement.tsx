@@ -77,6 +77,14 @@ export default function SalaryManagement() {
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
     if (!currentUser) { setLocation('/login'); return; }
+    
+    // 檢查角色：僅管理員可訪問
+    if (currentUser.role !== 'admin') {
+      toast.error('您沒有權限訪問此頁面');
+      setLocation('/dashboard');
+      return;
+    }
+    
     setUser(currentUser);
     const emps: Employee[] = JSON.parse(localStorage.getItem('employees') || '[]');
     setEmployees(emps);

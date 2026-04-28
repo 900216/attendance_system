@@ -48,6 +48,13 @@ export default function Reports() {
       setLocation('/login');
       return;
     }
+    
+    if (currentUser.role !== 'admin') {
+      toast.error('您沒有權限訪問此頁面');
+      setLocation('/dashboard');
+      return;
+    }
+    
     setUser(currentUser);
   }, [setLocation]);
 

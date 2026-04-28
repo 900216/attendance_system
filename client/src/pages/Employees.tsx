@@ -1,6 +1,7 @@
-/**
+/*
  * 員工管理頁面 - 仿原始考勤管理系統風格
  * 功能：正職人員及時薪制人員管理
+ * 角色限制：僅管理員可訪問
  */
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
@@ -23,6 +24,8 @@ interface Employee {
   idNumber: string;
   status: 'active' | 'inactive';
   compDayBalance: number;
+  password?: string; // 帳號密碼
+  role?: 'admin' | 'staff'; // 角色：管理員或一般職員
 }
 
 export default function Employees() {
@@ -37,13 +40,21 @@ export default function Employees() {
   const [formData, setFormData] = useState<Partial<Employee>>({
     name: '', position: '店職員', employeeType: '正職', department: '門市', storeId: '',
     hourlyRate: 183, monthlySalary: 28590, joinDate: new Date().toISOString().split('T')[0],
-    birthDate: '', idNumber: '', status: 'active', compDayBalance: 0,
+    birthDate: '', idNumber: '', status: 'active', compDayBalance: 0, password: '', role: 'staff',
   });
   const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
     if (!currentUser) { setLocation('/login'); return; }
+    
+    // 檢查角色：僅管理員可訪問
+    if (currentUser.role !== 'admin') {
+      toast.error('您沒有權限訪問此頁面');
+      setLocation('/dashboard');
+      return;
+    }
+    
     setUser(currentUser);
     loadEmployees();
     const z = getZones();
@@ -82,6 +93,8 @@ export default function Employees() {
         joinDate: formData.joinDate || new Date().toISOString().split('T')[0],
         birthDate: formData.birthDate || '', idNumber: formData.idNumber || '',
         status: formData.status || 'active', compDayBalance: 0,
+        password: formData.password || '',
+        role: formData.role || 'staff',
       };
       saveEmployees([...employees, newEmp]);
       toast.success('員工已添加');
@@ -94,7 +107,7 @@ export default function Employees() {
     setFormData({
       name: '', position: '店職員', employeeType: '正職', department: '門市', storeId: '',
       hourlyRate: 183, monthlySalary: 28590, joinDate: new Date().toISOString().split('T')[0],
-      birthDate: '', idNumber: '', status: 'active', compDayBalance: 0,
+      birthDate: '', idNumber: '', status: 'active', compDayBalance: 0, password: '', role: 'staff',
     });
     setEditingId(null);
   };
@@ -145,8 +158,7 @@ export default function Employees() {
           {(['全部', '正職', '時薪制'] as const).map((t) => (
             <label key={t} className="flex items-center gap-1 text-xs text-[#333]">
               <input type="radio" name="filterType" checked={filterType === t} onChange={() => setFilterType(t)} className="accent-[#4a6fa5]" />
-              {t}
-            </label>
+              {t}</label>
           ))}
           <span className="text-[10px] text-[#666] ml-auto">共 {filteredEmployees.length} 位員工 (正職 {employees.filter(e=>e.employeeType==='正職').length} / 時薪制 {employees.filter(e=>e.employeeType==='時薪制').length})</span>
         </div>
@@ -251,6 +263,19 @@ export default function Employees() {
                     className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
                 </div>
               )}
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">帳號密碼</label>
+                <input type="password" value={formData.password || ''} onChange={(e) => setFormData({...formData, password: e.target.value})} placeholder="請輸入密碼"
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">角色</label>
+                <select value={formData.role || 'staff'} onChange={(e) => setFormData({...formData, role: e.target.value as 'admin' | 'staff'})}
+                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                  <option value="staff">一般職員（查詢班表、薪資、特代休紀錄）</option>
+                  <option value="admin">管理員（所有功能）</option>
+                </select>
+              </div>
             </div>
             <div className="flex gap-2">
               <button onClick={handleSave} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95] font-medium">{editingId ? '更新' : '保存'}</button>
@@ -274,12 +299,13 @@ export default function Employees() {
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">到職日</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">狀態</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-right">代休餘額</th>
+                <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">角色</th>
                 <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">操作</th>
               </tr>
             </thead>
             <tbody>
               {filteredEmployees.length === 0 ? (
-                <tr><td colSpan={11} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">暫無員工記錄，請點擊「新增員工」添加。</td></tr>
+                <tr><td colSpan={12} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">暫無員工記錄，請點擊「新增員工」添加。</td></tr>
               ) : (
                 filteredEmployees.map((emp, idx) => (
                   <tr key={emp.id} className={`hover:bg-[#e8f0ff] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
@@ -305,6 +331,9 @@ export default function Employees() {
                     </td>
                     <td className="border border-[#ccc] px-3 py-1.5 text-right font-mono text-[#333]">
                       {emp.employeeType === '正職' ? `${emp.compDayBalance || 0}h` : '-'}
+                    </td>
+                    <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                      <span className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${emp.role === 'admin' ? 'bg-[#fff3cd] text-[#856404] border border-[#ffc107]' : 'bg-[#e2e3e5] text-[#383d41] border border-[#d6d8db]'}`}>{emp.role === 'admin' ? '管理員' : '職員'}</span>
                     </td>
                     <td className="border border-[#ccc] px-3 py-1.5 text-center">
                       <div className="flex gap-1 justify-center">
