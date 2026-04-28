@@ -203,7 +203,12 @@ export default function Scheduling() {
 
   const getScheduleForCell = (empId: string, date: Date) => {
     const dateStr = fmtDate(date);
-    return schedules.find(s => s.employeeId === empId && s.date === dateStr && s.storeId === selectedStore);
+    // 如果 selectedStore 為空（全部），則不過濾 storeId；否則只查詢該門市的班表
+    if (selectedStore) {
+      return schedules.find(s => s.employeeId === empId && s.date === dateStr && s.storeId === selectedStore);
+    } else {
+      return schedules.find(s => s.employeeId === empId && s.date === dateStr);
+    }
   };
 
   // 檢查該員工該日是否有已核准的假
@@ -284,10 +289,11 @@ export default function Scheduling() {
     const hours = shiftDef?.needsTime ? calculateHours(editStart, editEnd) : 0;
 
     const newSchedules = schedules.filter(s => !(s.employeeId === empId && s.date === dateStr));
+    const employee = employees.find(e => e.id === empId);
     newSchedules.push({
       employeeId: empId,
       date: dateStr,
-      storeId: selectedStore,
+      storeId: employee?.storeId || selectedStore,
       shiftType: editShiftType,
       startTime: shiftDef?.needsTime ? editStart : '',
       endTime: shiftDef?.needsTime ? editEnd : '',
@@ -520,9 +526,11 @@ export default function Scheduling() {
 
   const filteredEmps = useMemo(() => {
     let emps = employees;
+    // 如果 selectedStore 不為空，則過濾該門市的員工；否則顯示所有員工
     if (selectedStore) {
       emps = emps.filter(e => e.storeId === selectedStore);
     }
+    // 根據人員類型過濾
     if (selectedWorkType === '全部') return emps;
     if (selectedWorkType === '正職') return emps.filter(e => e.employeeType !== '時薪制人員' && e.employeeType !== '時薪制' && e.employeeType !== 'parttime');
     if (selectedWorkType === '時薪') return emps.filter(e => e.employeeType === '時薪制人員' || e.employeeType === '時薪制' || e.employeeType === 'parttime');
@@ -534,8 +542,8 @@ export default function Scheduling() {
   const executePrint = () => {
     const el = printRef.current;
     if (!el) return;
-    const storeName = filteredStores.find(s => s.id === selectedStore)?.name || '總部';
-    const storeCode = filteredStores.find(s => s.id === selectedStore)?.code || '';
+    const storeName = selectedStore ? (filteredStores.find(s => s.id === selectedStore)?.name || '總部') : '全部門市';
+    const storeCode = selectedStore ? (filteredStores.find(s => s.id === selectedStore)?.code || '') : '';
     const w = window.open('', '_blank');
     if (!w) { toast.error('無法開啟列印視窗'); return; }
     w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>班表列印</title>
@@ -610,6 +618,7 @@ export default function Scheduling() {
               {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
             </select>
             <select value={selectedStore} onChange={e => setSelectedStore(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white">
+              <option value="">全部</option>
               {filteredStores.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
             </select>
           </div>
