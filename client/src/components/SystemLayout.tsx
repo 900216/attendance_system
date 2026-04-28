@@ -49,6 +49,7 @@ const menuConfig: MenuItem[] = [
     requiredRole: 'admin',
     subItems: [
       { label: '員工基本資料維護', href: '/employees' },
+      { label: '加退保管理', href: '/insurance-management' },
       { label: '加保作業', href: '/insurance-query?tab=add' },
       { label: '退保作業', href: '/insurance-query?tab=remove' },
       { label: '員工基本資料查詢', href: '/employees' },

@@ -14,6 +14,7 @@ import Settings from "./pages/Settings";
 import InsuranceQuery from "./pages/InsuranceQuery";
 import LeaveManagement from "./pages/LeaveManagement";
 import SalaryManagement from "./pages/SalaryManagement";
+import InsuranceManagement from "./pages/InsuranceManagement";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -27,6 +28,7 @@ function Router() {
       <Route path={"/reports"} component={Reports} />
       <Route path={"/settings"} component={Settings} />
       <Route path={"/insurance-query"} component={InsuranceQuery} />
+      <Route path={"/insurance-management"} component={InsuranceManagement} />
       <Route path={"/leave-management"} component={LeaveManagement} />
       <Route path={"/salary"} component={SalaryManagement} />
       <Route path={"/"} component={Login} />
