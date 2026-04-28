@@ -139,7 +139,7 @@ export default function SystemLayout({
   return (
     <div className="min-h-screen flex flex-col">
       {/* ===== 頂部系統標題欄 ===== */}
-      <header className="relative" style={{ background: 'linear-gradient(180deg, oklch(0.16 0.04 260) 0%, oklch(0.12 0.03 260) 100%)' }}>
+      <header className="relative z-40" style={{ background: 'linear-gradient(180deg, oklch(0.16 0.04 260) 0%, oklch(0.12 0.03 260) 100%)' }}>
         {/* 頂部霓虹線 */}
         <div className="absolute top-0 left-0 right-0 h-[2px]"
           style={{ background: 'linear-gradient(90deg, oklch(0.75 0.2 155), oklch(0.7 0.2 240), oklch(0.8 0.18 195), oklch(0.6 0.25 290))' }}
@@ -197,7 +197,7 @@ export default function SystemLayout({
         </div>
 
         {/* 第二行：主菜單 */}
-        <nav className="flex items-center gap-1 px-4 py-1.5 border-t border-blue-500/20 overflow-x-auto">
+        <nav className="relative z-50 flex items-center gap-1 px-4 py-1.5 border-t border-blue-500/20 overflow-x-auto">
           {filteredMenus.map((menu) => (
             <div key={menu.key} className="relative group">
               <button
@@ -217,7 +217,7 @@ export default function SystemLayout({
 
               {/* 子菜單 */}
               {hoveredMenu === menu.key && (
-                <div className="absolute top-full left-0 mt-0 bg-[#1a1f3a]/95 backdrop-blur-sm border border-blue-500/30 rounded-b-lg shadow-lg z-50 min-w-max">
+                <div className="absolute top-full left-0 mt-0 bg-[#1a1f3a]/95 backdrop-blur-sm border border-blue-500/30 rounded-b-lg shadow-lg z-[9999] min-w-max">
                   {menu.subItems.filter(canAccessSubMenu).map((subItem, idx) => (
                     <a
                       key={idx}
@@ -239,7 +239,7 @@ export default function SystemLayout({
       </header>
 
       {/* 主內容區 */}
-      <main className="flex-1 overflow-auto" style={{ background: 'oklch(0.16 0.02 260)' }}>
+      <main className="relative z-0 flex-1 overflow-auto" style={{ background: 'oklch(0.16 0.02 260)' }}>
         {children}
       </main>
     </div>
