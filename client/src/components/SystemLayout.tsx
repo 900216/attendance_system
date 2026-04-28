@@ -197,7 +197,7 @@ export default function SystemLayout({
         </div>
 
         {/* 第二行：主菜單 */}
-        <nav className="relative z-50 flex items-center gap-1 px-4 py-1.5 border-t border-blue-500/20 overflow-x-auto">
+        <nav className="relative z-50 flex items-center gap-1 px-4 py-1.5 border-t border-blue-500/20 overflow-visible">
           {filteredMenus.map((menu) => (
             <div key={menu.key} className="relative group">
               <button
@@ -239,7 +239,7 @@ export default function SystemLayout({
       </header>
 
       {/* 主內容區 */}
-      <main className="relative z-0 flex-1 overflow-auto" style={{ background: 'oklch(0.16 0.02 260)' }}>
+      <main className="relative z-10 flex-1 overflow-auto" style={{ background: 'oklch(0.16 0.02 260)' }}>
         {children}
       </main>
     </div>
