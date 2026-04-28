@@ -15,8 +15,8 @@ import InsuranceQuery from "./pages/InsuranceQuery";
 import LeaveManagement from "./pages/LeaveManagement";
 import SalaryManagement from "./pages/SalaryManagement";
 
-
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/login"} component={Login} />
