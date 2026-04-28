@@ -4,7 +4,6 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import AdminSetup from "./pages/AdminSetup";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Scheduling from "./pages/Scheduling";
@@ -20,7 +19,6 @@ import SalaryManagement from "./pages/SalaryManagement";
 function Router() {
   return (
     <Switch>
-      <Route path={"/admin-setup"} component={AdminSetup} />
       <Route path={"/login"} component={Login} />
       <Route path={"/dashboard"} component={Dashboard} />
       <Route path={"/scheduling"} component={Scheduling} />

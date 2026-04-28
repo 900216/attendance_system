@@ -8,12 +8,66 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import { toast } from 'sonner';
 
-// 檢查是否需要初始化管理員
-const checkAdminSetup = (setLocation: any) => {
-  const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-  if (employees.length === 0) {
-    setLocation('/admin-setup');
-  }
+// 初始化默認員工帳號
+const initializeDefaultEmployees = () => {
+  const existingEmployees = JSON.parse(localStorage.getItem('employees') || '[]');
+  if (existingEmployees.length > 0) return; // 如果已有員工，不再初始化
+  
+  const defaultEmployees = [
+    {
+      id: '10000000',
+      name: '系統管理員',
+      personType: '正職人員',
+      position: '系統管理員',
+      department: '行政',
+      store: '201520',
+      zone: 'z1',
+      idNumber: 'A123456789',
+      joinDate: '2026-01-01',
+      hireDate: '2026-01-01',
+      monthlySalary: 50000,
+      status: '在職',
+      compDayBalance: 0,
+      password: 'password',
+      role: 'admin',
+    },
+    {
+      id: '10000001',
+      name: '李明',
+      personType: '正職人員',
+      position: '店職員',
+      department: '門市',
+      store: '201520',
+      zone: 'z1',
+      idNumber: 'A123456789',
+      joinDate: '2026-01-01',
+      hireDate: '2026-04-25',
+      monthlySalary: 28590,
+      status: '在職',
+      compDayBalance: 4.5,
+      password: 'password',
+      role: 'staff',
+    },
+    {
+      id: '10000002',
+      name: '王小美',
+      personType: '正職人員',
+      position: '店職員',
+      department: '門市',
+      store: '201521',
+      zone: 'z1',
+      idNumber: 'A123456789',
+      joinDate: '2026-01-01',
+      hireDate: '2026-04-25',
+      monthlySalary: 28590,
+      status: '在職',
+      compDayBalance: 0,
+      password: 'password',
+      role: 'staff',
+    },
+  ];
+  
+  localStorage.setItem('employees', JSON.stringify(defaultEmployees));
 };
 
 export default function Login() {
@@ -24,12 +78,12 @@ export default function Login() {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    // 檢查是否需要初始化管理員
-    checkAdminSetup(setLocation);
+    // 初始化默認員工帳號
+    initializeDefaultEmployees();
     
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
-  }, [setLocation]);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,8 +177,8 @@ export default function Login() {
 
         {/* 底部提示 */}
         <div className="mt-6 text-center text-xs text-gray-500">
-          <p>首次使用請先完成管理員初始化</p>
-          <p className="text-[10px] mt-1">初始化後可創建其他員工帳號</p>
+          <p>預設帳號：10000001 或 10000000 | 密碼：password</p>
+          <p className="text-[10px] mt-1">10000001 為一般職員 | 10000000 為管理員</p>
         </div>
       </div>
 
