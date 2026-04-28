@@ -199,10 +199,13 @@ export default function SystemLayout({
         {/* 第二行：主菜單 */}
         <nav className="relative z-50 flex items-center gap-1 px-4 py-1.5 border-t border-blue-500/20 overflow-visible">
           {filteredMenus.map((menu) => (
-            <div key={menu.key} className="relative group">
+            <div
+              key={menu.key}
+              className="relative group"
+              onMouseEnter={() => setHoveredMenu(menu.key)}
+              onMouseLeave={() => setHoveredMenu(null)}
+            >
               <button
-                onMouseEnter={() => setHoveredMenu(menu.key)}
-                onMouseLeave={() => setHoveredMenu(null)}
                 className="px-3 py-1.5 text-xs font-medium rounded-t-lg transition-all"
                 style={{
                   background: activeMenu === menu.key
@@ -222,7 +225,7 @@ export default function SystemLayout({
                     <a
                       key={idx}
                       href={subItem.href}
-                      className="block px-4 py-2 text-xs hover:bg-blue-500/20 transition-colors"
+                      className="block px-4 py-2 text-xs hover:bg-blue-500/20 transition-colors whitespace-nowrap"
                       style={{
                         color: activeSubMenu === subItem.href ? 'oklch(0.85 0.15 195)' : 'oklch(0.7 0.1 195)',
                         borderBottom: idx < menu.subItems.filter(canAccessSubMenu).length - 1 ? '1px solid oklch(0.2 0.02 240)' : 'none',
