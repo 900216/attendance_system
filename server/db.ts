@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, employees, schedules, leaveRecords, insuranceRecords, attendanceRecords, salaries } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,100 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ===== 員工相關查詢 =====
+export async function getEmployeesList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(employees);
+}
+
+export async function getEmployeeById(id: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(employees).where(eq(employees.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createEmployeeRecord(data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(employees).values(data);
+  return data;
+}
+
+export async function updateEmployeeRecord(id: string, data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(employees).set(data).where(eq(employees.id, id));
+  return data;
+}
+
+// ===== 排班相關查詢 =====
+export async function getSchedulesList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(schedules);
+}
+
+export async function createScheduleRecord(data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(schedules).values(data);
+  return data;
+}
+
+// ===== 假假記錄相關查詢 =====
+export async function getLeaveRecordsList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(leaveRecords);
+}
+
+export async function createLeaveRecordEntry(data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(leaveRecords).values(data);
+  return data;
+}
+
+// ===== 加退保相關查詢 =====
+export async function getInsuranceRecordsList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(insuranceRecords);
+}
+
+export async function createInsuranceRecordEntry(data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(insuranceRecords).values(data);
+  return data;
+}
+
+// ===== 出勤記錄相關查詢 =====
+export async function getAttendanceRecordsList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(attendanceRecords);
+}
+
+export async function createAttendanceRecordEntry(data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(attendanceRecords).values(data);
+  return data;
+}
+
+// ===== 薪資相關查詢 =====
+export async function getSalariesList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(salaries);
+}
+
+export async function createSalaryRecord(data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(salaries).values(data);
+  return data;
+}

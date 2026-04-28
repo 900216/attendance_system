@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, date, boolean, json } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,152 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// ===== 員工管理表 =====
+export const employees = mysqlTable("employees", {
+  id: varchar("id", { length: 20 }).primaryKey(),
+  name: text("name").notNull(),
+  position: text("position"),
+  department: text("department"),
+  employeeType: mysqlEnum("employeeType", ["正職", "時薪制"]).default("正職"),
+  monthlySalary: decimal("monthlySalary", { precision: 10, scale: 2 }),
+  hourlyRate: decimal("hourlyRate", { precision: 10, scale: 2 }),
+  storeId: varchar("storeId", { length: 20 }),
+  password: text("password"),
+  role: mysqlEnum("role", ["staff", "admin"]).default("staff"),
+  compDayBalance: decimal("compDayBalance", { precision: 10, scale: 2 }).default("0"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Employee = typeof employees.$inferSelect;
+export type InsertEmployee = typeof employees.$inferInsert;
+
+// ===== 門市管理表 =====
+export const stores = mysqlTable("stores", {
+  id: varchar("id", { length: 20 }).primaryKey(),
+  name: text("name").notNull(),
+  zoneId: varchar("zoneId", { length: 20 }).notNull(),
+  address: text("address"),
+  phone: varchar("phone", { length: 20 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Store = typeof stores.$inferSelect;
+export type InsertStore = typeof stores.$inferInsert;
+
+// ===== 區域表 =====
+export const zones = mysqlTable("zones", {
+  id: varchar("id", { length: 20 }).primaryKey(),
+  name: text("name").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Zone = typeof zones.$inferSelect;
+export type InsertZone = typeof zones.$inferInsert;
+
+// ===== 排班表 =====
+export const schedules = mysqlTable("schedules", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  storeId: varchar("storeId", { length: 20 }).notNull(),
+  date: date("date").notNull(),
+  shiftType: text("shiftType").notNull(), // 正常班、公出、FC支援等
+  startTime: varchar("startTime", { length: 5 }), // HH:MM
+  endTime: varchar("endTime", { length: 5 }), // HH:MM
+  hours: decimal("hours", { precision: 5, scale: 2 }),
+  dayType: text("dayType"), // workday, holiday, restday, national_holiday
+  isLeave: boolean("isLeave").default(false),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Schedule = typeof schedules.$inferSelect;
+export type InsertSchedule = typeof schedules.$inferInsert;
+
+// ===== 費用排班表 =====
+export const costSchedules = mysqlTable("costSchedules", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  storeId: varchar("storeId", { length: 20 }).notNull(),
+  weekStart: date("weekStart").notNull(),
+  weekEnd: date("weekEnd").notNull(),
+  estimatedCost: decimal("estimatedCost", { precision: 12, scale: 2 }),
+  data: json("data"), // 存儲詳細的成本數據
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type CostSchedule = typeof costSchedules.$inferSelect;
+export type InsertCostSchedule = typeof costSchedules.$inferInsert;
+
+// ===== 加退保表 =====
+export const insuranceRecords = mysqlTable("insuranceRecords", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  type: mysqlEnum("type", ["加保", "退保"]).notNull(),
+  status: mysqlEnum("status", ["待人資確認", "人資已審核", "已刪除"]).default("待人資確認"),
+  effectiveDate: date("effectiveDate").notNull(),
+  insuranceAmount: decimal("insuranceAmount", { precision: 10, scale: 2 }),
+  documents: json("documents"), // 繳交文件清單
+  personalInfo: json("personalInfo"), // 個人資料
+  position: text("position"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type InsuranceRecord = typeof insuranceRecords.$inferSelect;
+export type InsertInsuranceRecord = typeof insuranceRecords.$inferInsert;
+
+// ===== 假假記錄表 =====
+export const leaveRecords = mysqlTable("leaveRecords", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  leaveType: mysqlEnum("leaveType", ["特代休", "病假", "事假", "公出", "喪假", "生理假"]).notNull(),
+  startDate: date("startDate").notNull(),
+  endDate: date("endDate"),
+  hours: decimal("hours", { precision: 5, scale: 2 }),
+  status: mysqlEnum("status", ["待核准", "已核准", "已駁回"]).default("待核准"),
+  reason: text("reason"),
+  approvedBy: varchar("approvedBy", { length: 20 }),
+  approvedAt: timestamp("approvedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type LeaveRecord = typeof leaveRecords.$inferSelect;
+export type InsertLeaveRecord = typeof leaveRecords.$inferInsert;
+
+// ===== 出勤記錄表 =====
+export const attendanceRecords = mysqlTable("attendanceRecords", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  date: date("date").notNull(),
+  checkInTime: timestamp("checkInTime"),
+  checkOutTime: timestamp("checkOutTime"),
+  actualHours: decimal("actualHours", { precision: 5, scale: 2 }),
+  overtimeHours: decimal("overtimeHours", { precision: 5, scale: 2 }).default("0"),
+  status: mysqlEnum("status", ["正常", "遲到", "早退", "缺勤"]).default("正常"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AttendanceRecord = typeof attendanceRecords.$inferSelect;
+export type InsertAttendanceRecord = typeof attendanceRecords.$inferInsert;
+
+// ===== 薪資表 =====
+export const salaries = mysqlTable("salaries", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  month: varchar("month", { length: 7 }).notNull(), // YYYY-MM
+  baseSalary: decimal("baseSalary", { precision: 10, scale: 2 }),
+  overtimePay: decimal("overtimePay", { precision: 10, scale: 2 }).default("0"),
+  bonuses: decimal("bonuses", { precision: 10, scale: 2 }).default("0"),
+  deductions: decimal("deductions", { precision: 10, scale: 2 }).default("0"),
+  totalSalary: decimal("totalSalary", { precision: 10, scale: 2 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Salary = typeof salaries.$inferSelect;
+export type InsertSalary = typeof salaries.$inferInsert;
