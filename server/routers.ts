@@ -97,6 +97,44 @@ export const appRouter = router({
       return db.deleteLeaveRecord(input.id);
     }),
   }),
+
+  schedule: router({
+    list: adminProcedure.query(async () => {
+      return db.getSchedulesList();
+    }),
+    create: adminProcedure.input(z.object({
+      employeeId: z.string(),
+      date: z.string(),
+      startTime: z.string(),
+      endTime: z.string(),
+      store: z.enum(['本店', 'FC烈嶼', 'FC小金']),
+      isHoliday: z.boolean().optional(),
+      notes: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const id = `sch_${Date.now()}`;
+      return db.createScheduleRecord({
+        id,
+        ...input,
+      });
+    }),
+    update: adminProcedure.input(z.object({
+      id: z.string(),
+      date: z.string().optional(),
+      startTime: z.string().optional(),
+      endTime: z.string().optional(),
+      store: z.enum(['本店', 'FC烈嶼', 'FC小金']).optional(),
+      isHoliday: z.boolean().optional(),
+      notes: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { id, ...data } = input;
+      return db.updateScheduleRecord(id, data);
+    }),
+    delete: adminProcedure.input(z.object({
+      id: z.string(),
+    })).mutation(async ({ input }) => {
+      return db.deleteScheduleRecord(input.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

@@ -131,6 +131,20 @@ export async function createScheduleRecord(data: any) {
   return data;
 }
 
+export async function updateScheduleRecord(id: string, data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(schedules).set(data).where(eq(schedules.id, id));
+  return data;
+}
+
+export async function deleteScheduleRecord(id: string) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.delete(schedules).where(eq(schedules.id, id));
+  return true;
+}
+
 // ===== 休假記錄相關查詢 =====
 export async function getLeaveRecordsList() {
   const db = await getDb();
