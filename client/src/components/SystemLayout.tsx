@@ -8,6 +8,8 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import { toast } from 'sonner';
+import { useSyncClient } from '@/lib/syncClient';
+import { SyncStatusFloat } from './SyncStatusIndicator';
 
 interface SubMenuItem {
   label: string;
@@ -83,6 +85,8 @@ export default function SystemLayout({
   const [user, setUser] = useState<any>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [deviceId] = useState(() => `device-${Math.random().toString(36).substr(2, 9)}`);
+  const syncState = useSyncClient(user?.id || '', deviceId);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -139,6 +143,8 @@ export default function SystemLayout({
 
   return (
     <div className="min-h-screen flex flex-col">
+      {/* 同步狀態浮窗 */}
+      <SyncStatusFloat state={syncState.state} />
       {/* ===== 頂部系統標題欄 ===== */}
       <header className="relative z-40" style={{ background: 'linear-gradient(180deg, oklch(0.16 0.04 260) 0%, oklch(0.12 0.03 260) 100%)' }}>
         {/* 頂部霓虹線 */}

@@ -9,6 +9,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
+import { useSyncClient } from '@/lib/syncClient';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
 import {
@@ -92,6 +93,8 @@ export default function Scheduling() {
   const [zones, setZonesState] = useState<Zone[]>([]);
   const [filteredStores, setFilteredStores] = useState<Store[]>([]);
   const [draggedSchedule, setDraggedSchedule] = useState<ScheduleEntry | null>(null);
+  const [deviceId] = useState(() => `device-${Math.random().toString(36).substr(2, 9)}`);
+  const syncClient = useSyncClient(user?.id || '', deviceId);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();
@@ -304,6 +307,24 @@ export default function Scheduling() {
     setSchedules(newSchedules);
     localStorage.setItem('schedules', JSON.stringify(newSchedules));
     setEditingCell(null);
+
+    // 發送同步消息到其他裝置
+    try {
+      syncClient?.sendSync({
+        type: 'schedule',
+        action: 'create',
+        data: {
+          employeeId: empId,
+          date: dateStr,
+          shiftType: editShiftType,
+          startTime: editStart,
+          endTime: editEnd,
+          hours,
+        },
+      });
+    } catch (error) {
+      console.error('[Sync] Failed to send schedule update:', error);
+    }
 
     // 勞基法合規檢查
     const emp = employees.find(e => e.id === empId);

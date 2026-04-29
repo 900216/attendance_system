@@ -4,6 +4,7 @@ import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/_core/hooks/useAuth';
+import { useSyncClient } from '@/lib/syncClient';
 
 interface InsuranceRecord {
   id: string;
@@ -22,6 +23,8 @@ interface InsuranceRecord {
 export default function InsuranceManagement() {
   const [, setLocation] = useLocation();
   const { user, isAuthenticated } = useAuth();
+  const [deviceId] = useState<string>(() => `device-${Math.random().toString(36).substr(2, 9)}`);
+  const syncClient = useSyncClient(String(user?.id || ''), deviceId);
   const [records, setRecords] = useState<InsuranceRecord[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
