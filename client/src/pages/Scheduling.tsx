@@ -972,30 +972,30 @@ export default function Scheduling() {
               </div>
             </div>
             <div className="p-4" ref={printRef}>
-              <div className="text-center text-base font-bold mb-2">當週人事費用推估參考</div>
-              <div className="text-xs mb-3">
+              <div className="text-center text-lg font-bold mb-2">當週人事費用推估參考</div>
+              <div className="text-sm mb-3">
                 <p>營業日期：{weekRangeStr}</p>
                 <p>店號/店名：{filteredStores.find(s => s.id === selectedStore)?.code || ''} / {filteredStores.find(s => s.id === selectedStore)?.name || '總部'}</p>
                 <p>員工編號：{user?.id || ''}</p>
                 <p>製表日期：{new Date().toLocaleString('zh-TW')}</p>
               </div>
-              <table className="w-full text-[10px] border-collapse">
+              <table className="w-full text-[13px] border-collapse">
                 <thead>
                   <tr className="bg-[#e0e0e0]">
-                    <th className="border border-[#333] px-2 py-1">員工編號</th>
-                    <th className="border border-[#333] px-2 py-1">姓名</th>
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">員工編號</th>
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">姓名</th>
                     {weekDates.map((d, i) => {
                       const info = getSmartDayType(d);
                       const headerClass = info.type === 'national_holiday' ? 'bg-[#ff2222] text-white' : info.type === 'holiday' ? 'bg-[#ffe0e0] text-[#cc0000]' : info.type === 'restday' ? 'bg-[#e0f0ff] text-[#0055aa]' : '';
                       return (
-                        <th key={i} className={`border border-[#333] px-1 py-1 ${headerClass}`}>
+                        <th key={i} className={`border border-[#333] px-1 py-1 text-[12px] font-bold ${headerClass}`}>
                           {`${d.getMonth() + 1}/${d.getDate()}`}{dayNames[i]}
-                          {info.holidayName && <div className="text-[8px] font-normal">{info.holidayName}</div>}
+                          {info.holidayName && <div className="text-[10px] font-normal">{info.holidayName}</div>}
                         </th>
                       );
                     })}
-                    <th className="border border-[#333] px-2 py-1">工時<br/>小計</th>
-                    <th className="border border-[#333] px-2 py-1">費用<br/>小計</th>
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">工時<br/>小計</th>
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">費用<br/>小計</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1003,39 +1003,39 @@ export default function Scheduling() {
                     <tr><td colSpan={11} className="border border-[#333] px-2 py-4 text-center text-[#999]">暫無員工資料</td></tr>
                   ) : filteredEmps.map(emp => (
                     <tr key={emp.id}>
-                      <td className="border border-[#333] px-2 py-1 text-center">{emp.id}</td>
-                      <td className="border border-[#333] px-2 py-1">{emp.name}</td>
+                      <td className="border border-[#333] px-2 py-1 text-center text-[13px]">{emp.id}</td>
+                      <td className="border border-[#333] px-2 py-1 text-[13px]">{emp.name}</td>
                       {weekDates.map((d, i) => {
                         const s = getScheduleForCell(emp.id, d);
                         const info = getSmartDayType(d);
                         const cellBg = info.type === 'national_holiday' ? 'bg-[#fff0f0]' : info.type === 'holiday' ? 'bg-[#fff5f5]' : info.type === 'restday' ? 'bg-[#f0f5ff]' : '';
                         return (
-                          <td key={i} className={`border border-[#333] px-1 py-1 text-center ${cellBg}`}>
+                          <td key={i} className={`border border-[#333] px-1 py-1 text-center text-[12px] ${cellBg}`}>
                             {s ? (
                               <div>
-                                <div className="font-medium">{s.shiftType}</div>
-                                {s.startTime && <div>{s.startTime}-{s.endTime}</div>}
-                                {s.hours > 0 && <div>{s.hours}h</div>}
+                                <div className="font-medium text-[12px]">{s.shiftType}</div>
+                                {s.startTime && <div className="text-[12px]">{s.startTime}-{s.endTime}</div>}
+                                {s.hours > 0 && <div className="text-[12px]">{s.hours}h</div>}
                               </div>
                             ) : info.type !== 'workday' ? info.label : '-'}
                           </td>
                         );
                       })}
-                      <td className="border border-[#333] px-2 py-1 text-center font-bold">{getEmployeeWeekHours(emp.id).toFixed(1)}</td>
-                      <td className="border border-[#333] px-2 py-1 text-center font-bold">{getEmployeeWeekCost(emp.id).toLocaleString()}</td>
+                      <td className="border border-[#333] px-2 py-1 text-center font-bold text-[13px]">{getEmployeeWeekHours(emp.id).toFixed(1)}</td>
+                      <td className="border border-[#333] px-2 py-1 text-center font-bold text-[13px]">{getEmployeeWeekCost(emp.id).toLocaleString()}</td>
                     </tr>
                   ))}
                   {filteredEmps.length > 0 && (
                     <tr className="bg-[#e0e0e0] font-bold">
-                      <td colSpan={2} className="border border-[#333] px-2 py-1">合計</td>
-                      {weekDates.map((d, i) => <td key={i} className="border border-[#333] px-2 py-1 text-center">{getDayActualHours(d).toFixed(1)}</td>)}
-                      <td className="border border-[#333] px-2 py-1 text-center">{filteredEmps.reduce((t, e) => t + getEmployeeWeekHours(e.id), 0).toFixed(1)}</td>
-                      <td className="border border-[#333] px-2 py-1 text-center">{filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toLocaleString()}</td>
+                      <td colSpan={2} className="border border-[#333] px-2 py-1 text-[13px]">合計</td>
+                      {weekDates.map((d, i) => <td key={i} className="border border-[#333] px-2 py-1 text-center text-[13px]">{getDayActualHours(d).toFixed(1)}</td>)}
+                      <td className="border border-[#333] px-2 py-1 text-center text-[13px]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekHours(e.id), 0).toFixed(1)}</td>
+                      <td className="border border-[#333] px-2 py-1 text-center text-[13px]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toLocaleString()}</td>
                     </tr>
                   )}
                 </tbody>
               </table>
-              <div className="mt-3 text-[9px] text-[#666]">
+              <div className="mt-3 text-[11px] text-[#666]">
                 <p>*報表僅計算在本店上班的排班類工時(非審核工時)。費用依勞基法計算。</p>
                 <p>*正職員工休息日、例假日、國定假日出勤需依勞基法加倍發給工資。</p>
                 <p>*公司內部文件，禁止外洩。</p>
