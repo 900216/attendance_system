@@ -65,8 +65,8 @@ export function useSyncReceiver(userId: string, deviceId: string, options: UseSy
   }, [syncClient, handleRemoteUpdate]);
 
   return {
-    isConnected: syncClient.state === 'connected',
-    isPending: syncClient.state === 'pending',
-    isOffline: syncClient.state === 'offline',
+    isConnected: (syncClient.state as any)?.toString() === 'connected',
+    isPending: (syncClient.state as any)?.toString() === 'pending',
+    isOffline: (syncClient.state as any)?.toString() === 'offline',
   };
 }

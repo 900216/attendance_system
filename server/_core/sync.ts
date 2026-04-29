@@ -1,174 +1,140 @@
 /**
- * 實時同步系統 - 支持 WebSocket 推送和定時輪詢
- * 功能：
- * - WebSocket 連接管理和消息廣播
- * - 定時輪詢同步機制
- * - 衝突解決（時間戳、版本號）
- * - 離線支援（本地暫存）
+ * 同步管理系統 - 處理多裝置同步
  */
 
-import { EventEmitter } from 'events';
+export type SyncState = 'connected' | 'pending' | 'offline';
 
 export interface SyncMessage {
-  type: 'schedule' | 'leave' | 'insurance' | 'employee';
+  userId: string;
+  deviceId?: string;
+  type: 'schedule' | 'leave' | 'insurance';
   action: 'create' | 'update' | 'delete';
   data: any;
-  timestamp: number;
-  userId: string;
-  deviceId: string;
-  version: number;
+  version?: number;
+  timestamp?: number;
+  conflictResolved?: boolean;
+  conflictReason?: string;
 }
 
-export interface SyncClient {
+export interface ClientConnection {
   userId: string;
   deviceId: string;
-  lastSync: number;
-  version: number;
   send: (message: SyncMessage) => void;
 }
 
-class SyncManager extends EventEmitter {
-  private clients: Map<string, SyncClient[]> = new Map();
-  private syncHistory: SyncMessage[] = [];
-  private maxHistorySize = 1000;
+/**
+ * 同步管理器 - 管理客戶端連接和消息廣播
+ */
+export class SyncManager {
+  private clients: Map<string, ClientConnection[]> = new Map();
+  private messageHistory: Map<string, SyncMessage[]> = new Map();
 
   /**
-   * 註冊客戶端連接
+   * 註冊客戶端
    */
-  registerClient(client: SyncClient) {
-    const key = client.userId;
+  registerClient(userId: string, deviceId: string, send: (message: SyncMessage) => void) {
+    const key = `${userId}`;
     if (!this.clients.has(key)) {
       this.clients.set(key, []);
     }
+    const client: ClientConnection = { userId, deviceId, send };
     this.clients.get(key)!.push(client);
-    console.log(`[Sync] Client registered: ${client.userId} (${client.deviceId})`);
+    console.log(`[Sync] Client registered: ${userId} (${deviceId})`);
+    return () => this.unregisterClient(userId, deviceId);
   }
 
   /**
-   * 移除客戶端連接
+   * 註銷客戶端
    */
   unregisterClient(userId: string, deviceId: string) {
-    const clients = this.clients.get(userId);
+    const key = `${userId}`;
+    const clients = this.clients.get(key);
     if (clients) {
       const index = clients.findIndex(c => c.deviceId === deviceId);
       if (index !== -1) {
         clients.splice(index, 1);
-      }
-      if (clients.length === 0) {
-        this.clients.delete(userId);
+        console.log(`[Sync] Client unregistered: ${userId} (${deviceId})`);
       }
     }
-    console.log(`[Sync] Client unregistered: ${userId} (${deviceId})`);
   }
 
   /**
-   * 廣播同步消息到所有連接的裝置
+   * 廣播消息到其他裝置
    */
   broadcast(message: SyncMessage) {
-    // 記錄同步歷史
-    this.syncHistory.push(message);
-    if (this.syncHistory.length > this.maxHistorySize) {
-      this.syncHistory.shift();
+    const key = `${message.userId}`;
+    const clients = this.clients.get(key);
+    
+    // 記錄消息到歷史
+    if (!this.messageHistory.has(key)) {
+      this.messageHistory.set(key, []);
+    }
+    const history = this.messageHistory.get(key)!;
+    history.push({ ...message, timestamp: message.timestamp || Date.now() });
+    
+    // 限制歷史大小
+    if (history.length > 1000) {
+      history.shift();
     }
 
-    // 廣播到該用戶的所有裝置
-    const clients = this.clients.get(message.userId);
-    if (clients && clients.length > 0) {
-      clients.forEach(client => {
-        // 不發送給發起者
-        if (client.deviceId !== message.deviceId) {
-          try {
-            client.send(message);
-          } catch (error) {
-            console.error(`[Sync] Failed to send message to ${client.deviceId}:`, error);
-          }
+    if (!clients) return;
+
+    clients.forEach(client => {
+      if (client.deviceId !== message.deviceId) {
+        try {
+          client.send(message);
+        } catch (error) {
+          console.error(`[Sync] Failed to send message to ${client.deviceId}:`, error);
         }
-      });
-    }
-
-    // 發出事件供其他系統監聽
-    this.emit('sync', message);
+      }
+    });
   }
 
   /**
-   * 獲取自指定時間戳以來的同步消息
+   * 獲取自指定時間戳以來的消息
    */
-  getSyncsSince(userId: string, timestamp: number): SyncMessage[] {
-    return this.syncHistory.filter(
-      msg => msg.userId === userId && msg.timestamp > timestamp
-    );
+  getSyncsSince(userId: string, lastSync: number): SyncMessage[] {
+    const key = `${userId}`;
+    const history = this.messageHistory.get(key) || [];
+    return history.filter(msg => (msg.timestamp || 0) > lastSync);
   }
 
   /**
-   * 解決衝突 - 比較版本號和時間戳
-   */
-  resolveConflict(local: SyncMessage, remote: SyncMessage): SyncMessage {
-    // 版本號更高的優先
-    if (local.version !== remote.version) {
-      return local.version > remote.version ? local : remote;
-    }
-    // 版本號相同則時間戳更新的優先
-    return local.timestamp > remote.timestamp ? local : remote;
-  }
-
-  /**
-   * 獲取用戶的連接裝置數
-   */
-  getConnectedDevices(userId: string): number {
-    return this.clients.get(userId)?.length || 0;
-  }
-
-  /**
-   * 獲取同步統計信息
+   * 獲取統計信息
    */
   getStats() {
-    return {
-      totalUsers: this.clients.size,
-      totalClients: Array.from(this.clients.values()).reduce((sum, clients) => sum + clients.length, 0),
-      historySize: this.syncHistory.length,
-    };
+    let totalClients = 0;
+    let totalUsers = 0;
+    this.clients.forEach(clients => {
+      totalClients += clients.length;
+      totalUsers++;
+    });
+    return { totalUsers, totalClients };
   }
 }
 
-export const syncManager = new SyncManager();
-
 /**
- * 離線支援 - 本地暫存隊列
+ * 離線隊列 - 暫存離線客戶端的消息
  */
 export class OfflineQueue {
   private queue: SyncMessage[] = [];
-  private maxQueueSize = 500;
+  private maxSize = 1000;
 
   /**
-   * 添加消息到隊列
+   * 入隊
    */
   enqueue(message: SyncMessage) {
     this.queue.push(message);
-    if (this.queue.length > this.maxQueueSize) {
+    if (this.queue.length > this.maxSize) {
       this.queue.shift();
     }
   }
 
   /**
-   * 獲取隊列中的所有消息
+   * 出隊
    */
-  getAll(): SyncMessage[] {
-    return [...this.queue];
-  }
-
-  /**
-   * 清空隊列
-   */
-  clear() {
-    this.queue = [];
-  }
-
-  /**
-   * 移除已同步的消息
-   */
-  remove(messageIds: string[]) {
-    // 實現方式：可以為消息添加 ID，然後根據 ID 移除
-    // 簡化版本中直接清空
+  dequeue(count: number): SyncMessage[] {
+    return this.queue.splice(0, count);
   }
 
   /**
@@ -177,6 +143,22 @@ export class OfflineQueue {
   size(): number {
     return this.queue.length;
   }
+
+  /**
+   * 清空隊列
+   */
+  clear(): void {
+    this.queue = [];
+  }
+
+  /**
+   * 獲取所有消息
+   */
+  getAll(): SyncMessage[] {
+    return [...this.queue];
+  }
 }
 
+// 全局實例
+export const syncManager = new SyncManager();
 export const offlineQueue = new OfflineQueue();

@@ -55,3 +55,23 @@
 - [x] 在 LeaveManagement 實現遠端更新接收和自動刷新
 - [x] 在 InsuranceManagement 實現遠端更新接收和自動刷新
 - [x] 編寫端到端業務整合測試（跨裝置排班、假單、加退保）
+
+
+## 業務頁面 useSyncReceiver 集成
+- [x] 在 Scheduling 中集成 useSyncReceiver，接收遠端排班更新
+- [x] 在 LeaveManagement 中集成 useSyncReceiver，接收遠端假單更新
+- [x] 在 InsuranceManagement 中集成 useSyncReceiver，接收遠端加退保更新
+- [x] 實現衝突提示 Toast 通知
+- [x] 實現自動刷新本地狀態
+
+## 版本歷史 UI
+- [x] 創建 VersionHistory 組件
+- [x] 實現版本查看功能
+- [x] 實現版本回溻功能
+- [x] 添加版本比較視圖
+
+## 實時通知系統
+- [x] 創建 EditingNotification 組件
+- [x] 實現「其他用戶正在编辑」提示
+- [x] 實現编辑鎖定機制
+- [x] 添加通知中心
