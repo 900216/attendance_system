@@ -47,3 +47,11 @@
 - [x] 在 SystemLayout 顯示同步狀態指示器
 - [x] 實現衝突合併和版本控制
 - [x] 編寫業務整合測試用例
+
+
+## 業務整合下一步
+- [x] 整合 ConflictResolver 到 syncRouter 的消恫處理
+- [x] 在 Scheduling 實現遠端更新接收和自動刷新
+- [x] 在 LeaveManagement 實現遠端更新接收和自動刷新
+- [x] 在 InsuranceManagement 實現遠端更新接收和自動刷新
+- [x] 編寫端到端業務整合測試（跨裝置排班、假單、加退保）
