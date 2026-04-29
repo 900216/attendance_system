@@ -58,6 +58,45 @@ export const appRouter = router({
       return db.deleteInsuranceRecord(input.id);
     }),
   }),
+
+  leave: router({
+    list: adminProcedure.query(async () => {
+      return db.getLeaveRecordsList();
+    }),
+    create: adminProcedure.input(z.object({
+      employeeId: z.string(),
+      leaveType: z.enum(['特代休', '病假', '事假', '公出', '喪假', '生理假']),
+      startDate: z.string(),
+      endDate: z.string().optional(),
+      hours: z.number().optional(),
+      reason: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const id = `leave_${Date.now()}`;
+      return db.createLeaveRecordEntry({
+        id,
+        ...input,
+        status: '待核准',
+      });
+    }),
+    update: adminProcedure.input(z.object({
+      id: z.string(),
+      status: z.enum(['待核准', '已核准', '已駁回']).optional(),
+      leaveType: z.enum(['特代休', '病假', '事假', '公出', '喪假', '生理假']).optional(),
+      startDate: z.string().optional(),
+      endDate: z.string().optional(),
+      hours: z.number().optional(),
+      reason: z.string().optional(),
+      approvedBy: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { id, ...data } = input;
+      return db.updateLeaveRecord(id, data);
+    }),
+    delete: adminProcedure.input(z.object({
+      id: z.string(),
+    })).mutation(async ({ input }) => {
+      return db.deleteLeaveRecord(input.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

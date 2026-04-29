@@ -131,7 +131,7 @@ export async function createScheduleRecord(data: any) {
   return data;
 }
 
-// ===== 假假記錄相關查詢 =====
+// ===== 休假記錄相關查詢 =====
 export async function getLeaveRecordsList() {
   const db = await getDb();
   if (!db) return [];
@@ -143,6 +143,20 @@ export async function createLeaveRecordEntry(data: any) {
   if (!db) return null;
   await db.insert(leaveRecords).values(data);
   return data;
+}
+
+export async function updateLeaveRecord(id: string, data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(leaveRecords).set(data).where(eq(leaveRecords.id, id));
+  return data;
+}
+
+export async function deleteLeaveRecord(id: string) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.delete(leaveRecords).where(eq(leaveRecords.id, id));
+  return true;
 }
 
 // ===== 加退保相關查詢 =====
