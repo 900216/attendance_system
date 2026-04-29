@@ -2,22 +2,26 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
+import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/_core/hooks/useAuth';
 
 interface InsuranceRecord {
   id: string;
   employeeId: string;
-  employeeName: string;
   type: '加保' | '退保';
-  status: '待人資確認' | '人資已審核' | '已刪除';
-  effectiveDate: string;
-  insuranceAmount: number;
-  position: string;
-  createdAt: string;
+  status: '待人資確認' | '人資已審核' | '已刪除' | null;
+  effectiveDate: Date | string;
+  insuranceAmount?: string | number | null;
+  position?: string | null;
+  documents?: any;
+  personalInfo?: any;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 export default function InsuranceManagement() {
   const [, setLocation] = useLocation();
-  const [user, setUser] = useState<any>(null);
+  const { user, isAuthenticated } = useAuth();
   const [records, setRecords] = useState<InsuranceRecord[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -31,21 +35,52 @@ export default function InsuranceManagement() {
     effectiveDate: '',
     insuranceAmount: 0,
     position: '',
+    birthDate: '',
+    idNumber: '',
+    joinDate: '',
+    documents: {
+      idCopy: false,
+      healthCert: false,
+      bankInfo: false,
+      workCert: false,
+    },
+    personalInfo: {
+      education: '',
+      address: '',
+      phone: '',
+    },
   });
 
-  useEffect(() => {
-    const currentUser = JSON.parse(localStorage.getItem('user') || 'null');
-    if (!currentUser) { setLocation('/login'); return; }
-    if (currentUser.role !== 'admin') { setLocation('/dashboard'); return; }
-    
-    setUser(currentUser);
-    const emps = JSON.parse(localStorage.getItem('employees') || '[]');
-    setEmployees(emps);
-    const recs = JSON.parse(localStorage.getItem('insurance_records') || '[]');
-    setRecords(recs);
-  }, [setLocation]);
+  // 查詢加退保記錄
+  const { data: insuranceList, refetch: refetchInsurance } = trpc.insurance.list.useQuery();
+  const createMutation = trpc.insurance.create.useMutation();
+  const updateMutation = trpc.insurance.update.useMutation();
+  const deleteMutation = trpc.insurance.delete.useMutation();
+  const utils = trpc.useUtils();
 
-  const handleAddRecord = () => {
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLocation('/login');
+      return;
+    }
+    
+    if (user?.role !== 'admin') {
+      setLocation('/dashboard');
+      return;
+    }
+
+    // 更新記錄列表
+    if (insuranceList) {
+      const formatted = insuranceList.map((r: any) => ({
+        ...r,
+        effectiveDate: typeof r.effectiveDate === 'string' ? r.effectiveDate : new Date(r.effectiveDate).toISOString().split('T')[0],
+        insuranceAmount: typeof r.insuranceAmount === 'string' ? parseFloat(r.insuranceAmount) : r.insuranceAmount,
+      }));
+      setRecords(formatted);
+    }
+  }, [isAuthenticated, user, setLocation, insuranceList]);
+
+  const handleAddRecord = async () => {
     if (!formData.employeeId || !formData.effectiveDate) {
       toast.error('請填寫必填項目');
       return;
@@ -57,78 +92,142 @@ export default function InsuranceManagement() {
       return;
     }
 
-    const newRecord: InsuranceRecord = {
-      id: editingId || `ins_${Date.now()}`,
-      employeeId: formData.employeeId,
-      employeeName: emp.name,
-      type: formData.type,
-      status: '待人資確認',
-      effectiveDate: formData.effectiveDate,
-      insuranceAmount: formData.insuranceAmount,
-      position: formData.position || emp.position,
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      if (editingId) {
+        await updateMutation.mutateAsync({
+          id: editingId,
+          type: formData.type,
+          effectiveDate: formData.effectiveDate,
+          insuranceAmount: formData.insuranceAmount,
+          position: formData.position || emp.position,
+          documents: formData.documents,
+          personalInfo: formData.personalInfo,
+        });
+        toast.success('更新成功');
+      } else {
+        await createMutation.mutateAsync({
+          employeeId: formData.employeeId,
+          type: formData.type,
+          effectiveDate: formData.effectiveDate,
+          insuranceAmount: formData.insuranceAmount,
+          position: formData.position || emp.position,
+          documents: formData.documents,
+          personalInfo: formData.personalInfo,
+        });
+        toast.success('新增成功');
+      }
 
-    let updated = records;
-    if (editingId) {
-      updated = records.map(r => r.id === editingId ? newRecord : r);
-    } else {
-      updated = [...records, newRecord];
+      // 重新查詢記錄
+      await refetchInsurance();
+
+      setShowForm(false);
+      setEditingId(null);
+      resetForm();
+    } catch (error) {
+      toast.error('操作失敗');
+      console.error(error);
     }
+  };
 
-    setRecords(updated);
-    localStorage.setItem('insurance_records', JSON.stringify(updated));
-    toast.success(editingId ? '更新成功' : '新增成功');
-    setShowForm(false);
-    setEditingId(null);
+  const resetForm = () => {
     setFormData({
       employeeId: '',
       type: '加保',
       effectiveDate: '',
       insuranceAmount: 0,
       position: '',
+      birthDate: '',
+      idNumber: '',
+      joinDate: '',
+      documents: {
+        idCopy: false,
+        healthCert: false,
+        bankInfo: false,
+        workCert: false,
+      },
+      personalInfo: {
+        education: '',
+        address: '',
+        phone: '',
+      },
     });
   };
 
   const handleEditRecord = (record: InsuranceRecord) => {
+    const effectiveDateStr = typeof record.effectiveDate === 'string' 
+      ? record.effectiveDate 
+      : new Date(record.effectiveDate).toISOString().split('T')[0];
+    const insuranceAmountNum = typeof record.insuranceAmount === 'string'
+      ? parseFloat(record.insuranceAmount)
+      : (record.insuranceAmount || 0);
+    
     setFormData({
       employeeId: record.employeeId,
       type: record.type,
-      effectiveDate: record.effectiveDate,
-      insuranceAmount: record.insuranceAmount,
-      position: record.position,
+      effectiveDate: effectiveDateStr,
+      insuranceAmount: insuranceAmountNum,
+      position: record.position || '',
+      birthDate: record.personalInfo?.birthDate || '',
+      idNumber: record.personalInfo?.idNumber || '',
+      joinDate: record.personalInfo?.joinDate || '',
+      documents: record.documents || {
+        idCopy: false,
+        healthCert: false,
+        bankInfo: false,
+        workCert: false,
+      },
+      personalInfo: record.personalInfo || {
+        education: '',
+        address: '',
+        phone: '',
+      },
     });
     setEditingId(record.id);
     setShowForm(true);
   };
 
-  const handleDeleteRecord = (id: string) => {
+  const handleDeleteRecord = async (id: string) => {
     if (confirm('確定要刪除此記錄嗎？')) {
-      const updated = records.map(r => r.id === id ? { ...r, status: '已刪除' as const } : r);
-      setRecords(updated);
-      localStorage.setItem('insurance_records', JSON.stringify(updated));
-      toast.success('已刪除');
+      try {
+        await deleteMutation.mutateAsync({ id });
+        toast.success('已刪除');
+        
+        // 重新查詢記錄
+        await refetchInsurance();
+      } catch (error) {
+        toast.error('刪除失敗');
+        console.error(error);
+      }
     }
   };
 
-  const handleApprove = (id: string) => {
-    const updated = records.map(r => r.id === id ? { ...r, status: '人資已審核' as const } : r);
-    setRecords(updated);
-    localStorage.setItem('insurance_records', JSON.stringify(updated));
-    toast.success('已審核');
+  const handleApprove = async (id: string) => {
+    try {
+      await updateMutation.mutateAsync({
+        id,
+        status: '人資已審核',
+      });
+      toast.success('已審核');
+      
+      // 重新查詢記錄
+      await refetchInsurance();
+    } catch (error) {
+      toast.error('審核失敗');
+      console.error(error);
+    }
   };
 
   const filteredRecords = records.filter(r => {
     if (filterStatus !== '全部' && r.status !== filterStatus) return false;
     if (filterType !== '全部' && r.type !== filterType) return false;
-    return r.status !== '已刪除';
+    return true;
   });
 
   if (!user || user.role !== 'admin') return null;
 
   return (
-    <SystemLayout activeMenu="insurance" activeSubMenu="/insurance">
-      <div className="max-w-6xl mx-auto p-4">
+    <SystemLayout activeMenu="employees" activeSubMenu="/insurance-management">
+      <div className="max-w-7xl mx-auto p-4">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-800 mb-4">加退保管理</h1>
           
@@ -145,6 +244,7 @@ export default function InsuranceManagement() {
                   <option value="全部">全部</option>
                   <option value="待人資確認">待人資確認</option>
                   <option value="人資已審核">人資已審核</option>
+                  <option value="已刪除">已刪除</option>
                 </select>
               </div>
               <div>
@@ -164,13 +264,7 @@ export default function InsuranceManagement() {
                   onClick={() => {
                     setShowForm(true);
                     setEditingId(null);
-                    setFormData({
-                      employeeId: '',
-                      type: '加保',
-                      effectiveDate: '',
-                      insuranceAmount: 0,
-                      position: '',
-                    });
+                    resetForm();
                   }}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700"
                 >
@@ -186,7 +280,7 @@ export default function InsuranceManagement() {
               <h2 className="text-lg font-bold mb-4">{editingId ? '編輯' : '新增'}加退保記錄</h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">員工</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">員工 *</label>
                   <select 
                     value={formData.employeeId}
                     onChange={e => setFormData({...formData, employeeId: e.target.value})}
@@ -199,7 +293,7 @@ export default function InsuranceManagement() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">類型</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">類型 *</label>
                   <select 
                     value={formData.type}
                     onChange={e => setFormData({...formData, type: e.target.value as any})}
@@ -210,7 +304,7 @@ export default function InsuranceManagement() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">生效日期</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">生效日期 *</label>
                   <input 
                     type="date"
                     value={formData.effectiveDate}
@@ -222,12 +316,12 @@ export default function InsuranceManagement() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">投保金額</label>
                   <input 
                     type="number"
-                    value={formData.insuranceAmount}
-                    onChange={e => setFormData({...formData, insuranceAmount: parseFloat(e.target.value)})}
+                    value={formData.insuranceAmount || ''}
+                    onChange={e => setFormData({...formData, insuranceAmount: parseFloat(e.target.value) || 0})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                   />
                 </div>
-                <div className="col-span-2">
+                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">職位</label>
                   <input 
                     type="text"
@@ -236,16 +330,144 @@ export default function InsuranceManagement() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                   />
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">出生日期</label>
+                  <input 
+                    type="date"
+                    value={formData.birthDate}
+                    onChange={e => setFormData({...formData, birthDate: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">身分證字號</label>
+                  <input 
+                    type="text"
+                    value={formData.idNumber}
+                    onChange={e => setFormData({...formData, idNumber: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">到職日期</label>
+                  <input 
+                    type="date"
+                    value={formData.joinDate}
+                    onChange={e => setFormData({...formData, joinDate: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                </div>
+
+                {/* 個人資料 */}
+                <div className="col-span-2 border-t pt-4 mt-2">
+                  <h3 className="font-medium text-gray-700 mb-3">個人資料</h3>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">學歷</label>
+                  <input 
+                    type="text"
+                    value={formData.personalInfo.education}
+                    onChange={e => setFormData({
+                      ...formData,
+                      personalInfo: {...formData.personalInfo, education: e.target.value}
+                    })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">地址</label>
+                  <input 
+                    type="text"
+                    value={formData.personalInfo.address}
+                    onChange={e => setFormData({
+                      ...formData,
+                      personalInfo: {...formData.personalInfo, address: e.target.value}
+                    })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">電話</label>
+                  <input 
+                    type="text"
+                    value={formData.personalInfo.phone}
+                    onChange={e => setFormData({
+                      ...formData,
+                      personalInfo: {...formData.personalInfo, phone: e.target.value}
+                    })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                </div>
+
+                {/* 繳交文件 */}
+                <div className="col-span-2 border-t pt-4 mt-2">
+                  <h3 className="font-medium text-gray-700 mb-3">繳交文件</h3>
+                </div>
+                <div className="col-span-2 grid grid-cols-2 gap-3">
+                  <label className="flex items-center gap-2">
+                    <input 
+                      type="checkbox"
+                      checked={formData.documents.idCopy}
+                      onChange={e => setFormData({
+                        ...formData,
+                        documents: {...formData.documents, idCopy: e.target.checked}
+                      })}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm">身分證影本</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input 
+                      type="checkbox"
+                      checked={formData.documents.healthCert}
+                      onChange={e => setFormData({
+                        ...formData,
+                        documents: {...formData.documents, healthCert: e.target.checked}
+                      })}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm">健保卡影本</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input 
+                      type="checkbox"
+                      checked={formData.documents.bankInfo}
+                      onChange={e => setFormData({
+                        ...formData,
+                        documents: {...formData.documents, bankInfo: e.target.checked}
+                      })}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm">銀行帳戶資料</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input 
+                      type="checkbox"
+                      checked={formData.documents.workCert}
+                      onChange={e => setFormData({
+                        ...formData,
+                        documents: {...formData.documents, workCert: e.target.checked}
+                      })}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm">工作證明</span>
+                  </label>
+                </div>
               </div>
               <div className="flex gap-2 mt-4">
                 <button
                   onClick={handleAddRecord}
-                  className="px-4 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700"
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                  className="px-4 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700 disabled:bg-gray-400"
                 >
-                  保存
+                  {createMutation.isPending || updateMutation.isPending ? '處理中...' : '保存'}
                 </button>
                 <button
-                  onClick={() => setShowForm(false)}
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingId(null);
+                    resetForm();
+                  }}
                   className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md text-sm hover:bg-gray-400"
                 >
                   取消
@@ -260,7 +482,6 @@ export default function InsuranceManagement() {
               <thead className="bg-gray-100 border-b">
                 <tr>
                   <th className="px-4 py-2 text-left font-medium">員工編號</th>
-                  <th className="px-4 py-2 text-left font-medium">姓名</th>
                   <th className="px-4 py-2 text-left font-medium">類型</th>
                   <th className="px-4 py-2 text-left font-medium">生效日期</th>
                   <th className="px-4 py-2 text-left font-medium">投保金額</th>
@@ -271,7 +492,7 @@ export default function InsuranceManagement() {
               <tbody>
                 {filteredRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-4 text-center text-gray-500">
+                    <td colSpan={6} className="px-4 py-4 text-center text-gray-500">
                       無記錄
                     </td>
                   </tr>
@@ -279,7 +500,6 @@ export default function InsuranceManagement() {
                   filteredRecords.map(record => (
                     <tr key={record.id} className="border-b hover:bg-gray-50">
                       <td className="px-4 py-2">{record.employeeId}</td>
-                      <td className="px-4 py-2">{record.employeeName}</td>
                       <td className="px-4 py-2">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           record.type === '加保' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
@@ -287,8 +507,8 @@ export default function InsuranceManagement() {
                           {record.type}
                         </span>
                       </td>
-                      <td className="px-4 py-2">{record.effectiveDate}</td>
-                      <td className="px-4 py-2">${record.insuranceAmount.toLocaleString()}</td>
+                      <td className="px-4 py-2">{typeof record.effectiveDate === 'string' ? record.effectiveDate : new Date(record.effectiveDate).toISOString().split('T')[0]}</td>
+                      <td className="px-4 py-2">${record.insuranceAmount?.toLocaleString() || '-'}</td>
                       <td className="px-4 py-2">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           record.status === '待人資確認' ? 'bg-yellow-100 text-yellow-800' :

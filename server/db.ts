@@ -159,6 +159,20 @@ export async function createInsuranceRecordEntry(data: any) {
   return data;
 }
 
+export async function updateInsuranceRecord(id: string, data: any) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(insuranceRecords).set(data).where(eq(insuranceRecords.id, id));
+  return data;
+}
+
+export async function deleteInsuranceRecord(id: string) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(insuranceRecords).set({ status: '已刪除' }).where(eq(insuranceRecords.id, id));
+  return true;
+}
+
 // ===== 出勤記錄相關查詢 =====
 export async function getAttendanceRecordsList() {
   const db = await getDb();
