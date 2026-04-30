@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, employees, schedules, leaveRecords, insuranceRecords, attendanceRecords, salaries } from "../drizzle/schema";
+import { InsertUser, users, employees, schedules, leaveRecords, insuranceRecords, attendanceRecords, salaries, localAccounts } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -227,4 +227,19 @@ export async function createSalaryRecord(data: any) {
   if (!db) return null;
   await db.insert(salaries).values(data);
   return data;
+}
+
+
+// ===== 本地帳號相關查詢 =====
+export async function getLocalAccountByUsername(username: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(localAccounts).where(eq(localAccounts.username, username)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getLocalAccountsList() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(localAccounts);
 }

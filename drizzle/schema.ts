@@ -25,6 +25,41 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+// ===== 本地帳號表 =====
+export const localAccounts = mysqlTable("localAccounts", {
+  id: int("id").autoincrement().primaryKey(),
+  username: varchar("username", { length: 64 }).notNull().unique(),
+  passwordHash: text("passwordHash").notNull(),
+  email: varchar("email", { length: 320 }),
+  role: mysqlEnum("role", ["admin", "manager", "staff"]).default("staff").notNull(),
+  storeId: varchar("storeId", { length: 20 }), // 分店 ID，NULL 表示總部管理員
+  isActive: boolean("isActive").default(true).notNull(),
+  lastLogin: timestamp("lastLogin"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type LocalAccount = typeof localAccounts.$inferSelect;
+export type InsertLocalAccount = typeof localAccounts.$inferInsert;
+
+// ===== 審計日誌表 =====
+export const auditLogs = mysqlTable("auditLogs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  username: varchar("username", { length: 64 }).notNull(),
+  storeId: varchar("storeId", { length: 20 }),
+  action: varchar("action", { length: 50 }).notNull(), // create, update, delete, approve, reject
+  entityType: varchar("entityType", { length: 50 }).notNull(), // schedule, leave, insurance
+  entityId: varchar("entityId", { length: 50 }).notNull(),
+  changes: json("changes"), // 記錄變更內容
+  ipAddress: varchar("ipAddress", { length: 45 }),
+  userAgent: text("userAgent"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = typeof auditLogs.$inferInsert;
+
 // ===== 員工管理表 =====
 export const employees = mysqlTable("employees", {
   id: varchar("id", { length: 20 }).primaryKey(),
@@ -34,7 +69,7 @@ export const employees = mysqlTable("employees", {
   employeeType: mysqlEnum("employeeType", ["正職", "時薪制"]).default("正職"),
   monthlySalary: decimal("monthlySalary", { precision: 10, scale: 2 }),
   hourlyRate: decimal("hourlyRate", { precision: 10, scale: 2 }),
-  storeId: varchar("storeId", { length: 20 }),
+  storeId: varchar("storeId", { length: 20 }).notNull(), // 分店 ID，用於數據隔離
   password: text("password"),
   role: mysqlEnum("role", ["staff", "admin"]).default("staff"),
   compDayBalance: decimal("compDayBalance", { precision: 10, scale: 2 }).default("0"),
