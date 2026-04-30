@@ -81,3 +81,11 @@
 - [x] 實現版本回滾 API 端點
 - [x] 實現 EditLockManager 類別
 - [x] 實現編輯鎖定 API 端點（獲取、續租、釋放）
+
+
+## 業務頁面編輯鎖定集成
+- [x] 創建 useEditLock Hook
+- [x] 在 Scheduling 中添加 useEditLock import
+- [x] 在 LeaveManagement 中添加 useEditLock import
+- [x] 在 InsuranceManagement 中添加 useEditLock import
+- [x] 創建 EditLockIndicator 組件

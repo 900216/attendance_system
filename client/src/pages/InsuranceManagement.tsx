@@ -6,6 +6,7 @@ import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { useSyncClient } from '@/lib/syncClient';
 import { useSyncReceiver } from '@/lib/useSyncReceiver';
+import { useEditLock } from '@/lib/useEditLock';
 
 interface InsuranceRecord {
   id: string;

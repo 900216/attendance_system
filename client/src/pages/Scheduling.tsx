@@ -10,6 +10,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import { useSyncReceiver } from '@/lib/useSyncReceiver';
+import { useEditLock } from '@/lib/useEditLock';
 import { useSyncClient } from '@/lib/syncClient';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
