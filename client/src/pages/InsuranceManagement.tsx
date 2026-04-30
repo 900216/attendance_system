@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { useSyncClient } from '@/lib/syncClient';
+import { useSyncReceiver } from '@/lib/useSyncReceiver';
 
 interface InsuranceRecord {
   id: string;

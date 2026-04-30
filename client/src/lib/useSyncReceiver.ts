@@ -25,8 +25,23 @@ export function useSyncReceiver(userId: string, deviceId: string, options: UseSy
   const syncClient = useSyncClient(userId, deviceId);
 
   // 處理遠端更新
-  const handleRemoteUpdate = useCallback((update: RemoteUpdate) => {
-    console.log('[SyncReceiver] Remote update received:', update);
+  const handleRemoteUpdate = useCallback((message: any) => {
+    // 跳過自己發送的消息
+    if (message.deviceId === deviceId) {
+      return;
+    }
+
+    console.log('[SyncReceiver] Remote update received:', message);
+
+    const update: RemoteUpdate = {
+      type: message.type,
+      action: message.action,
+      data: message.data,
+      deviceId: message.deviceId,
+      userId: message.userId,
+      conflictResolved: message.conflictResolved,
+      conflictReason: message.conflictReason,
+    };
 
     // 如果是衝突解決的更新，通知應用
     if (update.conflictResolved) {
@@ -48,25 +63,16 @@ export function useSyncReceiver(userId: string, deviceId: string, options: UseSy
         options.onInsuranceUpdate?.(update);
         break;
     }
-  }, [options]);
+  }, [deviceId, options]);
 
   // 設置監聽器
   useEffect(() => {
-    if (!syncClient.onRemoteUpdate) {
-      return;
-    }
-
-    // 註冊遠端更新監聽器
-    const unsubscribe = syncClient.onRemoteUpdate(handleRemoteUpdate);
-
-    return () => {
-      unsubscribe?.();
-    };
+    syncClient.onSync(handleRemoteUpdate);
   }, [syncClient, handleRemoteUpdate]);
 
   return {
-    isConnected: (syncClient.state as any)?.toString() === 'connected',
-    isPending: (syncClient.state as any)?.toString() === 'pending',
-    isOffline: (syncClient.state as any)?.toString() === 'offline',
+    isConnected: syncClient.state.isConnected,
+    isPending: syncClient.state.pendingChanges > 0,
+    isOffline: !syncClient.state.isOnline,
   };
 }
