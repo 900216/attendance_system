@@ -1,3 +1,5 @@
+import { auditLogs } from "../drizzle/schema";
+import { desc } from "drizzle-orm";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, employees, schedules, leaveRecords, insuranceRecords, attendanceRecords, salaries, localAccounts } from "../drizzle/schema";
@@ -251,4 +253,23 @@ export async function getLocalAccountsList() {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(localAccounts);
+}
+
+// ===== 審計日誌相關查詢 =====
+export async function getAuditLogsList(storeId?: string, limit: number = 100) {
+  const db = await getDb();
+  if (!db) return [];
+  let query = db.select().from(auditLogs);
+  if (storeId) {
+    query = query.where(eq(auditLogs.storeId, storeId));
+  }
+  return query.orderBy(desc(auditLogs.createdAt)).limit(limit);
+}
+
+export async function getAuditLogsForEntity(entityType: string, entityId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(auditLogs)
+    .where(and(eq(auditLogs.entityType, entityType), eq(auditLogs.entityId, entityId)))
+    .orderBy(desc(auditLogs.createdAt));
 }
