@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { zhTW } from 'date-fns/locale';
+import { toast } from 'sonner';
 
 export interface VersionRecord {
   id: string;
@@ -32,10 +33,39 @@ export function VersionHistory({
   isLoading = false,
 }: VersionHistoryProps) {
   const [selectedVersion, setSelectedVersion] = useState<VersionRecord | null>(null);
+  const [isRollingBack, setIsRollingBack] = useState(false);
 
-  const handleRollback = (version: number) => {
-    if (onRollback) {
-      onRollback(version);
+  const handleRollback = async (version: number) => {
+    setIsRollingBack(true);
+    try {
+      const response = await fetch('/api/sync/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: 'current-user',
+          resourceId,
+          targetVersion: version,
+        }),
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        toast.error(`回滾失敗: ${error.error}`);
+        return;
+      }
+
+      const data = await response.json();
+      toast.success(`已成功回滾到版本 ${version}`);
+      
+      if (onRollback) {
+        onRollback(version);
+      }
+    } catch (error) {
+      console.error('[VersionHistory] Rollback error:', error);
+      toast.error('回滾失敗，請重試');
+    } finally {
+      setIsRollingBack(false);
     }
   };
 
@@ -106,8 +136,9 @@ export function VersionHistory({
                           variant="destructive"
                           size="sm"
                           className="w-full"
+                          disabled={isRollingBack}
                         >
-                          回滾到此版本
+                          {isRollingBack ? '回滾中...' : '回滾到此版本'}
                         </Button>
                       )}
                     </CardContent>

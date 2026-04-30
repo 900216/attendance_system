@@ -89,3 +89,9 @@
 - [x] 在 LeaveManagement 中添加 useEditLock import
 - [x] 在 InsuranceManagement 中添加 useEditLock import
 - [x] 創建 EditLockIndicator 組件
+
+
+## 版本歷史回滾功能
+- [x] 在 VersionHistory 組件中集成版本回滾 API 調用
+- [x] 添加回滾加載狀態和禁用按鈕
+- [x] 添加 Toast 通知提示
