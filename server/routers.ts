@@ -11,7 +11,7 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
+      const cookieOptions = getLocalSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return {
         success: true,
@@ -135,6 +135,43 @@ export const appRouter = router({
       return db.deleteScheduleRecord(input.id);
     }),
   }),
+  localAuth: router({
+    login: publicProcedure.input(z.object({
+      username: z.string(),
+      password: z.string(),
+    })).mutation(async ({ input, ctx }) => {
+      const { loginLocalAccount } = await import('./auth');
+      try {
+        const account = await loginLocalAccount(input.username, input.password);
+        // 設定 session cookie
+        const cookieOptions = getLocalSessionCookieOptions(ctx.req);
+        ctx.res.cookie(COOKIE_NAME, JSON.stringify({
+          id: account.id,
+          username: account.username,
+          role: account.role,
+          storeId: account.storeId,
+        }), cookieOptions);
+        return { success: true, account };
+      } catch (error) {
+        throw new Error('Login failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      }
+    }),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getLocalSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      return { success: true };
+    }),
+  }),
 });
+
+function getLocalSessionCookieOptions(req: any) {
+  const isProduction = process.env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: (isProduction ? 'strict' : 'lax') as 'strict' | 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  };
+}
 
 export type AppRouter = typeof appRouter;
