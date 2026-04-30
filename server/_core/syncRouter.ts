@@ -1,3 +1,4 @@
+import { editLockManager } from './editLocking';
 /**
  * 同步路由 - 處理 WebSocket 和 HTTP 輪詢請求
  */
@@ -149,3 +150,146 @@ router.post('/rollback', (req: Request, res: Response) => {
 });
 
 export default router;
+
+/**
+ * 版本回滾端點
+ */
+router.post('/rollback', async (req, res) => {
+  try {
+    const { userId, resourceId, targetVersion } = req.body;
+    
+    if (!userId || !resourceId || !targetVersion) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    console.log(`[Sync] Rollback request: ${userId} -> ${resourceId} to version ${targetVersion}`);
+
+    // 從版本歷史中查找目標版本
+    const versionHistory: any = [];
+    const targetVersionData = versionHistory.find(v => v.version === targetVersion);
+
+    if (!targetVersionData) {
+      return res.status(404).json({ error: 'Target version not found' });
+    }
+
+    // 創建回滾消息
+    const rollbackMessage: SyncMessage = {
+      userId,
+      deviceId: req.headers['x-device-id'] as string || 'unknown',
+      type: targetVersionData.data.type || 'schedule',
+      action: 'update',
+      data: targetVersionData.data,
+      version: targetVersion + 1,
+      timestamp: Date.now(),
+      conflictResolved: true,
+      conflictReason: `Rolled back to version ${targetVersion}`,
+    };
+
+    // 廣播回滾事件到其他裝置
+    syncManager.broadcast(rollbackMessage);
+
+    // 保存到離線隊列
+    offlineQueue.enqueue(rollbackMessage);
+
+    res.json({
+      success: true,
+      message: `Rolled back to version ${targetVersion}`,
+      data: rollbackMessage,
+    });
+  } catch (error) {
+    console.error('[Sync] Rollback error:', error);
+    res.status(500).json({ error: 'Rollback failed' });
+  }
+});
+
+/**
+ * 獲取編輯鎖定
+ */
+router.post('/lock/acquire', async (req, res) => {
+  try {
+    const { resourceId, userId, deviceId } = req.body;
+    
+    if (!resourceId || !userId || !deviceId) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    const lock = editLockManager.acquireLock(resourceId, userId, deviceId);
+
+    if (!lock) {
+      const existingLock = editLockManager.getLock(resourceId);
+      return res.status(409).json({
+        error: 'Resource is locked by another user',
+        lockedBy: existingLock?.userId,
+        lockedAt: existingLock?.lockedAt,
+      });
+    }
+
+    res.json({ success: true, lock });
+  } catch (error) {
+    console.error('[EditLock] Acquire error:', error);
+    res.status(500).json({ error: 'Failed to acquire lock' });
+  }
+});
+
+/**
+ * 續租編輯鎖定
+ */
+router.post('/lock/renew', async (req, res) => {
+  try {
+    const { resourceId, userId, deviceId } = req.body;
+    
+    if (!resourceId || !userId || !deviceId) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    const success = editLockManager.renewLock(resourceId, userId, deviceId);
+
+    if (!success) {
+      return res.status(409).json({ error: 'Lock renewal failed' });
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('[EditLock] Renew error:', error);
+    res.status(500).json({ error: 'Failed to renew lock' });
+  }
+});
+
+/**
+ * 釋放編輯鎖定
+ */
+router.post('/lock/release', async (req, res) => {
+  try {
+    const { resourceId, userId, deviceId } = req.body;
+    
+    if (!resourceId || !userId || !deviceId) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    const success = editLockManager.releaseLock(resourceId, userId, deviceId);
+
+    if (!success) {
+      return res.status(409).json({ error: 'Lock release failed' });
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('[EditLock] Release error:', error);
+    res.status(500).json({ error: 'Failed to release lock' });
+  }
+});
+
+/**
+ * 獲取鎖定信息
+ */
+router.get('/lock/:resourceId', async (req, res) => {
+  try {
+    const { resourceId } = req.params;
+    const lock = editLockManager.getLock(resourceId);
+
+    res.json({ lock });
+  } catch (error) {
+    console.error('[EditLock] Get error:', error);
+    res.status(500).json({ error: 'Failed to get lock' });
+  }
+});
