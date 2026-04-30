@@ -95,3 +95,9 @@
 - [x] 在 VersionHistory 組件中集成版本回滾 API 調用
 - [x] 添加回滾加載狀態和禁用按鈕
 - [x] 添加 Toast 通知提示
+
+
+## 業務頁面完整 useEditLock 實現
+- [x] 在 Scheduling 中實現 useEditLock 的完整生命週期
+- [x] 在 LeaveManagement 中實現 useEditLock 的完整生命週期
+- [x] 在 InsuranceManagement 中實現 useEditLock 的完整生命週期

@@ -25,11 +25,29 @@ interface InsuranceRecord {
 export default function InsuranceManagement() {
   const [, setLocation] = useLocation();
   const { user, isAuthenticated } = useAuth();
-  const [deviceId] = useState<string>(() => `device-${Math.random().toString(36).substr(2, 9)}`);
-  const syncClient = useSyncClient(String(user?.id || ''), deviceId);
   const [records, setRecords] = useState<InsuranceRecord[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [deviceId] = useState<string>(() => `device-${Math.random().toString(36).substr(2, 9)}`);
+  const syncClient = useSyncClient(String(user?.id || ''), deviceId);
+  const insuranceKey = 'insurance-management';
+  const { lockState, acquireLock, releaseLock } = useEditLock(insuranceKey, String(user?.id || ''), deviceId);
+
+  // 進入編輯模式時獲取鎖定
+  useEffect(() => {
+    if (showForm && !lockState.isLocked) {
+      acquireLock();
+    }
+  }, [showForm, acquireLock, lockState.isLocked]);
+
+  // 離開編輯模式時釋放鎖定
+  useEffect(() => {
+    return () => {
+      if (showForm) {
+        releaseLock();
+      }
+    };
+  }, [showForm, releaseLock]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<'全部' | '待人資確認' | '人資已審核' | '已刪除'>('全部');
   const [filterType, setFilterType] = useState<'全部' | '加保' | '退保'>('全部');

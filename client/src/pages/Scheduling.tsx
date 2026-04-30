@@ -97,6 +97,24 @@ export default function Scheduling() {
   const [draggedSchedule, setDraggedSchedule] = useState<ScheduleEntry | null>(null);
   const [deviceId] = useState(() => `device-${Math.random().toString(36).substr(2, 9)}`);
   const syncClient = useSyncClient(user?.id || '', deviceId);
+  const weekKey = useMemo(() => `scheduling-week-${weekOffset}`, [weekOffset]);
+  const { lockState, acquireLock, releaseLock } = useEditLock(weekKey, user?.id || '', deviceId);
+
+  // 進入編輯模式時獲取鎖定
+  useEffect(() => {
+    if (editingCell && !lockState.isLocked) {
+      acquireLock();
+    }
+  }, [editingCell, acquireLock, lockState.isLocked]);
+
+  // 離開編輯模式時釋放鎖定
+  useEffect(() => {
+    return () => {
+      if (editingCell) {
+        releaseLock();
+      }
+    };
+  }, [editingCell, releaseLock]);
 
   useEffect(() => {
     const currentUser = localStorage_util.getUser();

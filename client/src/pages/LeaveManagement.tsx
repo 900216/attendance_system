@@ -62,6 +62,8 @@ export default function LeaveManagement() {
   const [user, setUser] = useState<any>(null);
   const [deviceId] = useState(() => `device-${Math.random().toString(36).substr(2, 9)}`);
   const syncClient = useSyncClient(user?.id || '', deviceId);
+  const leaveKey = 'leave-management';
+  const { lockState, acquireLock, releaseLock } = useEditLock(leaveKey, user?.id || '', deviceId);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
   const [overtimeRecords, setOvertimeRecords] = useState<OvertimeRecord[]>([]);
