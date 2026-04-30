@@ -143,6 +143,7 @@ export type InsertCostSchedule = typeof costSchedules.$inferInsert;
 export const insuranceRecords = mysqlTable("insuranceRecords", {
   id: varchar("id", { length: 50 }).primaryKey(),
   employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  storeId: varchar("storeId", { length: 20 }).notNull(), // 分店 ID，用於數據隔離
   type: mysqlEnum("type", ["加保", "退保"]).notNull(),
   status: mysqlEnum("status", ["待人資確認", "人資已審核", "已刪除"]).default("待人資確認"),
   effectiveDate: date("effectiveDate").notNull(),
@@ -161,6 +162,7 @@ export type InsertInsuranceRecord = typeof insuranceRecords.$inferInsert;
 export const leaveRecords = mysqlTable("leaveRecords", {
   id: varchar("id", { length: 50 }).primaryKey(),
   employeeId: varchar("employeeId", { length: 20 }).notNull(),
+  storeId: varchar("storeId", { length: 20 }).notNull(), // 分店 ID，用於數據隔離
   leaveType: mysqlEnum("leaveType", ["特代休", "病假", "事假", "公出", "喪假", "生理假"]).notNull(),
   startDate: date("startDate").notNull(),
   endDate: date("endDate"),

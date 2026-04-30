@@ -118,9 +118,12 @@ export async function updateEmployeeRecord(id: string, data: any) {
 }
 
 // ===== 排班相關查詢 =====
-export async function getSchedulesList() {
+export async function getSchedulesList(storeId?: string) {
   const db = await getDb();
   if (!db) return [];
+  if (storeId) {
+    return db.select().from(schedules).where(eq(schedules.storeId, storeId));
+  }
   return db.select().from(schedules);
 }
 
@@ -146,9 +149,12 @@ export async function deleteScheduleRecord(id: string) {
 }
 
 // ===== 休假記錄相關查詢 =====
-export async function getLeaveRecordsList() {
+export async function getLeaveRecordsList(storeId?: string) {
   const db = await getDb();
   if (!db) return [];
+  if (storeId) {
+    return db.select().from(leaveRecords).where(eq(leaveRecords.storeId, storeId));
+  }
   return db.select().from(leaveRecords);
 }
 
@@ -174,9 +180,12 @@ export async function deleteLeaveRecord(id: string) {
 }
 
 // ===== 加退保相關查詢 =====
-export async function getInsuranceRecordsList() {
+export async function getInsuranceRecordsList(storeId?: string) {
   const db = await getDb();
   if (!db) return [];
+  if (storeId) {
+    return db.select().from(insuranceRecords).where(eq(insuranceRecords.storeId, storeId));
+  }
   return db.select().from(insuranceRecords);
 }
 
