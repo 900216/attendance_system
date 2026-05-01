@@ -237,6 +237,164 @@ export const appRouter = router({
       return { success: true };
     }),
   }),
+  stores: router({
+    list: adminProcedure.query(async () => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) return [];
+      const { stores } = await import("../drizzle/schema");
+      return db.select().from(stores);
+    }),
+    create: adminProcedure.input(z.object({
+      id: z.string(),
+      name: z.string(),
+      zoneId: z.string(),
+      address: z.string().optional(),
+      phone: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { stores } = await import("../drizzle/schema");
+      
+      await db.insert(stores).values({
+        id: input.id,
+        name: input.name,
+        zoneId: input.zoneId,
+        address: input.address,
+        phone: input.phone,
+      });
+      return { success: true };
+    }),
+    update: adminProcedure.input(z.object({
+      id: z.string(),
+      name: z.string().optional(),
+      zoneId: z.string().optional(),
+      address: z.string().optional(),
+      phone: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { stores } = await import("../drizzle/schema");
+      const { eq } = await import("drizzle-orm");
+      
+      const updateData: any = {};
+      if (input.name) updateData.name = input.name;
+      if (input.zoneId) updateData.zoneId = input.zoneId;
+      if (input.address !== undefined) updateData.address = input.address || null;
+      if (input.phone !== undefined) updateData.phone = input.phone || null;
+      
+      await db.update(stores).set(updateData).where(eq(stores.id, input.id));
+      return { success: true };
+    }),
+    delete: adminProcedure.input(z.object({
+      id: z.string(),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { stores } = await import("../drizzle/schema");
+      const { eq } = await import("drizzle-orm");
+      
+      await db.delete(stores).where(eq(stores.id, input.id));
+      return { success: true };
+    }),
+  }),
+  audit: router({
+    list: adminProcedure.input(z.object({
+      action: z.string().optional(),
+      entityType: z.string().optional(),
+      startDate: z.string().optional(),
+      endDate: z.string().optional(),
+    })).query(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) return [];
+      const { auditLogs } = await import("../drizzle/schema");
+      return db.select().from(auditLogs).orderBy(auditLogs.id);
+    }),
+    export: adminProcedure.input(z.object({
+      action: z.string().optional(),
+      entityType: z.string().optional(),
+      startDate: z.string().optional(),
+      endDate: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { auditLogs } = await import("../drizzle/schema");
+      
+      const logs = await db.select().from(auditLogs);
+      
+      // 生成 CSV
+      const headers = ['ID', 'User ID', 'Action', 'Entity Type', 'Entity ID', 'Details', 'Timestamp'];
+      const rows = logs.map((log: any) => [
+        log.id,
+        log.userId,
+        log.action,
+        log.entityType,
+        log.entityId,
+        JSON.stringify(log.details || {}),
+        new Date().toISOString(),
+      ]);
+      
+      const csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+      
+      return { csv };
+    }),
+  dataExport: router({
+    export: adminProcedure.input(z.object({
+      type: z.string(),
+      format: z.string(),
+      startDate: z.string(),
+      endDate: z.string(),
+      fields: z.array(z.string()),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      
+      let data: any[] = [];
+      
+      if (input.type === 'schedule') {
+        const { schedules } = await import("../drizzle/schema");
+        data = await db.select().from(schedules);
+      } else if (input.type === 'leave') {
+        const { leaveRecords } = await import("../drizzle/schema");
+        data = await db.select().from(leaveRecords);
+      } else if (input.type === 'insurance') {
+        const { insuranceRecords } = await import("../drizzle/schema");
+        data = await db.select().from(insuranceRecords);
+      }
+      
+      // 過濾字段
+      const filtered = data.map((row: any) => {
+        const result: any = {};
+        input.fields.forEach((field: string) => {
+          if (field in row) {
+            result[field] = row[field];
+          }
+        });
+        return result;
+      });
+      
+      let content = '';
+      if (input.format === 'csv') {
+        // 生成 CSV
+        const headers = input.fields;
+        const rows = filtered.map((row: any) => 
+          headers.map(h => `"${row[h] || ''}"`).join(',')
+        );
+        content = [headers.join(','), ...rows].join('\n');
+      } else if (input.format === 'json') {
+        content = JSON.stringify(filtered, null, 2);
+      }
+      
+      return { content };
+    }),
+  }),
+  }),
 });
 
 
