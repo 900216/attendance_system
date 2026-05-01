@@ -239,6 +239,18 @@ export const appRouter = router({
   }),
 });
 
+
+// 分店數據隔離驗證
+function verifyStoreAccess(userStoreId: string | null, targetStoreId: string | null, userRole: string): boolean {
+  // admin 可以訪問所有分店
+  if (userRole === 'admin') return true;
+  // store_manager 只能訪問自己的分店
+  if (userRole === 'manager') return userStoreId === targetStoreId;
+  // staff 只能訪問自己的分店
+  if (userRole === 'staff') return userStoreId === targetStoreId;
+  return false;
+}
+
 function getLocalSessionCookieOptions(req: any) {
   const isProduction = process.env.NODE_ENV === 'production';
   return {
