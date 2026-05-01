@@ -21,16 +21,31 @@ export default function LocalAccountManagement() {
   // 查詢本地帳號列表
   const { data: accounts = [], isLoading, refetch } = trpc.localAuth.listAccounts.useQuery();
 
-  // 創建/編輯本地帳號
+  // 創建本地帳號
   const createMutation = trpc.localAuth.createAccount.useMutation({
     onSuccess: () => {
       toast.success('帳號創建成功');
       setFormData({ accountNumber: '', password: '', role: 'user', storeId: '' });
+      setEditingId(null);
       setIsOpen(false);
       refetch();
     },
     onError: (error) => {
       toast.error(error.message || '創建失敗');
+    },
+  });
+
+  // 編輯本地帳號
+  const updateMutation = trpc.localAuth.updateAccount.useMutation({
+    onSuccess: () => {
+      toast.success('帳號更新成功');
+      setFormData({ accountNumber: '', password: '', role: 'user', storeId: '' });
+      setEditingId(null);
+      setIsOpen(false);
+      refetch();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || '更新失敗');
     },
   });
 
@@ -47,11 +62,31 @@ export default function LocalAccountManagement() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.accountNumber || !formData.password) {
-      toast.error('請填寫帳號和密碼');
+    if (!formData.accountNumber) {
+      toast.error('請填寫帳號');
       return;
     }
-    await createMutation.mutateAsync(formData);
+    if (editingId) {
+      // 編輯模式
+      if (!formData.password) {
+        toast.error('請填寫新密碼');
+        return;
+      }
+      await updateMutation.mutateAsync({
+        id: editingId,
+        accountNumber: formData.accountNumber,
+        password: formData.password,
+        role: formData.role,
+        storeId: formData.storeId,
+      });
+    } else {
+      // 創建模式
+      if (!formData.password) {
+        toast.error('請填寫密碼');
+        return;
+      }
+      await createMutation.mutateAsync(formData);
+    }
   };
 
   const handleDelete = async (id: string) => {

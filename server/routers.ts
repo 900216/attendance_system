@@ -195,6 +195,36 @@ export const appRouter = router({
         throw new Error("Create account failed: " + (error instanceof Error ? error.message : "Unknown error"));
       }
     }),
+    updateAccount: adminProcedure.input(z.object({
+      id: z.string(),
+      accountNumber: z.string().optional(),
+      password: z.string().optional(),
+      role: z.enum(["user", "admin", "store_manager"]).optional(),
+      storeId: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { localAccounts } = await import("../drizzle/schema");
+      const { eq } = await import("drizzle-orm");
+      const { hashPassword } = await import("./auth");
+      
+      const updateData: any = {};
+      if (input.accountNumber) updateData.accountNumber = input.accountNumber;
+      if (input.password) updateData.passwordHash = await hashPassword(input.password);
+      if (input.role) {
+        const roleMap: Record<string, 'admin' | 'manager' | 'staff'> = {
+          'user': 'staff',
+          'admin': 'admin',
+          'store_manager': 'manager',
+        };
+        updateData.role = roleMap[input.role] || 'staff';
+      }
+      if (input.storeId !== undefined) updateData.storeId = input.storeId || null;
+      
+      await db.update(localAccounts).set(updateData).where(eq(localAccounts.id, parseInt(input.id)));
+      return { success: true };
+    }),
     deleteAccount: adminProcedure.input(z.object({
       id: z.string(),
     })).mutation(async ({ input }) => {
