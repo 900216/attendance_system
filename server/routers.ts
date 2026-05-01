@@ -343,6 +343,7 @@ export const appRouter = router({
       
       return { csv };
     }),
+  }),
   dataExport: router({
     export: adminProcedure.input(z.object({
       type: z.string(),
@@ -393,7 +394,6 @@ export const appRouter = router({
       
       return { content };
     }),
-  }),
   }),
 });
 
