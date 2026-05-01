@@ -161,6 +161,51 @@ export const appRouter = router({
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true };
     }),
+    listAccounts: adminProcedure.query(async () => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) return [];
+      const { localAccounts } = await import("../drizzle/schema");
+      return db.select().from(localAccounts);
+    }),
+    createAccount: adminProcedure.input(z.object({
+      accountNumber: z.string(),
+      password: z.string(),
+      role: z.enum(["user", "admin", "store_manager"]),
+      storeId: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const { createLocalAccount } = await import("./auth");
+      try {
+        // 角色映射: user -> staff, admin -> admin, store_manager -> manager
+        const roleMap: Record<string, 'admin' | 'manager' | 'staff'> = {
+          'user': 'staff',
+          'admin': 'admin',
+          'store_manager': 'manager',
+        };
+        const mappedRole = roleMap[input.role] || 'staff';
+        const account = await createLocalAccount(
+          input.accountNumber,
+          input.password,
+          "",
+          mappedRole,
+          input.storeId
+        );
+        return { success: true, account };
+      } catch (error) {
+        throw new Error("Create account failed: " + (error instanceof Error ? error.message : "Unknown error"));
+      }
+    }),
+    deleteAccount: adminProcedure.input(z.object({
+      id: z.string(),
+    })).mutation(async ({ input }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { localAccounts } = await import("../drizzle/schema");
+      const { eq } = await import("drizzle-orm");
+      await db.delete(localAccounts).where(eq(localAccounts.id, parseInt(input.id)));
+      return { success: true };
+    }),
   }),
 });
 

@@ -23,6 +23,7 @@ describe("Leave Records API", () => {
   describe("createLeaveRecordEntry", () => {
     it("should create a new leave record for 特代休", async () => {
       const newRecord = {
+        storeId: "TEST_STORE",
         id: testRecordId,
         employeeId: testEmployeeId,
         leaveType: "特代休",
@@ -41,6 +42,7 @@ describe("Leave Records API", () => {
 
     it("should create a new leave record for 病假", async () => {
       const newRecord = {
+        storeId: "TEST_STORE",
         id: `leave_${Date.now()}_sick`,
         employeeId: "TEST_EMP_SICK",
         leaveType: "病假",
@@ -57,6 +59,7 @@ describe("Leave Records API", () => {
 
     it("should create a new leave record for 事假", async () => {
       const newRecord = {
+        storeId: "TEST_STORE",
         id: `leave_${Date.now()}_personal`,
         employeeId: "TEST_EMP_PERSONAL",
         leaveType: "事假",
@@ -74,6 +77,7 @@ describe("Leave Records API", () => {
 
     it("should create a new leave record for 公出", async () => {
       const newRecord = {
+        storeId: "TEST_STORE",
         id: `leave_${Date.now()}_business`,
         employeeId: "TEST_EMP_BUSINESS",
         leaveType: "公出",
@@ -90,6 +94,7 @@ describe("Leave Records API", () => {
 
     it("should create a new leave record for 喪假", async () => {
       const newRecord = {
+        storeId: "TEST_STORE",
         id: `leave_${Date.now()}_funeral`,
         employeeId: "TEST_EMP_FUNERAL",
         leaveType: "喪假",
@@ -107,6 +112,7 @@ describe("Leave Records API", () => {
 
     it("should create a new leave record for 生理假", async () => {
       const newRecord = {
+        storeId: "TEST_STORE",
         id: `leave_${Date.now()}_menstrual`,
         employeeId: "TEST_EMP_MENSTRUAL",
         leaveType: "生理假",
@@ -137,6 +143,7 @@ describe("Leave Records API", () => {
       
       // 先創建一筆記錄
       await db.createLeaveRecordEntry({
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "TEST_EMP_REJECT",
         leaveType: "事假",
@@ -160,6 +167,7 @@ describe("Leave Records API", () => {
       
       // 先創建一筆記錄
       await db.createLeaveRecordEntry({
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "TEST_EMP_DELETE",
         leaveType: "病假",
@@ -180,6 +188,7 @@ describe("Leave Records API", () => {
       
       // 創建待核准記錄
       const created = await db.createLeaveRecordEntry({
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "TEST_EMP_TRANSITION",
         leaveType: "特代休",
@@ -203,6 +212,7 @@ describe("Leave Records API", () => {
       
       // 创建待核准記錄
       await db.createLeaveRecordEntry({
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "TEST_EMP_REJECT",
         leaveType: "事假",
@@ -225,6 +235,7 @@ describe("Leave Records API", () => {
       const recordId = `leave_${Date.now()}_fields`;
       
       const record = {
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "TEST_EMP_FLD",
         leaveType: "病假" as const,

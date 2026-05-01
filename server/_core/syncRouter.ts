@@ -166,7 +166,7 @@ router.post('/rollback', async (req, res) => {
 
     // 從版本歷史中查找目標版本
     const versionHistory: any = [];
-    const targetVersionData = versionHistory.find(v => v.version === targetVersion);
+    const targetVersionData = versionHistory.find((v: any) => v.version === targetVersion);
 
     if (!targetVersionData) {
       return res.status(404).json({ error: 'Target version not found' });

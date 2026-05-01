@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/sonner";
+import LocalAccountManagement from "./pages/LocalAccountManagement";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
@@ -31,6 +32,7 @@ function Router() {
       <Route path={"/insurance-management"} component={InsuranceManagement} />
       <Route path={"/leave-management"} component={LeaveManagement} />
       <Route path={"/salary"} component={SalaryManagement} />
+      <Route path={"/local-accounts"} component={LocalAccountManagement} />
       <Route path={"/"} component={Login} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

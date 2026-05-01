@@ -107,7 +107,7 @@ export class EditLockManager {
     const now = Date.now();
     let cleaned = 0;
 
-    for (const [resourceId, lock] of this.locks.entries()) {
+    for (const [resourceId, lock] of Array.from(this.locks.entries())) {
       if (lock.expiresAt <= now) {
         this.locks.delete(resourceId);
         cleaned++;

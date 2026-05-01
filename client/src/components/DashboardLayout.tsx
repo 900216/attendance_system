@@ -28,8 +28,13 @@ import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
+  { icon: LayoutDashboard, label: "儀表板", path: "/dashboard" },
+  { icon: Users, label: "排班管理", path: "/scheduling" },
+  { icon: Users, label: "考勤記錄", path: "/attendance" },
+  { icon: Users, label: "員工管理", path: "/employees" },
+  { icon: Users, label: "假別管理", path: "/leave-management" },
+  { icon: Users, label: "加退保管理", path: "/insurance-management" },
+  { icon: Users, label: "本地帳號", path: "/local-accounts" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

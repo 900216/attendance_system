@@ -26,6 +26,7 @@ describe("Insurance Records API", () => {
     it("should create a new insurance record", async () => {
       const newRecord = {
         id: testRecordId,
+        storeId: "TEST_STORE",
         employeeId: testEmployeeId,
         type: "加保" as const,
         status: "待人資確認" as const,
@@ -72,6 +73,7 @@ describe("Insurance Records API", () => {
   describe("Insurance Record Fields", () => {
     it("should support all required fields", async () => {
       const record = {
+        storeId: "TEST_STORE",
         id: `ins_${Date.now()}_fields_test`,
         employeeId: "EMP_FIELDS_TEST",
         type: "退保" as const,
@@ -107,6 +109,7 @@ describe("Insurance Records API", () => {
       
       // 創建待確認記錄
       const created = await db.createInsuranceRecordEntry({
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "EMP_STATUS_TEST",
         type: "加保" as const,
@@ -131,6 +134,7 @@ describe("Insurance Records API", () => {
       
       // 創建記錄
       await db.createInsuranceRecordEntry({
+        storeId: "TEST_STORE",
         id: recordId,
         employeeId: "EMP_DELETE_TEST",
         type: "加保" as const,
