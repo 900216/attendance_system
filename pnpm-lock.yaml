@@ -141,7 +141,7 @@ importers:
         version: 17.4.2
       drizzle-orm:
         specifier: ^0.44.5
-        version: 0.44.7(mysql2@3.22.3(@types/node@24.7.0))
+        version: 0.44.7(@opentelemetry/api@1.9.1)(mysql2@3.22.3(@types/node@24.7.0))
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.2.1)
@@ -1246,6 +1246,10 @@ packages:
 
   '@nodable/entities@2.1.0':
     resolution: {integrity: sha512-nyT7T3nbMyBI/lvr6L5TyWbFJAI9FTgVRakNoBqCD+PmID8DzFrrNdLLtHMwMszOtqZa8PAOV24ZqDnQrhQINA==}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
 
   '@phc/format@1.0.0':
     resolution: {integrity: sha512-m7X9U6BG2+J+R1lSOdCiITLLrxm+cWlNI3HUFA92oLO77ObGNzaKdh8pMLqdZcshtkKuV84olNNXDfMc4FezBQ==}
@@ -5899,6 +5903,9 @@ snapshots:
 
   '@nodable/entities@2.1.0': {}
 
+  '@opentelemetry/api@1.9.1':
+    optional: true
+
   '@phc/format@1.0.0': {}
 
   '@radix-ui/number@1.1.1': {}
@@ -7946,8 +7953,9 @@ snapshots:
       esbuild: 0.25.10
       tsx: 4.21.0
 
-  drizzle-orm@0.44.7(mysql2@3.22.3(@types/node@24.7.0)):
+  drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(mysql2@3.22.3(@types/node@24.7.0)):
     optionalDependencies:
+      '@opentelemetry/api': 1.9.1
       mysql2: 3.22.3(@types/node@24.7.0)
 
   dunder-proto@1.0.1:
