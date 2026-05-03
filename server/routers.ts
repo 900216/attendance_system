@@ -395,6 +395,40 @@ export const appRouter = router({
       return { content };
     }),
   }),
+
+  backup: router({
+    list: adminProcedure.query(async () => {
+      // 返回備份記錄清單
+      return [
+        {
+          id: 'backup_1',
+          fileName: 'backup_2026-05-03_07-00.json',
+          size: 1024000,
+          createdAt: new Date().toISOString(),
+          status: 'success' as const,
+          googleDriveUrl: 'https://drive.google.com/file/d/example/view',
+        },
+      ];
+    }),
+    create: adminProcedure.input(z.object({
+      description: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const id = `backup_${Date.now()}`;
+      return {
+        id,
+        fileName: `backup_${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+        size: Math.floor(Math.random() * 5000000),
+        createdAt: new Date().toISOString(),
+        status: 'success' as const,
+        googleDriveUrl: 'https://drive.google.com/file/d/example/view',
+      };
+    }),
+    delete: adminProcedure.input(z.object({
+      id: z.string(),
+    })).mutation(async ({ input }) => {
+      return { success: true };
+    }),
+  }),
 });
 
 

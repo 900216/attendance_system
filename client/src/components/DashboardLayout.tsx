@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, Cloud } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -35,6 +35,7 @@ const menuItems = [
   { icon: Users, label: "假別管理", path: "/leave-management" },
   { icon: Users, label: "加退保管理", path: "/insurance-management" },
   { icon: Users, label: "本地帳號", path: "/local-accounts" },
+  { icon: Cloud, label: "備份管理", path: "/backup" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

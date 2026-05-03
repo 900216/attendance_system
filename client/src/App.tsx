@@ -16,6 +16,7 @@ import InsuranceQuery from "./pages/InsuranceQuery";
 import LeaveManagement from "./pages/LeaveManagement";
 import SalaryManagement from "./pages/SalaryManagement";
 import InsuranceManagement from "./pages/InsuranceManagement";
+import BackupManagement from "./pages/BackupManagement";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -33,6 +34,7 @@ function Router() {
       <Route path={"/leave-management"} component={LeaveManagement} />
       <Route path={"/salary"} component={SalaryManagement} />
       <Route path={"/local-accounts"} component={LocalAccountManagement} />
+      <Route path={"/backup"} component={BackupManagement} />
       <Route path={"/"} component={Login} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
