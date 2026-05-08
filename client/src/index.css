@@ -354,3 +354,196 @@
     pointer-events: none;
   }
 }
+
+
+/* 移動端響應式優化 */
+@media (max-width: 640px) {
+  body {
+    @apply text-sm;
+    font-size: 0.875rem;
+  }
+  
+  /* 增大觸摸區域 */
+  button, a, input, select, textarea {
+    @apply min-h-12 min-w-12;
+    min-height: 3rem;
+    min-width: 3rem;
+  }
+  
+  /* 優化卡片間距 */
+  .card {
+    @apply mx-2 my-2;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* 優化表格顯示 */
+  table {
+    @apply text-xs;
+    font-size: 0.75rem;
+  }
+  
+  table th, table td {
+    @apply px-2 py-1;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  
+  /* 優化表單布局 */
+  .grid {
+    @apply grid-cols-1;
+    grid-template-columns: 1fr;
+  }
+  
+  /* 優化按鈕大小 */
+  .button {
+    @apply w-full;
+    width: 100%;
+    padding: 0.75rem;
+  }
+  
+  /* 優化選擇框 */
+  select {
+    @apply w-full;
+    width: 100%;
+  }
+  
+  /* 優化輸入框 */
+  input {
+    @apply w-full;
+    width: 100%;
+  }
+  
+  /* 優化導航菜單 */
+  nav {
+    @apply sticky bottom-0;
+    position: sticky;
+    bottom: 0;
+    background: oklch(0.96 0.01 240);
+    border-top: 1px solid oklch(0.88 0.02 240);
+    padding: 0.5rem;
+    z-index: 40;
+  }
+  
+  /* 優化頁面內邊距 */
+  .p-6 {
+    @apply p-3;
+    padding: 0.75rem;
+  }
+  
+  /* 優化標題大小 */
+  h1 {
+    @apply text-xl;
+    font-size: 1.25rem;
+  }
+  
+  h2 {
+    @apply text-lg;
+    font-size: 1.125rem;
+  }
+  
+  h3 {
+    @apply text-base;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 平板端優化 */
+  .container {
+    @apply px-4;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  /* 優化網格布局 */
+  .grid-cols-4 {
+    @apply grid-cols-2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  
+  .grid-cols-3 {
+    @apply grid-cols-1;
+    grid-template-columns: 1fr;
+  }
+  
+  /* 優化表格水平滾動 */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* 中等屏幕優化 */
+  .grid-cols-6 {
+    @apply grid-cols-3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 觸摸友好的交互 */
+@media (hover: none) and (pointer: coarse) {
+  /* 移動設備特定優化 */
+  button, a {
+    @apply active:scale-95;
+    transition: transform 0.1s ease;
+  }
+  
+  /* 移除懸停效果，使用點擊效果 */
+  button:hover {
+    transform: none;
+  }
+  
+  button:active {
+    transform: scale(0.95);
+  }
+}
+
+/* 橫屏模式優化 */
+@media (max-height: 500px) and (orientation: landscape) {
+  body {
+    @apply text-xs;
+    font-size: 0.75rem;
+  }
+  
+  .p-6 {
+    @apply p-2;
+    padding: 0.5rem;
+  }
+  
+  button, a, input, select, textarea {
+    @apply min-h-10 min-w-10;
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
+}
+
+/* 現場簽到優化 */
+.checkin-container {
+  @apply w-full max-w-md mx-auto p-4;
+  width: 100%;
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1rem;
+}
+
+.checkin-button {
+  @apply w-full py-4 text-lg font-bold;
+  width: 100%;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.checkin-time {
+  @apply text-center text-2xl font-bold;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
