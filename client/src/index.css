@@ -489,7 +489,6 @@
 /* 移動端響應式優化 */
 @media (max-width: 640px) {
   body {
-    @apply text-sm;
     font-size: 0.875rem;
   }
   
