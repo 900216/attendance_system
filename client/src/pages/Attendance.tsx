@@ -1,5 +1,5 @@
 /**
- * 出勤管理頁面 - 仿原始考勤管理系統風格
+ * 出勤管理頁面 - 科技感設計
  * 功能：出勤記錄查詢、簽到簽退管理
  */
 
@@ -8,6 +8,8 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 interface AttendanceRecord {
   id: string;
@@ -101,183 +103,211 @@ export default function Attendance() {
 
   return (
     <SystemLayout activeMenu="attendance" activeSubMenu="/attendance">
-      <div className="max-w-6xl mx-auto">
-        {/* 標題區 */}
-        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm">
-          <span className="text-sm font-bold">簽到/簽退</span>
+      <div className="max-w-7xl mx-auto space-y-6 p-4">
+        {/* 標題 */}
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            簽到/簽退管理
+          </h1>
         </div>
 
-        {/* 快速簽到簽退 */}
-        <div className="bg-white border border-[#999] border-t-0 p-4 mb-0">
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[#333] font-medium">目前帳號：</span>
-              <span className="text-xs text-[#333] font-bold">{user.id}</span>
-              <span className="text-xs text-[#666]">({user.name})</span>
+        {/* 快速簽到簽退卡片 */}
+        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm hover:border-blue-500/50 transition-all">
+          <CardHeader className="pb-4 border-b border-blue-500/20">
+            <CardTitle className="text-lg text-blue-600">快速簽到簽退</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <p className="text-sm text-gray-600 mb-2">目前帳號</p>
+                <p className="text-lg font-bold text-gray-800">{user.id} ({user.name})</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 mb-2">目前時間</p>
+                <p className="text-lg font-bold text-gray-800">
+                  {new Date().toLocaleString('zh-TW')}
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[#333] font-medium">目前時間：</span>
-              <span className="text-xs text-[#333] font-bold">
-                {new Date().toLocaleString('zh-TW')}
-              </span>
-            </div>
-            <div className="flex gap-2 ml-auto">
-              <button
+            <div className="flex gap-4 flex-wrap">
+              <Button
                 onClick={handleCheckIn}
-                className="px-4 py-1.5 text-xs bg-[#28a745] text-white border border-[#1e7e34] rounded-sm hover:bg-[#218838] font-medium"
+                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold shadow-lg"
               >
                 簽到
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCheckOut}
-                className="px-4 py-1.5 text-xs bg-[#dc3545] text-white border border-[#c82333] rounded-sm hover:bg-[#c82333] font-medium"
+                className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white font-semibold shadow-lg"
               >
                 簽退
-              </button>
+              </Button>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* 查詢條件 */}
-        <div className="bg-[#f0f0f0] border border-[#999] border-t-0 p-3">
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-[#333] font-medium">開始日期：</label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-[#333] font-medium">結束日期：</label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-[#333] font-medium">員工編號：</label>
-              <input
-                type="text"
-                value={filterEmployee}
-                onChange={(e) => setFilterEmployee(e.target.value)}
-                placeholder="篩選員工"
-                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] w-32"
-              />
-            </div>
-            <button
-              onClick={loadRecords}
-              className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
-            >
-              查詢
-            </button>
-          </div>
-        </div>
-
-        {/* 出勤記錄表格 */}
-        <div className="bg-white border border-[#999] border-t-0 overflow-x-auto">
-          <table className="w-full text-[11px] border-collapse">
-            <thead>
-              <tr className="bg-[#e8e8e8]">
-                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
+        {/* 查詢條件卡片 */}
+        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm hover:border-blue-500/50 transition-all">
+          <CardHeader className="pb-4 border-b border-blue-500/20">
+            <CardTitle className="text-lg text-blue-600">查詢條件</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  開始日期
+                </label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full px-4 py-2 border-2 border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  結束日期
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full px-4 py-2 border-2 border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   員工編號
-                </th>
-                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
-                  日期
-                </th>
-                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
-                  簽到時間
-                </th>
-                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
-                  簽退時間
-                </th>
-                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
-                  工時
-                </th>
-                <th className="border border-[#ccc] px-3 py-2 text-[#333] font-semibold text-left">
-                  狀態
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRecords.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="border border-[#ccc] px-4 py-8 text-center text-[#999]">
-                    查無出勤記錄
-                  </td>
-                </tr>
-              ) : (
-                filteredRecords.map((record, idx) => {
-                  let hours = '-';
-                  if (record.checkInTime && record.checkOutTime) {
-                    const [ih, im] = record.checkInTime.split(':').map(Number);
-                    const [oh, om] = record.checkOutTime.split(':').map(Number);
-                    const h = oh + om / 60 - (ih + im / 60);
-                    hours = h > 0 ? h.toFixed(1) + 'h' : '-';
-                  }
+                </label>
+                <input
+                  type="text"
+                  value={filterEmployee}
+                  onChange={(e) => setFilterEmployee(e.target.value)}
+                  placeholder="篩選員工"
+                  className="w-full px-4 py-2 border-2 border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  onClick={loadRecords}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-lg"
+                >
+                  查詢
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-                  return (
-                    <tr
-                      key={record.id}
-                      className={`border-b border-[#e0e0e0] hover:bg-[#e8f0ff] ${
-                        idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'
-                      }`}
-                    >
-                      <td className="border border-[#ccc] px-3 py-2 text-[#333] font-mono">
-                        {record.employeeId}
-                      </td>
-                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
-                        {record.date}
-                      </td>
-                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
-                        {record.checkInTime || '-'}
-                      </td>
-                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
-                        {record.checkOutTime || '-'}
-                      </td>
-                      <td className="border border-[#ccc] px-3 py-2 text-[#333]">
-                        {hours}
-                      </td>
-                      <td className="border border-[#ccc] px-3 py-2">
-                        <span
-                          className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${
-                            record.checkOutTime
-                              ? 'bg-[#d4edda] text-[#155724] border border-[#28a745]'
-                              : 'bg-[#fff3cd] text-[#856404] border border-[#ffc107]'
-                          }`}
-                        >
-                          {record.checkOutTime ? '已簽退' : '已簽到'}
-                        </span>
+        {/* 出勤記錄卡片 */}
+        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm overflow-hidden hover:border-blue-500/50 transition-all">
+          <CardHeader className="pb-4 border-b border-blue-500/20">
+            <CardTitle className="text-lg text-blue-600">出勤記錄</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b-2 border-blue-500/20 bg-blue-50/50">
+                    <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                      員工編號
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                      日期
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                      簽到時間
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                      簽退時間
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                      工時
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                      狀態
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRecords.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                        查無出勤記錄
                       </td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                  ) : (
+                    filteredRecords.map((record, idx) => {
+                      let hours = '-';
+                      if (record.checkInTime && record.checkOutTime) {
+                        const [ih, im] = record.checkInTime.split(':').map(Number);
+                        const [oh, om] = record.checkOutTime.split(':').map(Number);
+                        const h = oh + om / 60 - (ih + im / 60);
+                        hours = h > 0 ? h.toFixed(1) + 'h' : '-';
+                      }
 
-        {/* 統計區域 */}
-        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2">
-          <div className="flex items-center gap-6 text-[11px] text-[#333]">
-            <span>
-              <strong>總記錄數：</strong>
-              {filteredRecords.length}
-            </span>
-            <span>
-              <strong>已簽退：</strong>
-              {filteredRecords.filter((r) => r.checkOutTime).length}
-            </span>
-            <span>
-              <strong>未簽退：</strong>
-              {filteredRecords.filter((r) => !r.checkOutTime).length}
-            </span>
-          </div>
-        </div>
+                      return (
+                        <tr
+                          key={record.id}
+                          className={`border-b border-blue-500/10 hover:bg-blue-50/50 transition ${
+                            idx % 2 === 0 ? 'bg-white' : 'bg-blue-50/20'
+                          }`}
+                        >
+                          <td className="px-4 py-3 font-mono text-gray-800">
+                            {record.employeeId}
+                          </td>
+                          <td className="px-4 py-3 text-gray-800">{record.date}</td>
+                          <td className="px-4 py-3 text-gray-800">
+                            {record.checkInTime || '-'}
+                          </td>
+                          <td className="px-4 py-3 text-gray-800">
+                            {record.checkOutTime || '-'}
+                          </td>
+                          <td className="px-4 py-3 text-gray-800">{hours}</td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                record.checkOutTime
+                                  ? 'bg-green-100 text-green-700 border border-green-300'
+                                  : 'bg-yellow-100 text-yellow-700 border border-yellow-300'
+                              }`}
+                            >
+                              {record.checkOutTime ? '已簽退' : '已簽到'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 統計卡片 */}
+        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm hover:border-blue-500/50 transition-all">
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="p-4 bg-blue-50/50 rounded-lg border border-blue-200">
+                <p className="text-sm text-gray-600 mb-1">總記錄數</p>
+                <p className="text-2xl font-bold text-blue-600">{filteredRecords.length}</p>
+              </div>
+              <div className="p-4 bg-green-50/50 rounded-lg border border-green-200">
+                <p className="text-sm text-gray-600 mb-1">已簽退</p>
+                <p className="text-2xl font-bold text-green-600">
+                  {filteredRecords.filter((r) => r.checkOutTime).length}
+                </p>
+              </div>
+              <div className="p-4 bg-yellow-50/50 rounded-lg border border-yellow-200">
+                <p className="text-sm text-gray-600 mb-1">未簽退</p>
+                <p className="text-2xl font-bold text-yellow-600">
+                  {filteredRecords.filter((r) => !r.checkOutTime).length}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </SystemLayout>
   );
