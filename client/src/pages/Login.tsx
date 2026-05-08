@@ -1,6 +1,6 @@
 /*
- * 登入頁面 - 玻璃態科技風格
- * 淺色背景 + 玻璃態卡片 + 科技感動畫
+ * 登入頁面 - 深色科技風格
+ * 深色背景 + 科技感動畫 + 漸層效果
  */
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 // 初始化默認員工帳號
 const initializeDefaultEmployees = () => {
   const existingEmployees = JSON.parse(localStorage.getItem('employees') || '[]');
-  if (existingEmployees.length > 0) return; // 如果已有員工，不再初始化
+  if (existingEmployees.length > 0) return;
   
   const defaultEmployees = [
     {
@@ -79,9 +79,7 @@ export default function Login() {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    // 初始化默認員工帳號
     initializeDefaultEmployees();
-    
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -131,65 +129,82 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* 背景裝飾 */}
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* 背景裝飾 - 深色科技風格 */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+        {/* 彩色光球 */}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-blob"></div>
+        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-cyan-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-blob animation-delay-4000"></div>
+        
+        {/* 網格背景 */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.08)_1px,transparent_1px)] bg-[size:50px_50px] opacity-30"></div>
+        
+        {/* 掃描線效果 */}
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,transparent_24%,rgba(59,130,246,0.05)_25%,rgba(59,130,246,0.05)_26%,transparent_27%,transparent_74%,rgba(59,130,246,0.05)_75%,rgba(59,130,246,0.05)_76%,transparent_77%,transparent)] bg-[size:50px_4px] animate-scan"></div>
       </div>
 
       {/* 登入卡片 */}
-      <div className="relative z-10 w-full max-w-md">
-        <Card className="shadow-xl hover:shadow-2xl transition-all duration-300">
-          <CardHeader className="space-y-2 text-center">
-            <CardTitle className="text-3xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+      <div className="relative z-10 w-full max-w-md animate-fadeInUp">
+        <Card className="shadow-2xl border-2 border-blue-500/40 hover:border-blue-500/60 bg-slate-900/70 backdrop-blur-xl hover:shadow-blue-500/20 transition-all duration-300">
+          <CardHeader className="space-y-4 text-center pb-6 border-b border-blue-500/20">
+            {/* 圖片圈起來效果 */}
+            <div className="flex justify-center mb-2">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-500 to-cyan-500 rounded-full blur-lg opacity-60 animate-pulse"></div>
+                <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center shadow-lg border-2 border-blue-400/50 animate-glow">
+                  <span className="text-3xl font-bold text-white">考</span>
+                </div>
+              </div>
+            </div>
+            
+            <CardTitle className="text-3xl bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent font-bold">
               考勤管理系統
             </CardTitle>
-            <CardDescription className="text-base">Rostering System</CardDescription>
-            <p className="text-xs text-muted-foreground">{currentTime.toLocaleString('zh-TW')}</p>
+            <CardDescription className="text-blue-300/80 text-base font-semibold">Rostering System</CardDescription>
+            <p className="text-xs text-blue-400/60 font-mono">{currentTime.toLocaleString('zh-TW')}</p>
           </CardHeader>
 
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 pt-6">
             {/* 登入表單 */}
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-foreground">帳號</label>
+                <label className="block text-sm font-medium text-blue-300">帳號</label>
                 <input
                   type="text"
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
                   placeholder="員工編號"
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+                  className="w-full px-4 py-3 bg-slate-800/50 border-2 border-blue-500/30 hover:border-blue-500/50 rounded-lg text-white placeholder-blue-400/50 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition backdrop-blur-sm"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-foreground">密碼</label>
+                <label className="block text-sm font-medium text-blue-300">密碼</label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="請輸入密碼"
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+                  className="w-full px-4 py-3 bg-slate-800/50 border-2 border-blue-500/30 hover:border-blue-500/50 rounded-lg text-white placeholder-blue-400/50 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition backdrop-blur-sm"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-2 rounded-lg transition transform hover:scale-105 disabled:opacity-50"
+                className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-cyan-500 hover:from-blue-600 hover:via-purple-600 hover:to-cyan-600 text-white font-bold py-3 rounded-lg transition transform hover:scale-105 disabled:opacity-50 shadow-lg shadow-blue-500/50 hover:shadow-blue-500/75 relative overflow-hidden group"
               >
-                {isLoading ? '登入中...' : '登入'}
+                <span className="relative z-10">{isLoading ? '登入中...' : '登入'}</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-20 transform -skew-x-12 group-hover:translate-x-full transition-all duration-500"></div>
               </Button>
             </form>
 
             {/* 簽到簽退按鈕 */}
-            <div className="pt-4 border-t border-border">
+            <div className="pt-4 border-t border-blue-500/20">
               <Button
                 onClick={handleCheckIn}
-                variant="outline"
-                className="w-full text-green-600 border-green-500/50 hover:bg-green-50 transition"
+                className="w-full bg-gradient-to-r from-green-500 to-cyan-500 hover:from-green-600 hover:to-cyan-600 text-white font-semibold py-3 rounded-lg transition transform hover:scale-105 shadow-lg shadow-green-500/30 hover:shadow-green-500/50"
               >
                 快速簽到/簽退
               </Button>
@@ -198,7 +213,7 @@ export default function Login() {
         </Card>
 
         {/* 底部提示 */}
-        <div className="mt-6 text-center text-xs text-muted-foreground space-y-1">
+        <div className="mt-6 text-center text-xs text-blue-400/60 space-y-1 font-mono">
           <p>預設帳號：10000001 或 10000000 | 密碼：password</p>
           <p>10000001 為一般職員 | 10000000 為管理員</p>
         </div>
@@ -210,9 +225,30 @@ export default function Login() {
           33% { transform: translate(30px, -50px) scale(1.1); }
           66% { transform: translate(-20px, 20px) scale(0.9); }
         }
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes glow {
+          0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.6), inset 0 0 20px rgba(59, 130, 246, 0.3); }
+          50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.8), inset 0 0 30px rgba(59, 130, 246, 0.5); }
+        }
+        @keyframes scan {
+          0% { transform: translateY(-100%); }
+          100% { transform: translateY(100%); }
+        }
         .animate-blob { animation: blob 7s infinite; }
         .animation-delay-2000 { animation-delay: 2s; }
         .animation-delay-4000 { animation-delay: 4s; }
+        .animate-fadeInUp { animation: fadeInUp 0.8s ease-out; }
+        .animate-glow { animation: glow 2s ease-in-out infinite; }
+        .animate-scan { animation: scan 8s linear infinite; }
       `}</style>
     </div>
   );
