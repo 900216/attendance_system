@@ -1,12 +1,13 @@
 /*
- * 登入頁面 - 鮮豔科技風格
- * 深色背景 + 霓虹發光 + 科技感動畫
+ * 登入頁面 - 玻璃態科技風格
+ * 淺色背景 + 玻璃態卡片 + 科技感動畫
  */
-
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import { toast } from 'sonner';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 // 初始化默認員工帳號
 const initializeDefaultEmployees = () => {
@@ -130,55 +131,76 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0e27] via-[#1a1f3a] to-[#0f1729] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* 背景動畫效果 */}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* 背景裝飾 */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
       </div>
 
       {/* 登入卡片 */}
       <div className="relative z-10 w-full max-w-md">
-        <div className="bg-[#1a1f3a]/80 backdrop-blur-xl border border-blue-500/30 rounded-2xl shadow-2xl p-8 space-y-6">
-          {/* 標題 */}
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">考勤管理系統</h1>
-            <p className="text-sm text-blue-300/60">Rostering System</p>
-            <p className="text-xs text-gray-400 mt-2">{currentTime.toLocaleString('zh-TW')}</p>
-          </div>
+        <Card className="shadow-xl hover:shadow-2xl transition-all duration-300">
+          <CardHeader className="space-y-2 text-center">
+            <CardTitle className="text-3xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              考勤管理系統
+            </CardTitle>
+            <CardDescription className="text-base">Rostering System</CardDescription>
+            <p className="text-xs text-muted-foreground">{currentTime.toLocaleString('zh-TW')}</p>
+          </CardHeader>
 
-          {/* 登入表單 */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-blue-300 mb-2">帳號</label>
-              <input type="text" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} placeholder="員工編號"
-                className="w-full px-4 py-2 bg-[#0a0e27] border border-blue-500/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-blue-300 mb-2">密碼</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="請輸入密碼"
-                className="w-full px-4 py-2 bg-[#0a0e27] border border-blue-500/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition" />
-            </div>
-            <button type="submit" disabled={isLoading}
-              className="w-full py-2 px-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold rounded-lg hover:from-blue-600 hover:to-purple-600 disabled:opacity-50 transition transform hover:scale-105">
-              {isLoading ? '登入中...' : '登入'}
-            </button>
-          </form>
+          <CardContent className="space-y-6">
+            {/* 登入表單 */}
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-foreground">帳號</label>
+                <input
+                  type="text"
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="員工編號"
+                  className="w-full px-4 py-2 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+                />
+              </div>
 
-          {/* 簽到簽退按鈕 */}
-          <div className="pt-4 border-t border-blue-500/20">
-            <button onClick={handleCheckIn}
-              className="w-full py-2 px-4 bg-[#0a0e27] border border-green-500/50 text-green-400 font-semibold rounded-lg hover:bg-green-500/10 transition">
-              快速簽到/簽退
-            </button>
-          </div>
-        </div>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-foreground">密碼</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="請輸入密碼"
+                  className="w-full px-4 py-2 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-2 rounded-lg transition transform hover:scale-105 disabled:opacity-50"
+              >
+                {isLoading ? '登入中...' : '登入'}
+              </Button>
+            </form>
+
+            {/* 簽到簽退按鈕 */}
+            <div className="pt-4 border-t border-border">
+              <Button
+                onClick={handleCheckIn}
+                variant="outline"
+                className="w-full text-green-600 border-green-500/50 hover:bg-green-50 transition"
+              >
+                快速簽到/簽退
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* 底部提示 */}
-        <div className="mt-6 text-center text-xs text-gray-500">
+        <div className="mt-6 text-center text-xs text-muted-foreground space-y-1">
           <p>預設帳號：10000001 或 10000000 | 密碼：password</p>
-          <p className="text-[10px] mt-1">10000001 為一般職員 | 10000000 為管理員</p>
+          <p>10000001 為一般職員 | 10000000 為管理員</p>
         </div>
       </div>
 

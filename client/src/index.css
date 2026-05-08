@@ -214,97 +214,101 @@
     text-shadow: 0 0 8px oklch(0.75 0.2 155 / 60%), 0 0 20px oklch(0.75 0.2 155 / 30%);
   }
 
-  /* 科技風格卡片 */
+  /* 淺色主題卡片 - 使用 Card 組件 */
   .tech-card {
-    background: oklch(0.20 0.03 260 / 80%);
-    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    background: oklch(0.96 0.01 240 / 80%);
+    border: 1px solid oklch(0.55 0.2 240 / 10%);
     backdrop-filter: blur(12px);
-    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 10%), inset 0 1px 0 oklch(1 0 0 / 5%);
+    box-shadow: 0 4px 6px oklch(0.55 0.2 240 / 5%), 0 10px 15px oklch(0.55 0.2 240 / 3%);
+    transition: all 0.3s ease;
   }
   .tech-card:hover {
-    border-color: oklch(0.5 0.12 240 / 60%);
-    box-shadow: 0 0 20px oklch(0.7 0.2 240 / 20%), inset 0 1px 0 oklch(1 0 0 / 8%);
+    border-color: oklch(0.55 0.2 240 / 20%);
+    box-shadow: 0 10px 25px oklch(0.55 0.2 240 / 10%), 0 15px 30px oklch(0.55 0.2 240 / 5%);
+    transform: scale(1.02);
   }
 
-  /* 科技風格按鈕 */
+  /* 淺色主題按鈕 */
   .tech-btn {
-    background: linear-gradient(135deg, oklch(0.25 0.05 240) 0%, oklch(0.2 0.04 260) 100%);
-    border: 1px solid oklch(0.4 0.1 240 / 60%);
-    color: oklch(0.85 0.08 240);
+    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.65 0.2 195) 100%);
+    border: 1px solid oklch(0.55 0.2 240 / 30%);
+    color: oklch(0.98 0 0);
     transition: all 0.2s ease;
   }
   .tech-btn:hover {
-    background: linear-gradient(135deg, oklch(0.3 0.08 240) 0%, oklch(0.25 0.06 260) 100%);
-    border-color: oklch(0.6 0.15 240 / 80%);
-    box-shadow: 0 0 12px oklch(0.7 0.2 240 / 30%);
-    color: oklch(0.95 0.02 240);
+    background: linear-gradient(135deg, oklch(0.60 0.2 240) 0%, oklch(0.70 0.2 195) 100%);
+    border-color: oklch(0.55 0.2 240 / 50%);
+    box-shadow: 0 4px 12px oklch(0.55 0.2 240 / 20%);
+    color: oklch(0.98 0 0);
+    transform: translateY(-2px);
   }
   .tech-btn-primary {
-    background: linear-gradient(135deg, oklch(0.5 0.18 240) 0%, oklch(0.4 0.2 260) 100%);
-    border: 1px solid oklch(0.6 0.2 240 / 70%);
+    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.65 0.2 195) 100%);
+    border: 1px solid oklch(0.55 0.2 240 / 40%);
     color: oklch(0.98 0 0);
-    text-shadow: 0 0 6px oklch(0.7 0.2 240 / 40%);
   }
   .tech-btn-primary:hover {
-    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.45 0.22 260) 100%);
-    box-shadow: 0 0 18px oklch(0.7 0.2 240 / 50%);
+    background: linear-gradient(135deg, oklch(0.60 0.2 240) 0%, oklch(0.70 0.2 195) 100%);
+    box-shadow: 0 6px 16px oklch(0.55 0.2 240 / 25%);
+    transform: translateY(-2px);
   }
   .tech-btn-cyan {
-    background: linear-gradient(135deg, oklch(0.45 0.15 195) 0%, oklch(0.35 0.12 210) 100%);
-    border: 1px solid oklch(0.6 0.18 195 / 70%);
+    background: linear-gradient(135deg, oklch(0.65 0.2 195) 0%, oklch(0.75 0.2 155) 100%);
+    border: 1px solid oklch(0.65 0.2 195 / 40%);
     color: oklch(0.98 0 0);
   }
   .tech-btn-cyan:hover {
-    background: linear-gradient(135deg, oklch(0.5 0.18 195) 0%, oklch(0.4 0.15 210) 100%);
-    box-shadow: 0 0 18px oklch(0.8 0.18 195 / 40%);
+    background: linear-gradient(135deg, oklch(0.70 0.2 195) 0%, oklch(0.80 0.2 155) 100%);
+    box-shadow: 0 6px 16px oklch(0.65 0.2 195 / 25%);
+    transform: translateY(-2px);
   }
 
-  /* 科技風格表格 */
+  /* 淺色主題表格 */
   .tech-table {
-    border: 1px solid oklch(0.3 0.05 240 / 60%);
-    background: oklch(0.18 0.025 260 / 90%);
+    border: 1px solid oklch(0.88 0.02 240);
+    background: oklch(0.98 0.01 240);
   }
   .tech-table th {
-    background: linear-gradient(180deg, oklch(0.25 0.05 240) 0%, oklch(0.20 0.04 260) 100%);
-    border-bottom: 2px solid oklch(0.5 0.15 240 / 50%);
-    color: oklch(0.85 0.1 240);
+    background: linear-gradient(180deg, oklch(0.96 0.01 240) 0%, oklch(0.94 0.01 240) 100%);
+    border-bottom: 2px solid oklch(0.55 0.2 240 / 20%);
+    color: oklch(0.15 0.02 240);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
   .tech-table td {
-    border-bottom: 1px solid oklch(0.30 0.03 260 / 50%);
-    color: oklch(0.85 0.02 240);
+    border-bottom: 1px solid oklch(0.88 0.02 240);
+    color: oklch(0.15 0.02 240);
   }
   .tech-table tr:hover td {
-    background: oklch(0.25 0.04 240 / 40%);
+    background: oklch(0.96 0.01 240 / 60%);
   }
 
-  /* 科技風格輸入框 */
+  /* 淺色主題輸入框 */
   .tech-input {
-    background: oklch(0.20 0.03 260 / 80%);
-    border: 1px solid oklch(0.35 0.06 240 / 50%);
-    color: oklch(0.9 0.02 240);
+    background: oklch(0.98 0.01 240);
+    border: 1px solid oklch(0.88 0.02 240);
+    color: oklch(0.15 0.02 240);
     transition: all 0.2s ease;
   }
   .tech-input:focus {
-    border-color: oklch(0.6 0.18 240);
-    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 30%);
+    border-color: oklch(0.55 0.2 240);
+    box-shadow: 0 0 10px oklch(0.55 0.2 240 / 15%);
     outline: none;
   }
   .tech-input::placeholder {
-    color: oklch(0.5 0.03 240);
+    color: oklch(0.45 0.02 240);
   }
 
-  /* 科技風格選擇框 */
+  /* 淺色主題選擇框 */
   .tech-select {
-    background: oklch(0.20 0.03 260 / 80%);
-    border: 1px solid oklch(0.35 0.06 240 / 50%);
-    color: oklch(0.9 0.02 240);
+    background: oklch(0.98 0.01 240);
+    border: 1px solid oklch(0.88 0.02 240);
+    color: oklch(0.15 0.02 240);
   }
   .tech-select:focus {
-    border-color: oklch(0.6 0.18 240);
-    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 30%);
+    border-color: oklch(0.55 0.2 240);
+    box-shadow: 0 0 10px oklch(0.55 0.2 240 / 15%);
   }
 
   /* 動態掃描線效果 */
