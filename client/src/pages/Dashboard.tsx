@@ -8,6 +8,8 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   getHolidaysForYear,
   getMonthHolidays,
@@ -127,29 +129,42 @@ export default function Dashboard() {
           <CardContent className="pt-6">
             <div className="flex items-center gap-4 flex-wrap">
               <label className="text-sm font-medium text-foreground">ZONE：</label>
-              <select
-                value={selectedZone}
-                onChange={(e) => setSelectedZone(e.target.value)}
-                className="text-sm rounded-md px-3 py-2 border border-border bg-background text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              >
-                {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
-              </select>
+              <Select value={selectedZone} onValueChange={setSelectedZone}>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="選擇 ZONE" />
+                </SelectTrigger>
+                <SelectContent>
+                  {zones.map(z => (
+                    <SelectItem key={z.id} value={z.id}>{z.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <label className="text-sm font-medium text-foreground">區：</label>
-              <select className="text-sm rounded-md px-3 py-2 border border-border bg-background text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
-                {filteredStores.length > 0 ? (
-                  Array.from(new Set(filteredStores.map(s => s.district || ''))).filter(Boolean).map(d => (
-                    <option key={d} value={d}>{d}</option>
-                  ))
-                ) : <option>全部</option>}
-              </select>
+              <Select>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="選擇區" />
+                </SelectTrigger>
+                <SelectContent>
+                  {filteredStores.length > 0 ? (
+                    Array.from(new Set(filteredStores.map(s => s.district || ''))).filter(Boolean).map(d => (
+                      <SelectItem key={d} value={d}>{d}</SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="all">全部</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
               <label className="text-sm font-medium text-foreground">門市：</label>
-              <select
-                value={selectedStore}
-                onChange={(e) => setSelectedStore(e.target.value)}
-                className="text-sm rounded-md px-3 py-2 border border-border bg-background text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              >
-                {filteredStores.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
-              </select>
+              <Select value={selectedStore} onValueChange={setSelectedStore}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="選擇門市" />
+                </SelectTrigger>
+                <SelectContent>
+                  {filteredStores.map(s => (
+                    <SelectItem key={s.id} value={s.id}>{s.code} {s.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
         </Card>
@@ -188,24 +203,27 @@ export default function Dashboard() {
               {currentYear} 年度國定假日一覽表
             </CardTitle>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() - 1); setCurrentMonth(d); }}
-                className="px-3 py-1 text-sm rounded border border-border hover:bg-slate-100 transition text-foreground"
               >
                 ◀ 上月
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
                 onClick={() => setCurrentMonth(new Date())}
-                className="px-3 py-1 text-sm rounded border border-border hover:bg-slate-100 transition text-foreground font-semibold"
               >
                 本月
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() + 1); setCurrentMonth(d); }}
-                className="px-3 py-1 text-sm rounded border border-border hover:bg-slate-100 transition text-foreground"
               >
                 下月 ▶
-              </button>
+              </Button>
             </div>
           </CardHeader>
           <CardContent className="pt-6">
