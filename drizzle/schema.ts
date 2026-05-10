@@ -211,3 +211,21 @@ export const salaries = mysqlTable("salaries", {
 
 export type Salary = typeof salaries.$inferSelect;
 export type InsertSalary = typeof salaries.$inferInsert;
+
+// ===== 公告表 =====
+export const announcements = mysqlTable("announcements", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  type: mysqlEnum("type", ["緊急公告", "一般公告", "維護通知"]).default("一般公告").notNull(),
+  publishedAt: date("publishedAt").notNull(), // 上架日期
+  expiresAt: date("expiresAt"), // 下架日期（可選）
+  isActive: boolean("isActive").default(true).notNull(),
+  storeId: varchar("storeId", { length: 20 }), // 分店 ID，NULL 表示全店通知
+  createdBy: varchar("createdBy", { length: 64 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Announcement = typeof announcements.$inferSelect;
+export type InsertAnnouncement = typeof announcements.$inferInsert;

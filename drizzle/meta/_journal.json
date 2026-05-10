@@ -43,6 +43,13 @@
       "when": 1778430594109,
       "tag": "0005_last_menace",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1778430701993,
+      "tag": "0006_crazy_pyro",
+      "breakpoints": true
     }
   ]
 }

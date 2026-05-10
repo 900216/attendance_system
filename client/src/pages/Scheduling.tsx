@@ -1006,19 +1006,31 @@ export default function Scheduling() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
           <div className="bg-white rounded-sm shadow-xl max-w-6xl w-full max-h-[90vh] overflow-auto m-4">
             <div className="bg-[#4a6fa5] text-white px-4 py-2 flex items-center justify-between sticky top-0 z-10">
-              <span className="text-sm font-bold">列印預覽 - 當週人事費用推估參考</span>
+              <span className="text-sm font-bold">列印預覽 - 門市人員週排班表</span>
               <div className="flex gap-2">
                 <button onClick={executePrint} className="px-3 py-1 text-xs bg-white text-[#4a6fa5] rounded-sm font-bold hover:bg-gray-100">列印</button>
                 <button onClick={() => setShowPrintPreview(false)} className="px-3 py-1 text-xs bg-transparent text-white border border-white/50 rounded-sm hover:bg-white/20">關閉</button>
               </div>
             </div>
             <div className="p-4" ref={printRef}>
-              <div className="text-center text-lg font-bold mb-2">當週人事費用推估參考</div>
-              <div className="text-sm mb-3">
-                <p>營業日期：{weekRangeStr}</p>
-                <p>店號/店名：{filteredStores.find(s => s.id === selectedStore)?.code || ''} / {filteredStores.find(s => s.id === selectedStore)?.name || '總部'}</p>
-                <p>員工編號：{user?.id || ''}</p>
-                <p>製表日期：{new Date().toLocaleString('zh-TW')}</p>
+              {/* 頁眉 */}
+              <div className="flex justify-between items-start mb-2 pb-2 border-b border-gray-400 text-xs font-bold">
+                <div>門市人員週排班表</div>
+                <div>Page 1 of 1</div>
+              </div>
+              
+              {/* 標題 */}
+              <div className="text-center text-lg font-bold mb-3">門市人員週排班表</div>
+              
+              {/* 基本信息 */}
+              <div className="flex justify-between text-xs mb-3">
+                <div>
+                  <p>營業日期：{weekRangeStr}</p>
+                  <p>店號/店名：{filteredStores.find(s => s.id === selectedStore)?.code || ''} / {filteredStores.find(s => s.id === selectedStore)?.name || '總部'}</p>
+                </div>
+                <div>
+                  <p>製表日期：{new Date().toLocaleString('zh-TW')}</p>
+                </div>
               </div>
               <table className="w-full text-[13px] border-collapse">
                 <thead>

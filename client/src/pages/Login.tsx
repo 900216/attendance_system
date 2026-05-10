@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import { toast } from 'sonner';
+import { trpc } from '@/lib/trpc';
 
 // 初始化默認員工帳號
 const initializeDefaultEmployees = () => {
@@ -67,6 +68,63 @@ const initializeDefaultEmployees = () => {
   
   localStorage.setItem('employees', JSON.stringify(defaultEmployees));
 };
+
+// 公告列表組件
+function AnnouncementsList() {
+  const { data: announcements = [] } = trpc.announcement.list.useQuery({
+    storeId: undefined,
+  });
+
+  const today = new Date().toISOString().split('T')[0];
+  const activeAnnouncements = announcements.filter((a: any) => {
+    const isPublished = a.publishedAt <= today;
+    const isNotExpired = !a.expiresAt || a.expiresAt >= today;
+    return a.isActive && isPublished && isNotExpired;
+  });
+
+  if (activeAnnouncements.length === 0) {
+    return (
+      <div className="space-y-3">
+        <div className="flex gap-3 p-3 rounded" style={{ background: '#fef2f2', borderLeft: '4px solid #ef4444' }}>
+          <span className="text-lg">🔔</span>
+          <div>
+            <p className="font-semibold text-sm" style={{ color: '#991b1b' }}>緊急公告</p>
+            <p className="text-xs" style={{ color: '#7f1d1d' }}>系統測試期間，密碼錯誤請使用「密碼還原」功能。</p>
+          </div>
+        </div>
+        <div className="flex gap-3 p-3 rounded" style={{ background: '#eff6ff', borderLeft: '4px solid #3b82f6' }}>
+          <span className="text-lg">📢</span>
+          <div>
+            <p className="font-semibold text-sm" style={{ color: '#1e40af' }}>一般公告</p>
+            <p className="text-xs" style={{ color: '#1e3a8a' }}>系統升級維護時間：每週日 02:00-04:00</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {activeAnnouncements.map((announcement: any) => {
+        const bgColor = announcement.type === '緊急公告' ? '#fef2f2' : announcement.type === '維護通知' ? '#fef3c7' : '#eff6ff';
+        const borderColor = announcement.type === '緊急公告' ? '#ef4444' : announcement.type === '維護通知' ? '#f59e0b' : '#3b82f6';
+        const titleColor = announcement.type === '緊急公告' ? '#991b1b' : announcement.type === '維護通知' ? '#92400e' : '#1e40af';
+        const textColor = announcement.type === '緊急公告' ? '#7f1d1d' : announcement.type === '維護通知' ? '#78350f' : '#1e3a8a';
+        const icon = announcement.type === '緊急公告' ? '🔔' : announcement.type === '維護通知' ? '🔧' : '📢';
+
+        return (
+          <div key={announcement.id} className="flex gap-3 p-3 rounded" style={{ background: bgColor, borderLeft: `4px solid ${borderColor}` }}>
+            <span className="text-lg">{icon}</span>
+            <div>
+              <p className="font-semibold text-sm" style={{ color: titleColor }}>{announcement.type}</p>
+              <p className="text-xs" style={{ color: textColor }}>{announcement.content}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -151,26 +209,8 @@ export default function Login() {
             <p className="text-xs" style={{ color: '#78350f' }}>{currentTime.toLocaleString('zh-TW')}</p>
           </div>
 
-          {/* 公告欄 */}
-          <div className="space-y-3">
-            {/* 緊急公告 */}
-            <div className="flex gap-3 p-3 rounded" style={{ background: '#fef2f2', borderLeft: '4px solid #ef4444' }}>
-              <span className="text-lg">🔔</span>
-              <div>
-                <p className="font-semibold text-sm" style={{ color: '#991b1b' }}>緊急公告</p>
-                <p className="text-xs" style={{ color: '#7f1d1d' }}>系統測試期間，密碼錯誤請使用「密碼還原」功能。</p>
-              </div>
-            </div>
-
-            {/* 一般公告 */}
-            <div className="flex gap-3 p-3 rounded" style={{ background: '#eff6ff', borderLeft: '4px solid #3b82f6' }}>
-              <span className="text-lg">📢</span>
-              <div>
-                <p className="font-semibold text-sm" style={{ color: '#1e40af' }}>一般公告</p>
-                <p className="text-xs" style={{ color: '#1e3a8a' }}>系統升級維護時間：每週日 02:00-04:00</p>
-              </div>
-            </div>
-          </div>
+          {/* 公告欄 - 動態顯示 */}
+          <AnnouncementsList />
 
           {/* 登入表單 */}
           <form onSubmit={handleLogin} className="space-y-4 p-4 rounded-lg" style={{ background: '#fefce8', border: '2px solid #f59e0b' }}>

@@ -429,10 +429,59 @@ export const appRouter = router({
       return { success: true };
     }),
   }),
+
+  announcement: router({
+    list: publicProcedure.input(z.object({
+      storeId: z.string().optional(),
+    })).query(async ({ input }) => {
+      return db.getAnnouncementsList(input.storeId);
+    }),
+    create: adminProcedure.input(z.object({
+      title: z.string().min(1, "標題不能為空"),
+      content: z.string().min(1, "內容不能為空"),
+      type: z.enum(['緊急公告', '一般公告', '維護通知']),
+      publishedAt: z.string(),
+      expiresAt: z.string().optional(),
+      storeId: z.string().optional(),
+    })).mutation(async ({ input, ctx }) => {
+      const { publishedAt, expiresAt, ...rest } = input;
+      return db.createAnnouncement({
+        ...rest,
+        publishedAt: new Date(publishedAt),
+        expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+        isActive: true,
+        createdBy: ctx.user?.id?.toString() || 'system',
+      });
+    }),
+    update: adminProcedure.input(z.object({
+      id: z.string(),
+      title: z.string().optional(),
+      content: z.string().optional(),
+      type: z.enum(['緊急公告', '一般公告', '維護通知']).optional(),
+      publishedAt: z.string().optional(),
+      expiresAt: z.string().optional(),
+      isActive: z.boolean().optional(),
+    })).mutation(async ({ input }) => {
+      const { id, publishedAt, expiresAt, ...rest } = input;
+      const updateData: any = rest;
+      if (publishedAt) updateData.publishedAt = new Date(publishedAt);
+      if (expiresAt) updateData.expiresAt = new Date(expiresAt);
+      return db.updateAnnouncement(id, updateData);
+    }),
+    delete: adminProcedure.input(z.object({
+      id: z.string(),
+    })).mutation(async ({ input }) => {
+      await db.deleteAnnouncement(input.id);
+      return { success: true };
+    }),
+    getById: publicProcedure.input(z.object({
+      id: z.string(),
+    })).query(async ({ input }) => {
+      return db.getAnnouncementById(input.id);
+    }),
+  }),
 });
-
-
-// 分店數據隔離驗證
+// 分店數據隔離驗證驗證
 function verifyStoreAccess(userStoreId: string | null, targetStoreId: string | null, userRole: string): boolean {
   // admin 可以訪問所有分店
   if (userRole === 'admin') return true;

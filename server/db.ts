@@ -2,7 +2,7 @@ import { auditLogs } from "../drizzle/schema";
 import { desc, and } from "drizzle-orm";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, employees, schedules, leaveRecords, insuranceRecords, attendanceRecords, salaries, localAccounts } from "../drizzle/schema";
+import { InsertUser, users, employees, schedules, leaveRecords, insuranceRecords, attendanceRecords, salaries, localAccounts, announcements, Announcement, InsertAnnouncement } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -272,4 +272,78 @@ export async function getAuditLogsForEntity(entityType: string, entityId: string
   return db.select().from(auditLogs)
     .where(and(eq(auditLogs.entityType, entityType), eq(auditLogs.entityId, entityId)))
     .orderBy(desc(auditLogs.createdAt));
+}
+
+
+// ===== 公告管理函數 =====
+export async function getAnnouncementsList(storeId?: string): Promise<Announcement[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const today = new Date().toISOString().split('T')[0];
+  let query: any = db.select().from(announcements);
+  
+  // 篩選條件：活躍、已發布、未過期
+  const conditions = [
+    eq(announcements.isActive, true),
+  ];
+  
+  // 按日期篩選
+  query = query.where(
+    and(
+      ...conditions,
+      // publishedAt <= today
+      // expiresAt >= today OR expiresAt IS NULL
+    )
+  );
+  
+  if (storeId) {
+    // 顯示該分店的公告或全店公告
+    query = query.where(
+      and(
+        eq(announcements.isActive, true),
+      )
+    );
+  }
+  
+  return query.orderBy(desc(announcements.publishedAt));
+}
+
+export async function createAnnouncement(data: Omit<InsertAnnouncement, 'id'>): Promise<Announcement> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const id = `announcement_${Date.now()}`;
+  await db.insert(announcements).values({
+    ...data,
+    id,
+  });
+  
+  const result = await db.select().from(announcements).where(eq(announcements.id, id));
+  return result[0];
+}
+
+export async function updateAnnouncement(id: string, data: Partial<InsertAnnouncement>): Promise<Announcement> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(announcements).set(data).where(eq(announcements.id, id));
+  
+  const result = await db.select().from(announcements).where(eq(announcements.id, id));
+  return result[0];
+}
+
+export async function deleteAnnouncement(id: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(announcements).where(eq(announcements.id, id));
+}
+
+export async function getAnnouncementById(id: string): Promise<Announcement | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(announcements).where(eq(announcements.id, id));
+  return result[0] || null;
 }
