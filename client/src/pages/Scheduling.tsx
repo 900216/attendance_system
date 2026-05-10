@@ -465,10 +465,18 @@ export default function Scheduling() {
                                 }}>
                                 {editingCell === cellKey ? (
                                   <div className="space-y-2 p-2 bg-yellow-50 rounded">
-                                    <select value={editShiftType} onChange={e => setEditShiftType(e.target.value)}
-                                      className="w-full border border-blue-300 rounded px-2 py-1 text-xs">
-                                      {ALL_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                                    </select>
+                                    <Select value={editShiftType} onValueChange={setEditShiftType}>
+                                      <SelectTrigger className="w-full h-8 text-xs">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {ALL_TYPES.map(t => (
+                                          <SelectItem key={t.value} value={t.value}>
+                                            {t.label}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
                                     {ALL_TYPES.find(t => t.value === editShiftType)?.needsTime && (
                                       <div className="grid grid-cols-2 gap-1">
                                         <input type="time" value={editStart} onChange={e => setEditStart(e.target.value)}

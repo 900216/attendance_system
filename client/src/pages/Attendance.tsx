@@ -10,6 +10,8 @@ import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Input } from '@/components/ui/input';
 
 interface AttendanceRecord {
   id: string;
@@ -24,13 +26,11 @@ export default function Attendance() {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<any>(null);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
-  const [startDate, setStartDate] = useState(
+  const [startDate, setStartDate] = useState<Date | undefined>(
     new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-      .toISOString()
-      .split('T')[0]
   );
-  const [endDate, setEndDate] = useState(
-    new Date().toISOString().split('T')[0]
+  const [endDate, setEndDate] = useState<Date | undefined>(
+    new Date()
   );
   const [filterEmployee, setFilterEmployee] = useState('');
 
@@ -92,7 +92,15 @@ export default function Attendance() {
   };
 
   const filteredRecords = records.filter((r) => {
-    const dateMatch = r.date >= startDate && r.date <= endDate;
+    const toLocalDateString = (date: Date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    const startStr = startDate ? toLocalDateString(startDate) : '';
+    const endStr = endDate ? toLocalDateString(endDate) : '';
+    const dateMatch = startStr && endStr ? r.date >= startStr && r.date <= endStr : true;
     const empMatch = filterEmployee
       ? r.employeeId.includes(filterEmployee)
       : true;
@@ -157,34 +165,32 @@ export default function Attendance() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   開始日期
                 </label>
-                <input
-                  type="date"
+                <DatePicker
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-4 py-2 border-2 border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                  onChange={setStartDate}
+                  placeholder="選擇開始日期"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   結束日期
                 </label>
-                <input
-                  type="date"
+                <DatePicker
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-4 py-2 border-2 border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                  onChange={setEndDate}
+                  placeholder="選擇結束日期"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   員工編號
                 </label>
-                <input
+                <Input
                   type="text"
                   value={filterEmployee}
                   onChange={(e) => setFilterEmployee(e.target.value)}
                   placeholder="篩選員工"
-                  className="w-full px-4 py-2 border-2 border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                  className="w-full"
                 />
               </div>
               <div className="flex items-end">

@@ -152,3 +152,22 @@
 - [x] 用戶指南編寫（功能使用、故障排除）
 - [x] 修復 dataExport router 的 TypeScript 错誤
 - [x] 最終驗收測試（60 個測試通過）
+
+
+## 第三代 UI 升級 - 原生元素替換
+
+- [x] 分析所有頁面中的原生 HTML 元素（input、select、button）
+- [x] 創建日期選擇器組件（DatePicker）
+- [x] 升級 Scheduling 頁面的所有 Select 和日期輸入
+- [x] 升級 Attendance 頁面的所有表單元素
+- [x] 升級 LeaveManagement 頁面的所有表單元素（Select、DatePicker、Button）
+- [ ] 升級 InsuranceQuery 頁面的所有表單元素
+- [ ] 升級 SalaryManagement 頁面的所有表單元素
+- [ ] 升級 SystemSettings 頁面的所有表單元素
+- [ ] 升級 Employees 頁面的所有表單元素
+- [ ] 升級 Dashboard 頁面的所有表單元素
+- [ ] 升級所有表格邊框和背景樣式
+- [x] 測試所有頁面的表單互動（60 個測試通過）
+- [x] 測試日期選擇器功能
+- [ ] 完成其他頁面升級
+- [ ] 部署並驗證
