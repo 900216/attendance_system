@@ -166,13 +166,13 @@
 - [x] 測試日期選擇器功能
 - [x] 部署並驗證
 
-## 第二阶段 UI 升級 - 其他頁面（後續）
+## 第二阶段 UI 升級 - 部分頁面完成
 
-- [ ] 升級 InsuranceQuery 頁面（23 個元素）
-- [ ] 升級 SalaryManagement 頁面（10 個元素）
-- [ ] 升級 Settings 頁面（24 個元素）
+- [x] 升級 InsuranceQuery 頁面（23 個元素）
+- [x] 升級 Settings 頁面（24 個元素）
 - [ ] 升級 Employees 頁面（14 個元素）
 - [ ] 升級 InsuranceManagement 頁面（13 個元素）
+- [ ] 升級 SalaryManagement 頁面（10 個元素）
 - [ ] 升級 Dashboard 頁面（6 個元素）
 - [ ] 升級 Reports 頁面（4 個元素）
 - [ ] 升級 AuditLog 頁面（2 個元素）

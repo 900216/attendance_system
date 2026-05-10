@@ -205,10 +205,15 @@ export default function Settings() {
         {/* Tab 選擇 */}
         <div className="bg-[#e8e8e8] border border-[#999] border-t-0 px-2 py-1 flex gap-1">
           {tabs.map(t => (
-            <button key={t.id} onClick={() => setActiveTab(t.id)}
-              className={`px-3 py-1.5 text-xs rounded-t-sm border border-b-0 ${activeTab === t.id ? 'bg-white text-[#4a6fa5] font-bold border-[#999]' : 'bg-[#d0d0d0] text-[#555] border-[#bbb] hover:bg-[#ddd]'}`}>
+            <Button
+              key={t.id}
+              onClick={() => setActiveTab(t.id)}
+              variant={activeTab === t.id ? 'default' : 'outline'}
+              size="sm"
+              className="text-xs h-7 rounded-t-sm"
+            >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -218,7 +223,7 @@ export default function Settings() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-bold text-[#333]">ZONE（營業區域）管理</h3>
-                <button onClick={() => setShowAddZone(true)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">+ 新增 ZONE</button>
+                <Button onClick={() => setShowAddZone(true)} size="sm" className="text-xs h-7">+ 新增 ZONE</Button>
               </div>
 
               {showAddZone && (
@@ -227,16 +232,16 @@ export default function Settings() {
                   <div className="grid grid-cols-2 gap-3 mb-2">
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">ZONE 名稱 *</label>
-                      <input type="text" value={newZoneName} onChange={e => setNewZoneName(e.target.value)} placeholder="如：北一區營業部副總經理" className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newZoneName} onChange={e => setNewZoneName(e.target.value)} placeholder="如：北一區營業部副總經理" className="text-xs h-7" />
                     </div>
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">負責人</label>
-                      <input type="text" value={newZoneManager} onChange={e => setNewZoneManager(e.target.value)} placeholder="選填" className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newZoneManager} onChange={e => setNewZoneManager(e.target.value)} placeholder="選填" className="text-xs h-7" />
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={handleAddZone} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">確定</button>
-                    <button onClick={() => setShowAddZone(false)} className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]">取消</button>
+                    <Button onClick={handleAddZone} size="sm" className="text-xs h-7">確定</Button>
+                    <Button onClick={() => setShowAddZone(false)} variant="outline" size="sm" className="text-xs h-7">取消</Button>
                   </div>
                 </div>
               )}
@@ -259,22 +264,22 @@ export default function Settings() {
                       <tr key={z.id} className={`border-b border-[#e0e0e0] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
                         <td className="px-3 py-2 text-[#666] border-r border-[#e0e0e0]">{idx + 1}</td>
                         <td className="px-3 py-2 border-r border-[#e0e0e0]">
-                          {isEditing ? <input type="text" value={editingZone!.name} onChange={e => setEditingZone({ ...editingZone!, name: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-2 py-0.5" /> : <span className="text-[#333] font-medium">{z.name}</span>}
+                          {isEditing ? <Input value={editingZone!.name} onChange={e => setEditingZone({ ...editingZone!, name: e.target.value })} className="text-xs h-6" /> : <span className="text-[#333] font-medium">{z.name}</span>}
                         </td>
                         <td className="px-3 py-2 border-r border-[#e0e0e0]">
-                          {isEditing ? <input type="text" value={editingZone!.manager || ''} onChange={e => setEditingZone({ ...editingZone!, manager: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-2 py-0.5" /> : <span className="text-[#666]">{z.manager || '-'}</span>}
+                          {isEditing ? <Input value={editingZone!.manager || ''} onChange={e => setEditingZone({ ...editingZone!, manager: e.target.value })} className="text-xs h-6" /> : <span className="text-[#666]">{z.manager || '-'}</span>}
                         </td>
                         <td className="px-3 py-2 text-center border-r border-[#e0e0e0] text-[#333]">{storeCount}</td>
                         <td className="px-3 py-2 text-center">
                           {isEditing ? (
                             <div className="flex gap-1 justify-center">
-                              <button onClick={() => handleSaveZone(editingZone!)} className="px-2 py-0.5 text-[10px] bg-[#28a745] text-white rounded-sm">保存</button>
-                              <button onClick={() => setEditingZone(null)} className="px-2 py-0.5 text-[10px] bg-[#6c757d] text-white rounded-sm">取消</button>
+                              <Button onClick={() => handleSaveZone(editingZone!)} size="sm" className="text-[10px] h-6 px-2">保存</Button>
+                              <Button onClick={() => setEditingZone(null)} variant="outline" size="sm" className="text-[10px] h-6 px-2">取消</Button>
                             </div>
                           ) : (
                             <div className="flex gap-1 justify-center">
-                              <button onClick={() => setEditingZone({ ...z })} className="px-2 py-0.5 text-[10px] bg-[#ffc107] text-[#333] rounded-sm">編輯</button>
-                              <button onClick={() => handleDeleteZone(z.id)} className="px-2 py-0.5 text-[10px] bg-[#dc3545] text-white rounded-sm">刪除</button>
+                              <Button onClick={() => setEditingZone({ ...z })} variant="secondary" size="sm" className="text-[10px] h-6 px-2">編輯</Button>
+                              <Button onClick={() => handleDeleteZone(z.id)} variant="destructive" size="sm" className="text-[10px] h-6 px-2">刪除</Button>
                             </div>
                           )}
                         </td>
@@ -292,7 +297,7 @@ export default function Settings() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-bold text-[#333]">門市管理</h3>
-                <button onClick={() => { setShowAddStore(true); setNewStore({ ...newStore, zoneId: zones[0]?.id || '' }); }} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">+ 新增門市</button>
+                <Button onClick={() => { setShowAddStore(true); setNewStore({ ...newStore, zoneId: zones[0]?.id || '' }); }} size="sm" className="text-xs h-7">+ 新增門市</Button>
               </div>
 
               {showAddStore && (
@@ -301,38 +306,43 @@ export default function Settings() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-2">
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">店號 *</label>
-                      <input type="text" value={newStore.code || ''} onChange={e => setNewStore({ ...newStore, code: e.target.value })} placeholder="如：201520" className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newStore.code || ''} onChange={e => setNewStore({ ...newStore, code: e.target.value })} placeholder="如：201520" className="text-xs h-7" />
                     </div>
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">店名 *</label>
-                      <input type="text" value={newStore.name || ''} onChange={e => setNewStore({ ...newStore, name: e.target.value })} placeholder="如：龜山門市" className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newStore.name || ''} onChange={e => setNewStore({ ...newStore, name: e.target.value })} placeholder="如：龜山門市" className="text-xs h-7" />
                     </div>
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">所屬 ZONE *</label>
-                      <select value={newStore.zoneId || ''} onChange={e => setNewStore({ ...newStore, zoneId: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]">
-                        {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
-                      </select>
+                      <Select value={newStore.zoneId || ''} onValueChange={(val) => setNewStore({ ...newStore, zoneId: val })}>
+                        <SelectTrigger className="h-7 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {zones.map(z => <SelectItem key={z.id} value={z.id}>{z.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">區域</label>
-                      <input type="text" value={newStore.district || ''} onChange={e => setNewStore({ ...newStore, district: e.target.value })} placeholder="如：大安區" className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newStore.district || ''} onChange={e => setNewStore({ ...newStore, district: e.target.value })} placeholder="如：大安區" className="text-xs h-7" />
                     </div>
                     <div className="col-span-2">
                       <label className="block text-[10px] text-[#666] mb-1">地址</label>
-                      <input type="text" value={newStore.address || ''} onChange={e => setNewStore({ ...newStore, address: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newStore.address || ''} onChange={e => setNewStore({ ...newStore, address: e.target.value })} className="text-xs h-7" />
                     </div>
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">電話</label>
-                      <input type="text" value={newStore.phone || ''} onChange={e => setNewStore({ ...newStore, phone: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newStore.phone || ''} onChange={e => setNewStore({ ...newStore, phone: e.target.value })} className="text-xs h-7" />
                     </div>
                     <div>
                       <label className="block text-[10px] text-[#666] mb-1">店經理</label>
-                      <input type="text" value={newStore.manager || ''} onChange={e => setNewStore({ ...newStore, manager: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                      <Input value={newStore.manager || ''} onChange={e => setNewStore({ ...newStore, manager: e.target.value })} className="text-xs h-7" />
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={handleAddStore} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">確定</button>
-                    <button onClick={() => setShowAddStore(false)} className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333]">取消</button>
+                    <Button onClick={handleAddStore} size="sm" className="text-xs h-7">確定</Button>
+                    <Button onClick={() => setShowAddStore(false)} variant="outline" size="sm" className="text-xs h-7">取消</Button>
                   </div>
                 </div>
               )}
@@ -357,37 +367,42 @@ export default function Settings() {
                       return (
                         <tr key={s.id} className={`border-b border-[#e0e0e0] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
                           <td className="px-2 py-2 border-r border-[#e0e0e0]">
-                            {isEditing ? <input type="text" value={editingStore!.code} onChange={e => setEditingStore({ ...editingStore!, code: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-1 py-0.5" /> : <span className="font-mono text-[#333]">{s.code}</span>}
+                            {isEditing ? <Input value={editingStore!.code} onChange={e => setEditingStore({ ...editingStore!, code: e.target.value })} className="text-xs h-6" /> : <span className="font-mono text-[#333]">{s.code}</span>}
                           </td>
                           <td className="px-2 py-2 border-r border-[#e0e0e0]">
-                            {isEditing ? <input type="text" value={editingStore!.name} onChange={e => setEditingStore({ ...editingStore!, name: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-1 py-0.5" /> : <span className="text-[#333] font-medium">{s.name}</span>}
+                            {isEditing ? <Input value={editingStore!.name} onChange={e => setEditingStore({ ...editingStore!, name: e.target.value })} className="text-xs h-6" /> : <span className="text-[#333] font-medium">{s.name}</span>}
                           </td>
                           <td className="px-2 py-2 border-r border-[#e0e0e0]">
                             {isEditing ? (
-                              <select value={editingStore!.zoneId} onChange={e => setEditingStore({ ...editingStore!, zoneId: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-1 py-0.5">
-                                {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
-                              </select>
+                              <Select value={editingStore!.zoneId} onValueChange={(val) => setEditingStore({ ...editingStore!, zoneId: val })}>
+                                <SelectTrigger className="h-6 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {zones.map(z => <SelectItem key={z.id} value={z.id}>{z.name}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
                             ) : <span className="text-[#666]">{zoneName}</span>}
                           </td>
                           <td className="px-2 py-2 border-r border-[#e0e0e0]">
-                            {isEditing ? <input type="text" value={editingStore!.district || ''} onChange={e => setEditingStore({ ...editingStore!, district: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-1 py-0.5" /> : <span className="text-[#666]">{s.district || '-'}</span>}
+                            {isEditing ? <Input value={editingStore!.district || ''} onChange={e => setEditingStore({ ...editingStore!, district: e.target.value })} className="text-xs h-6" /> : <span className="text-[#666]">{s.district || '-'}</span>}
                           </td>
                           <td className="px-2 py-2 border-r border-[#e0e0e0]">
-                            {isEditing ? <input type="text" value={editingStore!.phone || ''} onChange={e => setEditingStore({ ...editingStore!, phone: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-1 py-0.5" /> : <span className="text-[#666]">{s.phone || '-'}</span>}
+                            {isEditing ? <Input value={editingStore!.phone || ''} onChange={e => setEditingStore({ ...editingStore!, phone: e.target.value })} className="text-xs h-6" /> : <span className="text-[#666]">{s.phone || '-'}</span>}
                           </td>
                           <td className="px-2 py-2 border-r border-[#e0e0e0]">
-                            {isEditing ? <input type="text" value={editingStore!.manager || ''} onChange={e => setEditingStore({ ...editingStore!, manager: e.target.value })} className="w-full text-xs border border-[#999] rounded-sm px-1 py-0.5" /> : <span className="text-[#666]">{s.manager || '-'}</span>}
+                            {isEditing ? <Input value={editingStore!.manager || ''} onChange={e => setEditingStore({ ...editingStore!, manager: e.target.value })} className="text-xs h-6" /> : <span className="text-[#666]">{s.manager || '-'}</span>}
                           </td>
                           <td className="px-2 py-2 text-center">
                             {isEditing ? (
                               <div className="flex gap-1 justify-center">
-                                <button onClick={() => handleSaveStore(editingStore!)} className="px-2 py-0.5 text-[10px] bg-[#28a745] text-white rounded-sm">保存</button>
-                                <button onClick={() => setEditingStore(null)} className="px-2 py-0.5 text-[10px] bg-[#6c757d] text-white rounded-sm">取消</button>
+                                <Button onClick={() => handleSaveStore(editingStore!)} size="sm" className="text-[10px] h-6 px-2">保存</Button>
+                                <Button onClick={() => setEditingStore(null)} variant="outline" size="sm" className="text-[10px] h-6 px-2">取消</Button>
                               </div>
                             ) : (
                               <div className="flex gap-1 justify-center">
-                                <button onClick={() => setEditingStore({ ...s })} className="px-2 py-0.5 text-[10px] bg-[#ffc107] text-[#333] rounded-sm">編輯</button>
-                                <button onClick={() => handleDeleteStore(s.id)} className="px-2 py-0.5 text-[10px] bg-[#dc3545] text-white rounded-sm">刪除</button>
+                                <Button onClick={() => setEditingStore({ ...s })} variant="secondary" size="sm" className="text-[10px] h-6 px-2">編輯</Button>
+                                <Button onClick={() => handleDeleteStore(s.id)} variant="destructive" size="sm" className="text-[10px] h-6 px-2">刪除</Button>
                               </div>
                             )}
                           </td>
@@ -466,16 +481,16 @@ export default function Settings() {
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <label className="block text-xs font-bold text-[#333] mb-2">基本時薪 (NT$)</label>
-                      <input type="number" value={minHourlyWage} onChange={e => setMinHourlyWage(Number(e.target.value))} className="w-full text-sm border border-[#999] rounded-sm px-3 py-2 text-[#333]" />
+                      <Input type="number" value={minHourlyWage} onChange={e => setMinHourlyWage(Number(e.target.value))} className="text-sm h-8" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#333] mb-2">基本月薪 (NT$)</label>
-                      <input type="number" value={minMonthlyWage} onChange={e => setMinMonthlyWage(Number(e.target.value))} className="w-full text-sm border border-[#999] rounded-sm px-3 py-2 text-[#333]" />
+                      <Input type="number" value={minMonthlyWage} onChange={e => setMinMonthlyWage(Number(e.target.value))} className="text-sm h-8" />
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={handleSaveSalarySettings} className="px-4 py-2 text-xs bg-[#28a745] text-white rounded-sm hover:bg-[#218838] font-bold">保存</button>
-                    <button onClick={() => setEditingSalary(false)} className="px-4 py-2 text-xs bg-[#6c757d] text-white rounded-sm hover:bg-[#5a6268]">取消</button>
+                    <Button onClick={handleSaveSalarySettings} size="sm" className="text-xs h-7">保存</Button>
+                    <Button onClick={() => setEditingSalary(false)} variant="outline" size="sm" className="text-xs h-7">取消</Button>
                   </div>
                 </div>
               ) : (
@@ -498,7 +513,7 @@ export default function Settings() {
                       </tr>
                     </tbody>
                   </table>
-                  <button onClick={() => setEditingSalary(true)} className="px-4 py-2 text-xs bg-[#ffc107] text-[#333] rounded-sm hover:bg-[#ffb300] font-bold">編輯</button>
+                  <Button onClick={() => setEditingSalary(true)} variant="secondary" size="sm" className="text-xs h-7">編輯</Button>
                 </div>
               )}
             </div>
@@ -573,13 +588,13 @@ export default function Settings() {
                 ))}
               </div>
               <div className="flex gap-2 flex-wrap mb-4">
-                <button onClick={handleExportData} className="px-4 py-1.5 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium">導出全部數據</button>
-                <button onClick={handleImportData} className="px-4 py-1.5 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333] font-medium">導入數據</button>
+                <Button onClick={handleExportData} size="sm" className="text-xs h-7">導出全部數據</Button>
+                <Button onClick={handleImportData} variant="outline" size="sm" className="text-xs h-7">導入數據</Button>
               </div>
               <div className="bg-[#fff5f5] border border-[#dc3545] rounded-sm p-3">
                 <h4 className="text-xs font-bold text-[#721c24] mb-2">危險操作</h4>
                 <p className="text-[11px] text-[#721c24] mb-2">此操作將永久刪除所有數據。此操作無法撤銷，請確保已備份。</p>
-                <button onClick={handleClearData} className="px-4 py-1.5 text-xs bg-[#dc3545] text-white border border-[#c82333] rounded-sm hover:bg-[#c82333] font-medium">清除所有數據</button>
+                <Button onClick={handleClearData} variant="destructive" size="sm" className="text-xs h-7">清除所有數據</Button>
               </div>
             </div>
           )}

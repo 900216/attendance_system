@@ -8,6 +8,19 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Input } from '@/components/ui/input';
+
+// 日期轉換工具函數
+const toLocalDateString = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 interface InsuranceRecord {
   id: string;
@@ -42,17 +55,17 @@ export default function InsuranceQuery() {
   const [zone, setZone] = useState('全部');
   const [area, setArea] = useState('全部');
   const [store, setStore] = useState('全部');
-  const [startDate, setStartDate] = useState(() => {
+  const [startDate, setStartDate] = useState<Date | undefined>(() => {
     const d = new Date(); d.setDate(1);
-    return d.toISOString().split('T')[0];
+    return d;
   });
-  const [endDate, setEndDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState<Date | undefined>(new Date());
   const [statusFilter, setStatusFilter] = useState('所有狀態');
 
   const [addForm, setAddForm] = useState({
     storeId: '', storeName: '', lastName: '', firstName: '', birthDate: '', idNumber: '',
     education: '高中', educationOrg: '', position: '時薪制人員', isNightShift: false,
-    joinDate: new Date().toISOString().split('T')[0],
+    joinDate: toLocalDateString(new Date()),
     laborInsurance: 11100, healthInsurance: 23800, retirementInsurance: 11100,
     noHealthInsurance: false,
     doc_idCopy: false, doc_ptNoIns: false, doc_ptNoInsDoc: false, doc_covid: false,
@@ -60,7 +73,7 @@ export default function InsuranceQuery() {
   });
 
   const [removeForm, setRemoveForm] = useState({
-    employeeId: '', employeeName: '', reason: '離職', lastDate: new Date().toISOString().split('T')[0]
+    employeeId: '', employeeName: '', reason: '離職', lastDate: toLocalDateString(new Date())
   });
 
   useEffect(() => {
@@ -84,7 +97,9 @@ export default function InsuranceQuery() {
     if (zone !== '全部' && r.zone !== zone) return false;
     if (store !== '全部' && r.store !== store) return false;
     if (statusFilter !== '所有狀態' && r.status !== statusFilter) return false;
-    if (r.date < startDate || r.date > endDate) return false;
+    const startStr = startDate ? toLocalDateString(startDate) : '';
+    const endStr = endDate ? toLocalDateString(endDate) : '';
+    if (startStr && endStr && (r.date < startStr || r.date > endStr)) return false;
     return true;
   });
 
@@ -95,7 +110,7 @@ export default function InsuranceQuery() {
       id: Date.now().toString(),
       employeeId: addForm.storeId || String(Math.floor(10000000 + Math.random() * 90000000)),
       employeeName: addForm.lastName + addForm.firstName,
-      type: '加保', date: new Date().toISOString().split('T')[0], status: '待人資確認',
+      type: '加保', date: toLocalDateString(new Date()), status: '待人資確認',
       zone: zone === '全部' ? '北區' : zone, area: area === '全部' ? '大安區' : area,
       store: addForm.storeName || '總部', position: addForm.position,
       birthDate: addForm.birthDate, idNumber: addForm.idNumber, education: addForm.education,
@@ -113,7 +128,7 @@ export default function InsuranceQuery() {
     setAddForm({
       storeId: '', storeName: '', lastName: '', firstName: '', birthDate: '', idNumber: '',
       education: '高中', educationOrg: '', position: '時薪制人員', isNightShift: false,
-      joinDate: new Date().toISOString().split('T')[0],
+      joinDate: toLocalDateString(new Date()),
       laborInsurance: 11100, healthInsurance: 23800, retirementInsurance: 11100,
       noHealthInsurance: false,
       doc_idCopy: false, doc_ptNoIns: false, doc_ptNoInsDoc: false, doc_covid: false,
@@ -126,14 +141,14 @@ export default function InsuranceQuery() {
     const newRecord: InsuranceRecord = {
       id: Date.now().toString(), employeeId: removeForm.employeeId,
       employeeName: removeForm.employeeName || '未知', type: '退保',
-      date: new Date().toISOString().split('T')[0], status: '待人資確認',
+      date: toLocalDateString(new Date()), status: '待人資確認',
       zone: zone === '全部' ? '北區' : zone, area: area === '全部' ? '大安區' : area,
       store: store === '全部' ? '總部' : store, position: '',
     };
     saveRecords([...records, newRecord]);
     toast.success('退保資料已提交');
     setViewMode('query');
-    setRemoveForm({ employeeId: '', employeeName: '', reason: '離職', lastDate: new Date().toISOString().split('T')[0] });
+    setRemoveForm({ employeeId: '', employeeName: '', reason: '離職', lastDate: toLocalDateString(new Date()) });
   };
 
   const handleDeleteRecord = (id: string) => {
@@ -162,9 +177,30 @@ export default function InsuranceQuery() {
             {viewMode === 'query' ? '加、退保作業後查詢' : viewMode === 'addInsurance' ? '人員加保' : '人員退保'}
           </span>
           <div className="flex gap-2">
-            <button onClick={() => setViewMode('query')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'query' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>加退保查詢</button>
-            <button onClick={() => setViewMode('addInsurance')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'addInsurance' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>加保作業</button>
-            <button onClick={() => setViewMode('removeInsurance')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'removeInsurance' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>退保作業</button>
+            <Button
+              onClick={() => setViewMode('query')}
+              variant={viewMode === 'query' ? 'default' : 'outline'}
+              size="sm"
+              className="text-[11px] h-7"
+            >
+              加退保查詢
+            </Button>
+            <Button
+              onClick={() => setViewMode('addInsurance')}
+              variant={viewMode === 'addInsurance' ? 'default' : 'outline'}
+              size="sm"
+              className="text-[11px] h-7"
+            >
+              加保作業
+            </Button>
+            <Button
+              onClick={() => setViewMode('removeInsurance')}
+              variant={viewMode === 'removeInsurance' ? 'default' : 'outline'}
+              size="sm"
+              className="text-[11px] h-7"
+            >
+              退保作業
+            </Button>
           </div>
         </div>
 
@@ -178,35 +214,76 @@ export default function InsuranceQuery() {
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-[#333] font-medium w-20 shrink-0">ZONE：</label>
-                  <select value={zone} onChange={(e) => setZone(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] flex-1">
-                    <option>全部</option><option>北一區營業部副總經理</option><option>北區</option><option>中區</option><option>南區</option>
-                  </select>
+                  <Select value={zone} onValueChange={setZone}>
+                    <SelectTrigger className="flex-1 h-7 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="全部">全部</SelectItem>
+                      <SelectItem value="北一區營業部副總經理">北一區營業部副總經理</SelectItem>
+                      <SelectItem value="北區">北區</SelectItem>
+                      <SelectItem value="中區">中區</SelectItem>
+                      <SelectItem value="南區">南區</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-[#333] font-medium w-20 shrink-0">業　種：</label>
-                  <select value={area} onChange={(e) => setArea(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] flex-1">
-                    <option>全部</option><option>大安區</option><option>信義區</option><option>中山區</option>
-                  </select>
+                  <Select value={area} onValueChange={setArea}>
+                    <SelectTrigger className="flex-1 h-7 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="全部">全部</SelectItem>
+                      <SelectItem value="大安區">大安區</SelectItem>
+                      <SelectItem value="信義區">信義區</SelectItem>
+                      <SelectItem value="中山區">中山區</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-[#333] font-medium w-20 shrink-0">門　市：</label>
-                  <select value={store} onChange={(e) => setStore(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] flex-1">
-                    <option>全部</option><option>台北旗艦店</option><option>新北門市</option><option>台中門市</option>
-                  </select>
+                  <Select value={store} onValueChange={setStore}>
+                    <SelectTrigger className="flex-1 h-7 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="全部">全部</SelectItem>
+                      <SelectItem value="台北旗艦店">台北旗艦店</SelectItem>
+                      <SelectItem value="新北門市">新北門市</SelectItem>
+                      <SelectItem value="台中門市">台中門市</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-[#333] font-medium w-20 shrink-0">狀　態：</label>
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] flex-1">
-                    <option>所有狀態</option><option>待人資確認</option><option>人資已審核</option><option>已刪除</option>
-                  </select>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="flex-1 h-7 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="所有狀態">所有狀態</SelectItem>
+                      <SelectItem value="待人資確認">待人資確認</SelectItem>
+                      <SelectItem value="人資已審核">人資已審核</SelectItem>
+                      <SelectItem value="已刪除">已刪除</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               <div className="flex items-center gap-2 mb-3">
                 <label className="text-xs text-[#333] font-medium w-20 shrink-0">到/離職日區間：</label>
-                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
+                <DatePicker
+                  value={startDate}
+                  onChange={setStartDate}
+                  placeholder="開始日期"
+                />
                 <span className="text-xs text-[#333]">~</span>
-                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 text-[#333]" />
-                <button onClick={loadRecords} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95] ml-2">查詢</button>
+                <DatePicker
+                  value={endDate}
+                  onChange={setEndDate}
+                  placeholder="結束日期"
+                />
+                <Button onClick={loadRecords} size="sm" className="text-xs h-7 ml-2">查詢</Button>
               </div>
             </div>
 
@@ -218,218 +295,182 @@ export default function InsuranceQuery() {
                     <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">ZONE</th>
                     <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">業種</th>
                     <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">店號</th>
-                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">作業</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">員工編號</th>
                     <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">姓名</th>
-                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">到/離職日</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">加/退保</th>
+                    <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">日期</th>
                     <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-left">狀態</th>
                     <th className="border border-[#ccc] px-3 py-1.5 text-[#333] font-semibold text-center">操作</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredRecords.length === 0 ? (
-                    <tr><td colSpan={8} className="border border-[#ccc] px-4 py-6 text-center text-[#999]">暫無查詢結果</td></tr>
-                  ) : (
-                    filteredRecords.map((r, idx) => (
-                      <tr key={r.id} className={`hover:bg-[#e8f0ff] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8f8f8]'}`}>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.zone}</td>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.area || '-'}</td>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.store}</td>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.type === '加保' ? '人員加保(加)' : '人員退保(退)'}</td>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.employeeName}</td>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.date}</td>
-                        <td className="border border-[#ccc] px-3 py-1.5">
-                          <span className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${getStatusColor(r.status)}`}>{r.status}</span>
-                        </td>
-                        <td className="border border-[#ccc] px-3 py-1.5 text-center">
-                          {r.status === '待人資確認' && (
-                            <div className="flex gap-1 justify-center">
-                              <button className="text-[10px] bg-[#4a6fa5] text-white px-2 py-0.5 rounded-sm hover:bg-[#3a5f95]">編輯</button>
-                              <button onClick={() => handleDeleteRecord(r.id)} className="text-[10px] bg-[#dc3545] text-white px-2 py-0.5 rounded-sm hover:bg-[#c82333]">刪除</button>
-                            </div>
-                          )}
-                          {r.status === '人資已審核' && <span className="text-[10px] text-[#999]">唯讀</span>}
-                        </td>
-                      </tr>
-                    ))
-                  )}
+                  {filteredRecords.map((r) => (
+                    <tr key={r.id} className="hover:bg-[#f9f9f9]">
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.zone}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.area}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.store}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.employeeId}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.employeeName}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.type}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-[#333]">{r.date}</td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                        <span className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${getStatusColor(r.status)}`}>{r.status}</span>
+                      </td>
+                      <td className="border border-[#ccc] px-3 py-1.5 text-center">
+                        <Button
+                          onClick={() => handleDeleteRecord(r.id)}
+                          variant="destructive"
+                          size="sm"
+                          className="text-[10px] h-6 px-2"
+                        >
+                          刪除
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-            </div>
-            <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
-              查詢結果：共 {filteredRecords.length} 筆記錄
             </div>
           </>
         )}
 
-        {/* ===== 加保模式 ===== */}
+        {/* ===== 加保表單 ===== */}
         {viewMode === 'addInsurance' && (
           <div className="bg-white border border-[#999] border-t-0 p-4">
-            {/* 繳交文件 */}
-            <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
-              <h3 className="text-xs font-bold text-[#333]">人員加保 - 繳交文件</h3>
-            </div>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 mb-4 text-[11px]">
-              <div className="flex items-center gap-2">
-                <span className="text-[#333] w-48">*任職同意書（正反面）</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_idCopy} onChange={(e) => setAddForm({...addForm, doc_idCopy: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交</span></label>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">門市 *</label>
+                <Input
+                  value={addForm.storeName}
+                  onChange={(e) => setAddForm({...addForm, storeName: e.target.value})}
+                  placeholder="請輸入門市名稱"
+                  className="text-xs h-7"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333]">PT不加健保申請書+員工投保單位聲明</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_ptNoIns} onChange={(e) => setAddForm({...addForm, doc_ptNoIns: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交（可傳真/電傳）</span></label>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">職位 *</label>
+                <Select value={addForm.position} onValueChange={(val) => setAddForm({...addForm, position: val})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="時薪制人員">時薪制人員</SelectItem>
+                    <SelectItem value="正職員工">正職員工</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333] w-48">*證照影本正本（身分證正反面影印本）</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_health} onChange={(e) => setAddForm({...addForm, doc_health: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交</span></label>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">姓氏 *</label>
+                <Input
+                  value={addForm.lastName}
+                  onChange={(e) => setAddForm({...addForm, lastName: e.target.value})}
+                  placeholder="請輸入姓氏"
+                  className="text-xs h-7"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333]">PT不加健保申請書+低收入戶證明</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_ptNoInsDoc} onChange={(e) => setAddForm({...addForm, doc_ptNoInsDoc: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交（可傳真/電傳）</span></label>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">名字 *</label>
+                <Input
+                  value={addForm.firstName}
+                  onChange={(e) => setAddForm({...addForm, firstName: e.target.value})}
+                  placeholder="請輸入名字"
+                  className="text-xs h-7"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333] w-48">*收到「COVID-19新冠肺炎」健康聲明</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_covid} onChange={(e) => setAddForm({...addForm, doc_covid: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交</span></label>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">身分證字號 *</label>
+                <Input
+                  value={addForm.idNumber}
+                  onChange={(e) => setAddForm({...addForm, idNumber: e.target.value})}
+                  placeholder="請輸入身分證字號"
+                  className="text-xs h-7"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333]">繳交（保險證明正本+轉出單）</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_insTransfer} onChange={(e) => setAddForm({...addForm, doc_insTransfer: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交</span></label>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">出生日期</label>
+                <DatePicker
+                  value={addForm.birthDate ? new Date(addForm.birthDate) : undefined}
+                  onChange={(date) => setAddForm({...addForm, birthDate: date ? toLocalDateString(date) : ''})}
+                  placeholder="選擇出生日期"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333] w-48">*分配配偶、直系內含扶養親屬（適用正職人員）</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_bank} onChange={(e) => setAddForm({...addForm, doc_bank: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交</span></label>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">到職日期</label>
+                <DatePicker
+                  value={addForm.joinDate ? new Date(addForm.joinDate) : undefined}
+                  onChange={(date) => setAddForm({...addForm, joinDate: date ? toLocalDateString(date) : ''})}
+                  placeholder="選擇到職日期"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[#333]">*外勞：初聘為外籍勞動力之工作證（適用外籍人員）</span>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={addForm.doc_work} onChange={(e) => setAddForm({...addForm, doc_work: e.target.checked})} className="accent-[#4a6fa5]" /><span>繳交</span></label>
-              </div>
-            </div>
-
-            {/* 個人資料 */}
-            <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
-              <h3 className="text-xs font-bold text-[#333]">個人資料</h3>
-            </div>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-4 text-[11px]">
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">店號：</label>
-                <input type="text" value={addForm.storeId} onChange={(e) => setAddForm({...addForm, storeId: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" placeholder="如：161963" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">店名：</label>
-                <input type="text" value={addForm.storeName} onChange={(e) => setAddForm({...addForm, storeName: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">姓：</label>
-                <input type="text" value={addForm.lastName} onChange={(e) => setAddForm({...addForm, lastName: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">名：</label>
-                <input type="text" value={addForm.firstName} onChange={(e) => setAddForm({...addForm, firstName: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">西元生日：</label>
-                <input type="date" value={addForm.birthDate} onChange={(e) => setAddForm({...addForm, birthDate: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">*身分證字號：</label>
-                <input type="text" value={addForm.idNumber} onChange={(e) => setAddForm({...addForm, idNumber: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" placeholder="A123456789" />
-                <span className="text-[9px] text-[#999]">配偶為台灣人請打勾 □ 是</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">教育程度：</label>
-                <select value={addForm.education} onChange={(e) => setAddForm({...addForm, education: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1">
-                  <option>國中</option><option>高中</option><option>專科</option><option>大學</option><option>碩士</option><option>博士</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">教育機構：</label>
-                <input type="text" value={addForm.educationOrg} onChange={(e) => setAddForm({...addForm, educationOrg: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" placeholder="如：育達商職" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">職位名稱：</label>
-                <select value={addForm.position} onChange={(e) => setAddForm({...addForm, position: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1">
-                  <option>時薪制人員</option><option>店職員</option><option>副店長</option><option>店經理</option><option>大夜主管</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">新增駕駛名冊：</label>
-                <select className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1">
-                  <option>請選擇</option><option>機車</option><option>汽車</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">是否為大夜人員：</label>
-                <label className="flex items-center gap-1"><input type="radio" name="nightShift" checked={addForm.isNightShift} onChange={() => setAddForm({...addForm, isNightShift: true})} /> 是</label>
-                <label className="flex items-center gap-1 ml-2"><input type="radio" name="nightShift" checked={!addForm.isNightShift} onChange={() => setAddForm({...addForm, isNightShift: false})} /> 否</label>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">到職日：</label>
-                <input type="date" value={addForm.joinDate} onChange={(e) => setAddForm({...addForm, joinDate: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">學歷</label>
+                <Select value={addForm.education} onValueChange={(val) => setAddForm({...addForm, education: val})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="國中">國中</SelectItem>
+                    <SelectItem value="高中">高中</SelectItem>
+                    <SelectItem value="大專">大專</SelectItem>
+                    <SelectItem value="大學">大學</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
-
-            {/* 投保金額 */}
-            <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
-              <h3 className="text-xs font-bold text-[#333]">投保金額</h3>
-            </div>
-            <div className="grid grid-cols-3 gap-4 mb-3 text-[11px]">
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">勞保月投保額：</label>
-                <input type="number" value={addForm.laborInsurance} onChange={(e) => setAddForm({...addForm, laborInsurance: Number(e.target.value)})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] w-28" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">健保月投保額：</label>
-                <input type="number" value={addForm.healthInsurance} onChange={(e) => setAddForm({...addForm, healthInsurance: Number(e.target.value)})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] w-28" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">勞退提繳金額：</label>
-                <input type="number" value={addForm.retirementInsurance} onChange={(e) => setAddForm({...addForm, retirementInsurance: Number(e.target.value)})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] w-28" />
-              </div>
-            </div>
-            <div className="flex items-center gap-4 mb-4 text-[11px]">
-              <label className="flex items-center gap-1">
-                <input type="checkbox" checked={addForm.noHealthInsurance} onChange={(e) => setAddForm({...addForm, noHealthInsurance: e.target.checked})} className="accent-[#4a6fa5]" />
-                <span className="text-[#333]">符合健保不投保規定</span>
-              </label>
-              {addForm.noHealthInsurance && (
-                <span className="text-[10px] text-[#cc0000]">※ 需附「不加入健保申請書」及相關證明文件</span>
-              )}
-            </div>
-
-            <div className="flex gap-2 justify-center border-t border-[#ccc] pt-3">
-              <button onClick={handleAddInsurance} className="px-6 py-2 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95] font-medium">確定</button>
-              <button onClick={() => { setViewMode('query'); resetAddForm(); }} className="px-6 py-2 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
+            <div className="flex gap-2 mt-4">
+              <Button onClick={handleAddInsurance} className="text-xs h-7">提交加保</Button>
+              <Button onClick={() => setViewMode('query')} variant="outline" className="text-xs h-7">取消</Button>
             </div>
           </div>
         )}
 
-        {/* ===== 退保模式 ===== */}
+        {/* ===== 退保表單 ===== */}
         {viewMode === 'removeInsurance' && (
           <div className="bg-white border border-[#999] border-t-0 p-4">
-            <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d8d8d8] px-3 py-2 mb-3 border border-[#ccc]">
-              <h3 className="text-xs font-bold text-[#333]">人員退保</h3>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">員工編號 *</label>
+                <Input
+                  value={removeForm.employeeId}
+                  onChange={(e) => setRemoveForm({...removeForm, employeeId: e.target.value})}
+                  placeholder="請輸入員工編號"
+                  className="text-xs h-7"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">員工姓名</label>
+                <Input
+                  value={removeForm.employeeName}
+                  onChange={(e) => setRemoveForm({...removeForm, employeeName: e.target.value})}
+                  placeholder="請輸入員工姓名"
+                  className="text-xs h-7"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">退保原因</label>
+                <Select value={removeForm.reason} onValueChange={(val) => setRemoveForm({...removeForm, reason: val})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="離職">離職</SelectItem>
+                    <SelectItem value="轉調">轉調</SelectItem>
+                    <SelectItem value="其他">其他</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#666] mb-1">最後工作日期</label>
+                <DatePicker
+                  value={removeForm.lastDate ? new Date(removeForm.lastDate) : undefined}
+                  onChange={(date) => setRemoveForm({...removeForm, lastDate: date ? toLocalDateString(date) : ''})}
+                  placeholder="選擇最後工作日期"
+                />
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-4 text-[11px]">
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">員工編號：</label>
-                <input type="text" value={removeForm.employeeId} onChange={(e) => setRemoveForm({...removeForm, employeeId: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">員工姓名：</label>
-                <input type="text" value={removeForm.employeeName} onChange={(e) => setRemoveForm({...removeForm, employeeName: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">退保原因：</label>
-                <select value={removeForm.reason} onChange={(e) => setRemoveForm({...removeForm, reason: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1">
-                  <option>離職</option><option>資遣</option><option>退休</option><option>其他</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[#333] font-medium w-24 shrink-0">離職日期：</label>
-                <input type="date" value={removeForm.lastDate} onChange={(e) => setRemoveForm({...removeForm, lastDate: e.target.value})} className="border border-[#999] rounded-sm px-2 py-1 text-[#333] flex-1" />
-              </div>
-            </div>
-            <div className="flex gap-2 justify-center border-t border-[#ccc] pt-3">
-              <button onClick={handleRemoveInsurance} className="px-6 py-2 text-xs bg-[#dc3545] text-white rounded-sm hover:bg-[#c82333] font-medium">確定退保</button>
-              <button onClick={() => setViewMode('query')} className="px-6 py-2 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
+            <div className="flex gap-2 mt-4">
+              <Button onClick={handleRemoveInsurance} className="text-xs h-7">提交退保</Button>
+              <Button onClick={() => setViewMode('query')} variant="outline" className="text-xs h-7">取消</Button>
             </div>
           </div>
         )}
