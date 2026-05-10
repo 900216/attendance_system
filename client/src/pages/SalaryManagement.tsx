@@ -11,9 +11,6 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
 import {
   isNationalHoliday,
   getDayTypeByLaw,
@@ -447,15 +444,10 @@ export default function SalaryManagement() {
           <span className="text-sm font-bold">薪資管理專區</span>
           <div className="flex gap-1">
             {tabs.map(t => (
-              <Button
-                key={t.key}
-                onClick={() => setActiveTab(t.key)}
-                variant={activeTab === t.key ? 'default' : 'outline'}
-                size="sm"
-                className="text-xs h-7"
-              >
+              <button key={t.key} onClick={() => setActiveTab(t.key)}
+                className={`px-3 py-1 text-[11px] rounded-sm border ${activeTab === t.key ? 'bg-white text-[#4a6fa5] border-white font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>
                 {t.label}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
@@ -464,29 +456,21 @@ export default function SalaryManagement() {
         <div className="bg-white border border-[#999] border-t-0 p-3">
           <div className="flex items-center gap-3 flex-wrap">
             <label className="text-xs font-bold text-[#333]">薪資月份：</label>
-            <Input
-              type="month"
-              value={selectedMonth}
-              onChange={e => setSelectedMonth(e.target.value)}
-              className="text-xs h-8 w-40"
-            />
+            <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)}
+              className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white" />
             <label className="text-xs font-bold text-[#333] ml-3">員工：</label>
-            <Select value={selectedEmployee} onValueChange={(val) => setSelectedEmployee(val)}>
-              <SelectTrigger className="text-xs h-8 w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">全部員工</SelectItem>
-                {employees.map(e => <SelectItem key={e.id} value={e.id}>{e.id} {e.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <select value={selectedEmployee} onChange={e => setSelectedEmployee(e.target.value)}
+              className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white">
+              <option value="all">全部員工</option>
+              {employees.map(e => <option key={e.id} value={e.id}>{e.id} {e.name}</option>)}
+            </select>
             {activeTab === 'calculate' && (
               <>
-                <Button onClick={handleCalculate} size="sm" className="text-xs h-8 ml-3">計算薄資</Button>
+                <button onClick={handleCalculate} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95] font-bold ml-3">計算薪資</button>
                 {calculatedSalaries.length > 0 && (
                   <>
-                    <Button onClick={handleSaveRecords} size="sm" className="text-xs h-8">儲存記錄</Button>
-                    <Button onClick={exportCSV} variant="outline" size="sm" className="text-xs h-8">匯出CSV</Button>
+                    <button onClick={handleSaveRecords} className="px-3 py-1 text-xs bg-[#28a745] text-white rounded-sm hover:bg-[#218838]">儲存記錄</button>
+                    <button onClick={exportCSV} className="px-3 py-1 text-xs bg-[#6c757d] text-white rounded-sm hover:bg-[#5a6268]">匯出CSV</button>
                   </>
                 )}
               </>
@@ -539,9 +523,9 @@ export default function SalaryManagement() {
                       <td className="border border-[#999] px-2 py-1 text-right font-bold bg-[#ffffcc]">${s.netSalary.toLocaleString()}</td>
                       <td className="border border-[#999] px-2 py-1 text-center">
                         <div className="flex gap-1 justify-center">
-                            <Button onClick={() => previewPayslip(s)} size="sm" className="text-[10px] h-6">預覽</Button>
-                          <Button onClick={() => exportPayslipPDF(s)} size="sm" className="text-[10px] h-6">匯出</Button>
-                          <Button onClick={() => printPayslip(s)} variant="outline" size="sm" className="text-[10px] h-6">列印</Button>
+                            <button onClick={() => previewPayslip(s)} className="text-[10px] bg-[#4a6fa5] text-white px-2 py-0.5 rounded-sm hover:bg-[#3a5f95]">預覽</button>
+                          <button onClick={() => exportPayslipPDF(s)} className="text-[10px] bg-[#28a745] text-white px-2 py-0.5 rounded-sm hover:bg-[#218838]">匯出</button>
+                          <button onClick={() => printPayslip(s)} className="text-[10px] bg-[#6c757d] text-white px-2 py-0.5 rounded-sm hover:bg-[#5a6268]">列印</button>
                         </div>
                       </td>
                     </tr>
@@ -577,7 +561,7 @@ export default function SalaryManagement() {
                   <div key={s.employeeId} className="border border-[#999] rounded-sm overflow-hidden">
                     <div className="bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0] px-4 py-2 flex items-center justify-between">
                       <span className="text-xs font-bold text-[#333]">薪資條 - {s.employeeName} ({s.employeeId}) - {s.period}</span>
-                      <Button onClick={() => printPayslip(s)} size="sm" className="text-[10px] h-7">列印薄資條</Button>
+                      <button onClick={() => printPayslip(s)} className="text-[10px] bg-[#4a6fa5] text-white px-3 py-1 rounded-sm hover:bg-[#3a5f95]">列印薪資條</button>
                     </div>
                     <div className="p-4">
                       <table className="w-full text-[11px] border-collapse mb-3">
@@ -740,7 +724,7 @@ export default function SalaryManagement() {
             <div className="bg-white rounded-sm shadow-xl max-w-3xl w-full max-h-[80vh] overflow-auto m-4">
               <div className="bg-[#4a6fa5] text-white px-4 py-2 flex items-center justify-between sticky top-0 z-10">
                 <span className="text-sm font-bold">薪資明細 - {calculatedSalaries.find(s => s.employeeId === showPayslip)?.employeeName}</span>
-                <Button onClick={() => setShowPayslip(null)} variant="outline" size="sm" className="text-xs h-8">關閉</Button>
+                <button onClick={() => setShowPayslip(null)} className="px-3 py-1 text-xs bg-transparent text-white border border-white/50 rounded-sm hover:bg-white/20">關閉</button>
               </div>
               <div className="p-4">
                 {(() => {

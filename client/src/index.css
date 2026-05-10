@@ -1,104 +1,146 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@theme {
-  --color-primary: oklch(0.5 0.15 240);
-  --color-primary-foreground: oklch(1 0 0);
-  --color-secondary: oklch(0.6 0.12 200);
-  --color-accent: oklch(0.7 0.15 280);
-  --color-background: oklch(0.98 0.01 240);
-  --color-foreground: oklch(0.08 0.02 240);
-  --color-card: oklch(0.95 0.01 240);
-  --color-card-foreground: oklch(0.1 0.02 240);
-  --color-muted: oklch(0.85 0.02 240);
-  --color-muted-foreground: oklch(0.35 0.05 240);
-  --color-border: oklch(0.9 0.01 240);
-  --color-input: oklch(0.95 0.01 240);
-  --color-ring: oklch(0.5 0.15 240);
-  --color-destructive: oklch(0.5 0.2 30);
-  --color-destructive-foreground: oklch(1 0 0);
-  --color-success: oklch(0.6 0.15 150);
-  --color-warning: oklch(0.7 0.15 60);
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* 科技風格自訂色 */
+  --color-neon-blue: oklch(0.7 0.2 240);
+  --color-neon-cyan: oklch(0.8 0.18 195);
+  --color-neon-green: oklch(0.75 0.2 155);
+  --color-neon-purple: oklch(0.6 0.25 290);
+  --color-neon-orange: oklch(0.75 0.2 55);
+  --color-neon-pink: oklch(0.7 0.22 350);
+  --color-dark-bg: oklch(0.18 0.025 260);
+  --color-dark-card: oklch(0.22 0.03 260);
+  --color-dark-surface: oklch(0.25 0.035 260);
+}
+
+:root {
+  --primary: oklch(0.65 0.2 240);
+  --primary-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.7 0.2 240);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --chart-1: oklch(0.7 0.2 240);
+  --chart-2: oklch(0.8 0.18 195);
+  --chart-3: oklch(0.75 0.2 155);
+  --chart-4: oklch(0.6 0.25 290);
+  --chart-5: oklch(0.75 0.2 55);
+  --radius: 0.5rem;
+  --background: oklch(0.16 0.025 260);
+  --foreground: oklch(0.92 0.01 240);
+  --card: oklch(0.20 0.03 260);
+  --card-foreground: oklch(0.92 0.01 240);
+  --popover: oklch(0.22 0.03 260);
+  --popover-foreground: oklch(0.92 0.01 240);
+  --secondary: oklch(0.25 0.03 260);
+  --secondary-foreground: oklch(0.85 0.01 240);
+  --muted: oklch(0.27 0.025 260);
+  --muted-foreground: oklch(0.65 0.02 240);
+  --accent: oklch(0.7 0.2 195);
+  --accent-foreground: oklch(0.1 0.02 260);
+  --destructive: oklch(0.65 0.25 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.33 0.04 260);
+  --input: oklch(0.25 0.03 260);
+  --ring: oklch(0.65 0.2 240);
+  --sidebar: oklch(0.17 0.03 260);
+  --sidebar-foreground: oklch(0.9 0.01 240);
+  --sidebar-accent: oklch(0.30 0.04 260);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.33 0.04 260);
+  --sidebar-ring: oklch(0.65 0.2 240);
+}
+
+.dark {
+  --primary: oklch(0.65 0.2 240);
+  --primary-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.7 0.2 240);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --background: oklch(0.16 0.025 260);
+  --foreground: oklch(0.92 0.01 240);
+  --card: oklch(0.20 0.03 260);
+  --card-foreground: oklch(0.92 0.01 240);
+  --popover: oklch(0.22 0.03 260);
+  --popover-foreground: oklch(0.92 0.01 240);
+  --secondary: oklch(0.25 0.03 260);
+  --secondary-foreground: oklch(0.85 0.01 240);
+  --muted: oklch(0.27 0.025 260);
+  --muted-foreground: oklch(0.65 0.02 240);
+  --accent: oklch(0.7 0.2 195);
+  --accent-foreground: oklch(0.1 0.02 260);
+  --destructive: oklch(0.65 0.25 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.33 0.04 260);
+  --input: oklch(0.25 0.03 260);
+  --ring: oklch(0.65 0.2 240);
+  --chart-1: oklch(0.7 0.2 240);
+  --chart-2: oklch(0.8 0.18 195);
+  --chart-3: oklch(0.75 0.2 155);
+  --chart-4: oklch(0.6 0.25 290);
+  --chart-5: oklch(0.75 0.2 55);
+  --sidebar: oklch(0.17 0.03 260);
+  --sidebar-foreground: oklch(0.9 0.01 240);
+  --sidebar-accent: oklch(0.30 0.04 260);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.33 0.04 260);
+  --sidebar-ring: oklch(0.65 0.2 240);
 }
 
 @layer base {
   * {
+    @apply border-border outline-ring/50;
   }
-
+  html {
+    font-family: 'Noto Sans TC', 'Orbitron', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
   body {
-    font-feature-settings: "rlig" 1, "calt" 1;
-  }
-
-  input,
-  textarea,
-  select {
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-  }
-
-  button {
-  }
-
-  h1 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-
-  h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  h3 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  label {
-    font-size: 0.875rem;
-    font-weight: 500;
+    @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, oklch(0.25 0.08 240 / 30%) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, oklch(0.23 0.06 290 / 20%) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, oklch(0.20 0.05 195 / 15%) 0%, transparent 50%);
+    background-attachment: fixed;
   }
 }
 
 @layer components {
-  .glass-card {
-  }
-
-  .glass-card:hover {
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 25px 50px -12px rgba(0, 0, 0, 0.1);
-    border-color: rgba(59, 130, 246, 0.2);
-  }
-
-  .glass-btn {
-  }
-
-  .glass-btn:hover {
-  }
-
-  .gradient-text {
-    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .gradient-btn {
-    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-    color: white;
-    font-weight: 600;
-    transition: all 0.3s ease;
-  }
-
-  .gradient-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
-  }
-
   .container {
     width: 100%;
     margin-left: auto;
@@ -107,192 +149,185 @@
     padding-right: 1rem;
   }
 
-  @media (min-width: 640px) {
-    .container {
-      max-width: 640px;
-    }
+  .flex {
+    min-height: 0;
+    min-width: 0;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     .container {
-      max-width: 768px;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      max-width: 1024px;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .container {
+      padding-left: 2rem;
+      padding-right: 2rem;
       max-width: 1280px;
     }
   }
 
-  .flex {
-    display: flex;
-    min-width: 0;
-    min-height: 0;
+  /* 科技風格霓虹發光效果 */
+  .neon-glow-blue {
+    box-shadow: 0 0 5px oklch(0.7 0.2 240 / 40%), 0 0 20px oklch(0.7 0.2 240 / 20%), inset 0 0 5px oklch(0.7 0.2 240 / 10%);
   }
-}
-
-@layer utilities {
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-in-out;
+  .neon-glow-cyan {
+    box-shadow: 0 0 5px oklch(0.8 0.18 195 / 40%), 0 0 20px oklch(0.8 0.18 195 / 20%), inset 0 0 5px oklch(0.8 0.18 195 / 10%);
   }
-
-  .animate-slide-in-up {
-    animation: slideInUp 0.5s ease-out;
+  .neon-glow-green {
+    box-shadow: 0 0 5px oklch(0.75 0.2 155 / 40%), 0 0 20px oklch(0.75 0.2 155 / 20%), inset 0 0 5px oklch(0.75 0.2 155 / 10%);
   }
-
-  .animate-scale-in {
-    animation: scaleIn 0.3s ease-out;
+  .neon-glow-purple {
+    box-shadow: 0 0 5px oklch(0.6 0.25 290 / 40%), 0 0 20px oklch(0.6 0.25 290 / 20%), inset 0 0 5px oklch(0.6 0.25 290 / 10%);
   }
-
-  .transition-page {
-    transition: opacity 0.5s ease-in-out;
+  .neon-text-blue {
+    color: oklch(0.75 0.2 240);
+    text-shadow: 0 0 8px oklch(0.7 0.2 240 / 60%), 0 0 20px oklch(0.7 0.2 240 / 30%);
   }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .neon-text-cyan {
+    color: oklch(0.85 0.18 195);
+    text-shadow: 0 0 8px oklch(0.8 0.18 195 / 60%), 0 0 20px oklch(0.8 0.18 195 / 30%);
+  }
+  .neon-text-green {
+    color: oklch(0.8 0.2 155);
+    text-shadow: 0 0 8px oklch(0.75 0.2 155 / 60%), 0 0 20px oklch(0.75 0.2 155 / 30%);
   }
 
-  @keyframes slideInUp {
-    from {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
+  /* 科技風格卡片 */
+  .tech-card {
+    background: oklch(0.20 0.03 260 / 80%);
+    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 10%), inset 0 1px 0 oklch(1 0 0 / 5%);
+  }
+  .tech-card:hover {
+    border-color: oklch(0.5 0.12 240 / 60%);
+    box-shadow: 0 0 20px oklch(0.7 0.2 240 / 20%), inset 0 1px 0 oklch(1 0 0 / 8%);
   }
 
-  @keyframes scaleIn {
-    from {
-      transform: scale(0.95);
-      opacity: 0;
-    }
-    to {
-      transform: scale(1);
-      opacity: 1;
-    }
+  /* 科技風格按鈕 */
+  .tech-btn {
+    background: linear-gradient(135deg, oklch(0.25 0.05 240) 0%, oklch(0.2 0.04 260) 100%);
+    border: 1px solid oklch(0.4 0.1 240 / 60%);
+    color: oklch(0.85 0.08 240);
+    transition: all 0.2s ease;
+  }
+  .tech-btn:hover {
+    background: linear-gradient(135deg, oklch(0.3 0.08 240) 0%, oklch(0.25 0.06 260) 100%);
+    border-color: oklch(0.6 0.15 240 / 80%);
+    box-shadow: 0 0 12px oklch(0.7 0.2 240 / 30%);
+    color: oklch(0.95 0.02 240);
+  }
+  .tech-btn-primary {
+    background: linear-gradient(135deg, oklch(0.5 0.18 240) 0%, oklch(0.4 0.2 260) 100%);
+    border: 1px solid oklch(0.6 0.2 240 / 70%);
+    color: oklch(0.98 0 0);
+    text-shadow: 0 0 6px oklch(0.7 0.2 240 / 40%);
+  }
+  .tech-btn-primary:hover {
+    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.45 0.22 260) 100%);
+    box-shadow: 0 0 18px oklch(0.7 0.2 240 / 50%);
+  }
+  .tech-btn-cyan {
+    background: linear-gradient(135deg, oklch(0.45 0.15 195) 0%, oklch(0.35 0.12 210) 100%);
+    border: 1px solid oklch(0.6 0.18 195 / 70%);
+    color: oklch(0.98 0 0);
+  }
+  .tech-btn-cyan:hover {
+    background: linear-gradient(135deg, oklch(0.5 0.18 195) 0%, oklch(0.4 0.15 210) 100%);
+    box-shadow: 0 0 18px oklch(0.8 0.18 195 / 40%);
   }
 
-  @keyframes pulse {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
+  /* 科技風格表格 */
+  .tech-table {
+    border: 1px solid oklch(0.3 0.05 240 / 60%);
+    background: oklch(0.18 0.025 260 / 90%);
+  }
+  .tech-table th {
+    background: linear-gradient(180deg, oklch(0.25 0.05 240) 0%, oklch(0.20 0.04 260) 100%);
+    border-bottom: 2px solid oklch(0.5 0.15 240 / 50%);
+    color: oklch(0.85 0.1 240);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tech-table td {
+    border-bottom: 1px solid oklch(0.30 0.03 260 / 50%);
+    color: oklch(0.85 0.02 240);
+  }
+  .tech-table tr:hover td {
+    background: oklch(0.25 0.04 240 / 40%);
   }
 
-  .pulse {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  /* 科技風格輸入框 */
+  .tech-input {
+    background: oklch(0.20 0.03 260 / 80%);
+    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    color: oklch(0.9 0.02 240);
+    transition: all 0.2s ease;
   }
-}
-
-/* 響應式設計 */
-@media (max-width: 640px) {
-  body {
-    font-size: 0.875rem;
+  .tech-input:focus {
+    border-color: oklch(0.6 0.18 240);
+    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 30%);
+    outline: none;
   }
-
-  button, a, input, select, textarea {
-    min-height: 3rem;
-    min-width: 3rem;
-  }
-
-  .card {
-    margin: 0.5rem;
+  .tech-input::placeholder {
+    color: oklch(0.5 0.03 240);
   }
 
-  table {
-    font-size: 0.75rem;
+  /* 科技風格選擇框 */
+  .tech-select {
+    background: oklch(0.20 0.03 260 / 80%);
+    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    color: oklch(0.9 0.02 240);
+  }
+  .tech-select:focus {
+    border-color: oklch(0.6 0.18 240);
+    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 30%);
   }
 
-  th, td {
-    padding: 0.5rem;
+  /* 動態掃描線效果 */
+  .scanline::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, oklch(0.8 0.18 195 / 60%), transparent);
+    animation: scanline 3s ease-in-out infinite;
+  }
+  @keyframes scanline {
+    0%, 100% { top: 0; opacity: 0; }
+    50% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
   }
 
-  .grid {
-    grid-template-columns: 1fr;
+  /* 脈衝動畫 */
+  @keyframes pulse-neon {
+    0%, 100% { box-shadow: 0 0 5px oklch(0.7 0.2 240 / 30%); }
+    50% { box-shadow: 0 0 20px oklch(0.7 0.2 240 / 60%), 0 0 40px oklch(0.7 0.2 240 / 20%); }
+  }
+  .pulse-neon {
+    animation: pulse-neon 2s ease-in-out infinite;
   }
 
-  .grid-2 {
-    grid-template-columns: repeat(2, 1fr);
+  /* 漸層邊框 */
+  .gradient-border {
+    position: relative;
   }
-
-  .grid-3 {
-    grid-template-columns: repeat(3, 1fr);
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, oklch(0.7 0.2 240), oklch(0.8 0.18 195), oklch(0.75 0.2 155));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
-
-  .sticky-bottom {
-    position: sticky;
-    bottom: 0;
-  }
-
-  .title-lg {
-    font-size: 1.25rem;
-  }
-
-  .title-md {
-    font-size: 1.125rem;
-  }
-
-  .title-sm {
-    font-size: 1rem;
-  }
-
-  .px-lg {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  .active\:scale-95:active {
-    transform: scale(0.95);
-  }
-
-  .text-xs {
-    font-size: 0.75rem;
-  }
-
-  .p-2 {
-    padding: 0.5rem;
-  }
-
-  button, a, input, select, textarea {
-    min-height: 2.5rem;
-    min-width: 2.5rem;
-  }
-}
-
-/* 現場簽到優化 */
-.checkin-container {
-  width: 100%;
-  max-width: 28rem;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 1rem;
-}
-
-.checkin-btn {
-  width: 100%;
-  padding: 1rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.checkin-title {
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 700;
 }

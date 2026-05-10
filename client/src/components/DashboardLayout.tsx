@@ -28,18 +28,18 @@ import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "儀表板", path: "/dashboard", section: "主要" },
-  { icon: Users, label: "排班管理", path: "/scheduling", section: "工作" },
-  { icon: Users, label: "考勤記錄", path: "/attendance", section: "工作" },
-  { icon: Users, label: "員工管理", path: "/employees", section: "工作" },
-  { icon: Users, label: "假別管理", path: "/leave-management", section: "工作" },
-  { icon: Users, label: "加退保管理", path: "/insurance-management", section: "工作" },
-  { icon: Users, label: "本地帳號", path: "/local-accounts", section: "管理" },
-  { icon: Cloud, label: "備份管理", path: "/backup", section: "管理" },
+  { icon: LayoutDashboard, label: "儀表板", path: "/dashboard" },
+  { icon: Users, label: "排班管理", path: "/scheduling" },
+  { icon: Users, label: "考勤記錄", path: "/attendance" },
+  { icon: Users, label: "員工管理", path: "/employees" },
+  { icon: Users, label: "假別管理", path: "/leave-management" },
+  { icon: Users, label: "加退保管理", path: "/insurance-management" },
+  { icon: Users, label: "本地帳號", path: "/local-accounts" },
+  { icon: Cloud, label: "備份管理", path: "/backup" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
-const DEFAULT_WIDTH = 260;
+const DEFAULT_WIDTH = 280;
 const MIN_WIDTH = 200;
 const MAX_WIDTH = 480;
 

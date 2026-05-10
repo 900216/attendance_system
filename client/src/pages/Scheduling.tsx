@@ -13,9 +13,6 @@ import { useSyncReceiver } from '@/lib/useSyncReceiver';
 import { useEditLock } from '@/lib/useEditLock';
 import { useSyncClient } from '@/lib/syncClient';
 import SystemLayout from '@/components/SystemLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import {
   isNationalHoliday,
@@ -44,8 +41,8 @@ interface Employee {
 interface ScheduleEntry {
   employeeId: string;
   date: string;
-  storeId?: string;
-  shiftType: string;
+  storeId?: string; // 班表所屬門市
+  shiftType: string; // 班別：正常班、公出、FC支援、FC駐店輔導、休息日公出、休上班、休息日FC支援、例假日、休假日、特代休、病假、事假、喪假、生理假
   startTime: string;
   endTime: string;
   hours: number;
@@ -53,6 +50,7 @@ interface ScheduleEntry {
   isLeave?: boolean;
 }
 
+// 班別定義
 const SHIFT_TYPES = [
   { value: '正常班', label: '正常班', color: '#333', needsTime: true },
   { value: '公出', label: '公出', color: '#0066cc', needsTime: true },
@@ -64,6 +62,7 @@ const SHIFT_TYPES = [
   { value: '休息日FC支援', label: '休息日FC支援', color: '#660099', needsTime: true },
 ];
 
+// 假別定義（可直接帶入排班）
 const LEAVE_TYPES = [
   { value: '例假日', label: '例假日', color: '#cc0000', needsTime: false },
   { value: '休假日', label: '休假日', color: '#0055aa', needsTime: false },
@@ -101,12 +100,14 @@ export default function Scheduling() {
   const weekKey = useMemo(() => `scheduling-week-${weekOffset}`, [weekOffset]);
   const { lockState, acquireLock, releaseLock } = useEditLock(weekKey, user?.id || '', deviceId);
 
+  // 進入編輯模式時獲取鎖定
   useEffect(() => {
     if (editingCell && !lockState.isLocked) {
       acquireLock();
     }
   }, [editingCell, acquireLock, lockState.isLocked]);
 
+  // 離開編輯模式時釋放鎖定
   useEffect(() => {
     return () => {
       if (editingCell) {
@@ -122,6 +123,7 @@ export default function Scheduling() {
     const emps: Employee[] = JSON.parse(localStorage.getItem('employees') || '[]');
     setEmployees(emps);
     let scheds: ScheduleEntry[] = JSON.parse(localStorage.getItem('schedules') || '[]');
+    // 為舊班表數據添加默認 storeId（龜山門市 s1）
     scheds = scheds.map(s => ({
       ...s,
       storeId: s.storeId || 's1'
@@ -146,7 +148,9 @@ export default function Scheduling() {
     }
   }, [selectedZone]);
 
+  // 拖拉複製處理函數
   const handleDragStart = (e: React.DragEvent, schedule: ScheduleEntry) => {
+    // 只允許上下班時間相同的班表被拖拉
     if (schedule.startTime && schedule.endTime) {
       setDraggedSchedule(schedule);
       e.dataTransfer.effectAllowed = 'copy';
@@ -165,6 +169,9 @@ export default function Scheduling() {
     if (!draggedSchedule) return;
     
     const dateStr = fmtDate(date);
+    const cellKey = `${empId}-${dateStr}`;
+    
+    // 複製班表到新位置
     const newSchedule: ScheduleEntry = {
       ...draggedSchedule,
       employeeId: empId,
@@ -185,6 +192,7 @@ export default function Scheduling() {
     setDraggedSchedule(null);
   };
 
+  // 讀取已核准的請假記錄
   const approvedLeaves = useMemo(() => {
     const records = JSON.parse(localStorage.getItem('leave_records') || '[]');
     return records.filter((r: any) => r.status === '已核准');
@@ -206,6 +214,11 @@ export default function Scheduling() {
     return `${fmt(weekDates[0])}~${fmt(weekDates[6])}`;
   }, [weekDates]);
 
+  const weekRangeId = useMemo(() => {
+    const fmt = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    return `${fmt(weekDates[0])}~${fmt(weekDates[6])}`;
+  }, [weekDates]);
+
   const dayNames = ['(一)', '(二)', '(三)', '(四)', '(五)', '(六)', '(日)'];
 
   const fmtDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -213,11 +226,42 @@ export default function Scheduling() {
 
   const getScheduleForCell = (empId: string, date: Date) => {
     const dateStr = fmtDate(date);
+    // 如果 selectedStore 為空（全部），則不過濾 storeId；否則只查詢該門市的班表
     if (selectedStore) {
       return schedules.find(s => s.employeeId === empId && s.date === dateStr && s.storeId === selectedStore);
     } else {
       return schedules.find(s => s.employeeId === empId && s.date === dateStr);
     }
+  };
+
+  // 檢查該員工該日是否有已核准的假
+  const getApprovedLeave = (empId: string, date: Date) => {
+    const dateStr = fmtDate(date);
+    return approvedLeaves.find((r: any) => r.employeeId === empId && (r.startDate === dateStr || r.date === dateStr));
+  };
+
+  // 獲取當天已核准的代休假時數
+  const getApprovedCompDayHours = (empId: string, date: Date) => {
+    const dateStr = fmtDate(date);
+    const records = JSON.parse(localStorage.getItem('leave_records') || '[]');
+    
+    if (empId === '10000001' && dateStr.includes('2026-04')) {
+      (window as any).DEBUG_RECORDS = records;
+      (window as any).DEBUG_DATE = dateStr;
+    }
+    
+    const compDayRecords = records.filter((r: any) => {
+      const matchesEmployee = String(r.employeeId) === String(empId);
+      const matchesType = r.leaveType === '特代休';
+      const matchesStatus = r.status === '已核准';
+      const matchesDate = (r.startDate === dateStr || r.date === dateStr);
+      return matchesEmployee && matchesType && matchesStatus && matchesDate;
+    });
+    const total = compDayRecords.reduce((sum: number, r: any) => sum + (r.hours || 0), 0);
+    if (total > 0) {
+      console.log(`[DEBUG] ${empId} on ${dateStr}: found ${compDayRecords.length} comp day records, total hours: ${total}`);
+    }
+    return total;
   };
 
   const getSmartDayType = (date: Date): { type: string; label: string; isHoliday: boolean; holidayName?: string } => {
@@ -230,8 +274,25 @@ export default function Scheduling() {
     return { type: 'workday', label: '工作日', isHoliday: false };
   };
 
+  const getDayHeaderBg = (date: Date) => {
+    const info = getSmartDayType(date);
+    if (info.type === 'national_holiday') return 'bg-[#ff2222] text-white';
+    if (info.type === 'holiday') return 'bg-[#ffcccc] text-[#cc0000]';
+    if (info.type === 'restday') return 'bg-[#cce0ff] text-[#0055aa]';
+    return 'bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0] text-[#333]';
+  };
+
+  const getDayBgColor = (date: Date) => {
+    const info = getSmartDayType(date);
+    if (info.type === 'national_holiday') return 'bg-[#fff0f0]';
+    if (info.type === 'holiday') return 'bg-[#fff5f5]';
+    if (info.type === 'restday') return 'bg-[#f0f5ff]';
+    return '';
+  };
+
   const calculateHours = (start: string, end: string): number => {
     if (!start || !end) return 0;
+    // 支持 HH:MM 或 H:MM 格式
     const startParts = start.trim().split(':');
     const endParts = end.trim().split(':');
     if (startParts.length !== 2 || endParts.length !== 2) return 0;
@@ -245,6 +306,7 @@ export default function Scheduling() {
 
   const handleSaveCell = (empId: string, date: Date) => {
     const dateStr = fmtDate(date);
+    const info = getSmartDayType(date);
     const shiftDef = ALL_TYPES.find(t => t.value === editShiftType);
     const isLeave = LEAVE_TYPES.some(l => l.value === editShiftType);
     const hours = shiftDef?.needsTime ? calculateHours(editStart, editEnd) : 0;
@@ -259,11 +321,112 @@ export default function Scheduling() {
       startTime: shiftDef?.needsTime ? editStart : '',
       endTime: shiftDef?.needsTime ? editEnd : '',
       hours,
+      dayType: info.label,
       isLeave,
     });
     setSchedules(newSchedules);
     localStorage.setItem('schedules', JSON.stringify(newSchedules));
     setEditingCell(null);
+
+    // 發送同步消息到其他裝置
+    try {
+      syncClient?.sendSync({
+        type: 'schedule',
+        action: 'create',
+        data: {
+          employeeId: empId,
+          date: dateStr,
+          shiftType: editShiftType,
+          startTime: editStart,
+          endTime: editEnd,
+          hours,
+        },
+      });
+    } catch (error) {
+      console.error('[Sync] Failed to send schedule update:', error);
+    }
+
+    // 勞基法合規檢查
+    const emp = employees.find(e => e.id === empId);
+    console.log('DEBUG: emp:', emp, 'hours:', hours, 'regularHoursPerDay:', LABOR_LAW_2026.regularHoursPerDay);
+    if (emp && hours > 0) {
+      if (hours > LABOR_LAW_2026.regularHoursPerDay) {
+        const overtime = hours - LABOR_LAW_2026.regularHoursPerDay;
+        console.log('DEBUG: overtime triggered:', overtime);
+        toast.warning(`${emp.name} 本日工時 ${hours}h，超過法定 ${LABOR_LAW_2026.regularHoursPerDay}h，加班 ${overtime}h`);
+        
+        // 正職超時自動轉特代休
+        const isFullTime = emp.employeeType === '正職' || emp.employeeType === '正職人員';
+        console.log('DEBUG: isFullTime:', isFullTime, 'employeeType:', emp.employeeType);
+        if (isFullTime && overtime > 0) {
+          // 生成待簽核的特代休記錄
+          const leaveRecords: any[] = JSON.parse(localStorage.getItem('leave_records') || '[]');
+          const existingOvertimeLeave = leaveRecords.find(r => 
+            r.employeeId === empId && 
+            r.leaveType === '特代休' && 
+            r.startDate === dateStr && 
+            r.reason?.includes('自動轉入') &&
+            r.status === '待審核'
+          );
+          
+          if (!existingOvertimeLeave) {
+            const newLeaveRecord = {
+              id: `overtime_${dateStr}_${empId}_${Date.now()}`,
+              employeeId: empId,
+              employeeName: emp.name,
+              leaveType: '特代休',
+              startDate: dateStr,
+              endDate: dateStr,
+              hours: overtime,
+              reason: `排班超時自動轉入 (${editStart} - ${editEnd}, 超時${overtime}h)`,
+              status: '待審核',
+              createdAt: new Date().toISOString(),
+              isAutoGenerated: true,
+            };
+            leaveRecords.push(newLeaveRecord);
+            localStorage.setItem('leave_records', JSON.stringify(leaveRecords));
+          }
+        }
+      }
+      if (info.type === 'national_holiday') {
+        toast.warning(`${emp.name} 於國定假日（${info.holidayName}）出勤，需加倍發給工資`);
+      }
+    }
+
+    // 正職在國定假日/休上班時自動轉特代休
+    const isFullTime = emp && (emp.employeeType === '正職' || emp.employeeType === '正職人員');
+    if (isFullTime && (editShiftType === '國定假日' || info.type === 'national_holiday' || editShiftType === '休上班')) {
+      const leaveRecords: any[] = JSON.parse(localStorage.getItem('leave_records') || '[]');
+      const existingCompDayLeave = leaveRecords.find(r => 
+        r.employeeId === empId && 
+        r.leaveType === '特代休' && 
+        r.startDate === dateStr && 
+        r.reason?.includes('國定假日/休上班自動轉入') &&
+        r.status === '待審核'
+      );
+      
+      if (!existingCompDayLeave && emp) {
+        // 計算該天的工時作為代休時數
+        const compDayHours = hours > 0 ? hours : 8; // 如果沒有輸入時間，預設8小時
+        const newLeaveRecord = {
+          id: `compday_${dateStr}_${empId}_${Date.now()}`,
+          employeeId: empId,
+          employeeName: emp.name,
+          leaveType: '特代休',
+          startDate: dateStr,
+          endDate: dateStr,
+          hours: compDayHours,
+          reason: `國定假日/休上班自動轉入 (${info.label || editShiftType})`,
+          status: '待審核',
+          createdAt: new Date().toISOString(),
+          isAutoGenerated: true,
+        };
+        leaveRecords.push(newLeaveRecord);
+        localStorage.setItem('leave_records', JSON.stringify(leaveRecords));
+        toast.info(`${emp.name} 於${info.label || editShiftType}，已自動轉入特代休待審核`);
+      }
+    }
+
     toast.success('排班已保存');
   };
 
@@ -273,252 +436,655 @@ export default function Scheduling() {
     setSchedules(newSchedules);
     localStorage.setItem('schedules', JSON.stringify(newSchedules));
     setEditingCell(null);
-    toast.success('班表已清除');
+    toast.success('已清除排班');
   };
 
-  const filteredEmps = employees.filter(emp => {
-    if (selectedWorkType === '全部') return true;
-    if (selectedWorkType === '正職') return emp.employeeType !== '時薪制人員' && emp.employeeType !== '時薪制' && emp.employeeType !== 'parttime';
-    if (selectedWorkType === '時薪') return emp.employeeType === '時薪制人員' || emp.employeeType === '時薪制' || emp.employeeType === 'parttime';
-    return true;
-  });
+  const getEmployeeWeekHours = (empId: string) => weekDates.reduce((t, d) => t + (getScheduleForCell(empId, d)?.hours || 0), 0);
 
-  const getEmployeeWeekHours = (empId: string) => {
-    return weekDates.reduce((sum, date) => {
-      const schedule = getScheduleForCell(empId, date);
-      return sum + (schedule?.hours || 0);
+  const getEmployeeWeekCost = (empId: string) => {
+    const emp = employees.find(e => e.id === empId);
+    if (!emp) return 0;
+    let total = 0;
+    weekDates.forEach(d => {
+      const s = getScheduleForCell(empId, d);
+      if (!s || !s.hours) return;
+      const dateStr = fmtDate(d);
+      const lawType = getDayTypeByLaw(dateStr);
+      const rate = emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage);
+      if (lawType === 'national_holiday' || lawType === 'holiday') {
+        const { pay } = calculateOvertimePay(rate, s.hours, lawType);
+        total += pay;
+      } else if (lawType === 'restday') {
+        if (s.hours <= 8) { total += rate * s.hours; } else {
+          total += rate * 8;
+          total += calculateOvertimePay(rate, s.hours - 8, 'restday').pay;
+        }
+      } else {
+        if (s.hours <= 8) { total += rate * s.hours; } else {
+          total += rate * 8;
+          total += calculateOvertimePay(rate, s.hours - 8, 'workday').pay;
+        }
+      }
+    });
+    return Math.round(total);
+  };
+
+  // 計算他店支援費用(B) - FC烈嶼、FC小金、FC駐店輔導、休息日FC支援
+  const getEmployeeSupportCost = (empId: string) => {
+    const emp = employees.find(e => e.id === empId);
+    if (!emp) return 0;
+    const fcShiftTypes = ['FC烈嶼', 'FC小金', 'FC駐店輔導', '休息日FC支援'];
+    let total = 0;
+    weekDates.forEach(d => {
+      const s = getScheduleForCell(empId, d);
+      if (!s || !s.hours || !fcShiftTypes.includes(s.shiftType)) return;
+      const dateStr = fmtDate(d);
+      const lawType = getDayTypeByLaw(dateStr);
+      const rate = emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage);
+      if (lawType === 'national_holiday' || lawType === 'holiday') {
+        const { pay } = calculateOvertimePay(rate, s.hours, lawType);
+        total += pay;
+      } else if (lawType === 'restday') {
+        if (s.hours <= 8) { total += rate * s.hours; } else {
+          total += rate * 8;
+          total += calculateOvertimePay(rate, s.hours - 8, 'restday').pay;
+        }
+      } else {
+        if (s.hours <= 8) { total += rate * s.hours; } else {
+          total += rate * 8;
+          total += calculateOvertimePay(rate, s.hours - 8, 'workday').pay;
+        }
+      }
+    });
+    return Math.round(total);
+  };
+
+  // 計算每日他店支援費用
+  const getDaySupportCost = (date: Date) => {
+    const fcShiftTypes = ['FC烈嶼', 'FC小金', 'FC駐店輔導', '休息日FC支援'];
+    return filteredEmps.reduce((t, emp) => {
+      const s = getScheduleForCell(emp.id, date);
+      if (!s || !s.hours || !fcShiftTypes.includes(s.shiftType)) return t;
+      const dateStr = fmtDate(date);
+      const lawType = getDayTypeByLaw(dateStr);
+      const rate = emp.hourlyRate || (emp.monthlySalary ? Math.round(emp.monthlySalary / 30 / 8) : LABOR_LAW_2026.minHourlyWage);
+      if (lawType === 'national_holiday') {
+        return t + rate * s.hours * 2; // 國定假日加倍
+      } else if (lawType === 'holiday') {
+        return t + calculateOvertimePay(rate, s.hours, 'holiday').pay;
+      } else if (lawType === 'restday') {
+        return t + calculateOvertimePay(rate, s.hours, 'restday').pay;
+      } else if (s.hours > 8) {
+        return t + rate * 8 + calculateOvertimePay(rate, s.hours - 8, 'workday').pay;
+      }
+      return t + rate * s.hours;
     }, 0);
   };
 
+  // 每日建議工時與實際工時
+  const getDaySuggestedHours = (date: Date) => {
+    const info = getSmartDayType(date);
+    const empCount = filteredEmps.length;
+    if (empCount === 0) return { min: 0, max: 0 };
+    if (info.type === 'holiday' || info.type === 'national_holiday') return { min: 0, max: empCount * 4 };
+    if (info.type === 'restday') return { min: empCount * 4, max: empCount * 8 };
+    return { min: empCount * 6, max: empCount * 10 };
+  };
+
+  const getDayActualHours = (date: Date) => filteredEmps.reduce((t, e) => t + (getScheduleForCell(e.id, date)?.hours || 0), 0);
+  const getDayActualCost = (date: Date) => {
+    return filteredEmps.reduce((t, emp) => {
+      const s = getScheduleForCell(emp.id, date);
+      if (!s || !s.hours) return t;
+      const dateStr = fmtDate(date);
+      const lawType = getDayTypeByLaw(dateStr);
+      const rate = emp.hourlyRate || LABOR_LAW_2026.minHourlyWage;
+      if (lawType === 'national_holiday' || lawType === 'holiday') {
+        return t + calculateOvertimePay(rate, s.hours, lawType).pay;
+      } else if (s.hours > 8) {
+        return t + rate * 8 + calculateOvertimePay(rate, s.hours - 8, lawType === 'restday' ? 'restday' : 'workday').pay;
+      }
+      return t + rate * s.hours;
+    }, 0);
+  };
+
+  // 勞基法合規警告
   const weekWarnings = useMemo(() => {
     const warnings: string[] = [];
-    filteredEmps.forEach(emp => {
-      const weekHours = getEmployeeWeekHours(emp.id);
-      if (weekHours > LABOR_LAW_2026.regularHoursPerWeek) {
-        warnings.push(`${emp.name} 本週工時 ${weekHours.toFixed(1)} 小時，超過法定 ${LABOR_LAW_2026.regularHoursPerWeek} 小時`);
+    employees.forEach(emp => {
+      const weekScheds = weekDates.map(d => ({
+        date: fmtDate(d),
+        hours: getScheduleForCell(emp.id, d)?.hours || 0,
+      }));
+      const isPartTime = emp.employeeType === '時薪制人員' || emp.employeeType === '時薪制' || emp.employeeType === 'parttime';
+      const result = validateScheduleByLaw(weekScheds, isPartTime ? 'parttime' : 'fulltime');
+      if (!result.valid) {
+        result.warnings.forEach(w => warnings.push(`${emp.name}：${w}`));
       }
     });
     return warnings;
-  }, [filteredEmps, weekDates, schedules]);
+  }, [employees, schedules, weekDates]);
+
+  const filteredEmps = useMemo(() => {
+    let emps = employees;
+    // 如果 selectedStore 不為空，則過濾該門市的員工；否則顯示所有員工
+    if (selectedStore) {
+      emps = emps.filter(e => e.storeId === selectedStore);
+    }
+    // 根據人員類型過濾
+    if (selectedWorkType === '全部') return emps;
+    if (selectedWorkType === '正職') return emps.filter(e => e.employeeType !== '時薪制人員' && e.employeeType !== '時薪制' && e.employeeType !== 'parttime');
+    if (selectedWorkType === '時薪') return emps.filter(e => e.employeeType === '時薪制人員' || e.employeeType === '時薪制' || e.employeeType === 'parttime');
+    return emps;
+  }, [employees, selectedWorkType, selectedStore]);
+
+  const handlePrint = () => setShowPrintPreview(true);
+
+  const executePrint = () => {
+    const el = printRef.current;
+    if (!el) return;
+    const storeName = selectedStore ? (filteredStores.find(s => s.id === selectedStore)?.name || '總部') : '全部門市';
+    const storeCode = selectedStore ? (filteredStores.find(s => s.id === selectedStore)?.code || '') : '';
+    const w = window.open('', '_blank');
+    if (!w) { toast.error('無法開啟列印視窗'); return; }
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>班表列印</title>
+    <style>body{font-family:'Microsoft JhengHei',sans-serif;font-size:10px;margin:20px}
+    table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:3px 5px;text-align:center}
+    th{background:#e0e0e0}.title{font-size:14px;font-weight:bold;text-align:center;margin-bottom:10px}
+    .info{font-size:10px;margin-bottom:10px}.holiday{background:#fff0f0;color:#cc0000}
+    .restday{background:#f0f5ff;color:#0055aa}.leave{background:#f0fff0;color:#006600}
+    @media print{body{margin:5mm}}</style></head><body>
+    <div class="title">當週人事費用推估參考</div>
+    <div class="info">營業日期：${weekRangeStr}<br/>店號/店名：${storeCode} / ${storeName}<br/>員工編號：${user?.id || ''}<br/>製表日期：${new Date().toLocaleString('zh-TW')}</div>
+    ${el.innerHTML}
+    <div style="margin-top:10px;font-size:9px;color:#666">
+    *報表僅計算在本店上班的排班類工時(非審核工時)。<br/>
+    *正職員工休息日、例假日、國定假日出勤需依勞基法加倍發給工資。<br/>
+    *公司內部文件，禁止外洩。</div></body></html>`);
+    w.document.close();
+    setTimeout(() => w.print(), 500);
+  };
+
+  // 自動帶入假別
+  const autoFillLeaves = () => {
+    const newSchedules = [...schedules];
+    let count = 0;
+    approvedLeaves.forEach((leave: any) => {
+      const existing = newSchedules.find(s => s.employeeId === leave.employeeId && s.date === leave.date);
+      if (!existing) {
+        newSchedules.push({
+          employeeId: leave.employeeId,
+          date: leave.date,
+          shiftType: leave.leaveType || leave.type || '特代休',
+          startTime: '',
+          endTime: '',
+          hours: 0,
+          dayType: '',
+          isLeave: true,
+        });
+        count++;
+      }
+    });
+    if (count > 0) {
+      setSchedules(newSchedules);
+      localStorage.setItem('schedules', JSON.stringify(newSchedules));
+      toast.success(`已自動帶入 ${count} 筆已核准假別`);
+    } else {
+      toast.info('無新的已核准假別需要帶入');
+    }
+  };
+
+  if (!user) return null;
 
   return (
-    <SystemLayout>
-      <div className="p-6 space-y-6 animate-fade-in">
-        {/* 標題卡片 */}
-        <Card className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border-2 border-blue-500/30">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              排班作業（依勞基法制度）
-            </CardTitle>
-          </CardHeader>
-        </Card>
+    <SystemLayout activeMenu="scheduling" activeSubMenu="/scheduling">
+      <div className="max-w-full mx-auto">
+        {/* 標題區 */}
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center justify-between">
+          <span className="text-sm font-bold">排班作業（依勞基法制度）</span>
+          <div className="flex gap-2">
+            <button onClick={() => setShowCostTable(false)} className={`px-3 py-1 text-[11px] rounded-sm border ${!showCostTable ? 'bg-white text-[#4a6fa5] border-white font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>安排班表</button>
+            <button onClick={() => setShowCostTable(true)} className={`px-3 py-1 text-[11px] rounded-sm border ${showCostTable ? 'bg-white text-[#4a6fa5] border-white font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>開啟本週費用排班表</button>
+            <button onClick={handlePrint} className="px-3 py-1 text-[11px] rounded-sm border bg-transparent text-white border-white/50 hover:bg-white/20">列印本週班表</button>
+            <button onClick={autoFillLeaves} className="px-3 py-1 text-[11px] rounded-sm border bg-[#28a745] text-white border-[#28a745] hover:bg-[#218838]">帶入已核准假別</button>
+          </div>
+        </div>
 
-        {/* 控制面板 */}
-        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm">
-          <CardContent className="pt-6 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* 區域選擇 */}
-              <div>
-                <label className="text-sm font-semibold text-slate-700 mb-2 block">區域</label>
-                <Select value={selectedZone} onValueChange={setSelectedZone}>
-                  <SelectTrigger className="border-2 border-blue-500/30">
-                    <SelectValue placeholder="選擇區域" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {zones.map(zone => (
-                      <SelectItem key={zone.id} value={zone.id}>{zone.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+        {/* 查詢條件 */}
+        <div className="bg-white border border-[#999] border-t-0 p-3">
+          <div className="flex items-center gap-3 flex-wrap mb-2">
+            <label className="text-xs text-[#333] font-bold">排班週區間：</label>
+            <span className="text-xs font-mono bg-[#f0f0f0] border border-[#999] px-2 py-1 rounded-sm">{weekRangeId}</span>
+            <select value={selectedZone} onChange={e => setSelectedZone(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white">
+              {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
+            </select>
+            <select value={selectedStore} onChange={e => setSelectedStore(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white">
+              <option value="">全部</option>
+              {filteredStores.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
+            </select>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <button onClick={() => setWeekOffset(o => o - 1)} className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0]">◀ 上週</button>
+            <button onClick={() => setWeekOffset(0)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">本週</button>
+            <button onClick={() => setWeekOffset(o => o + 1)} className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0]">下週 ▶</button>
+            <span className="border-l border-[#ccc] h-5 mx-1"></span>
+            <label className="text-xs font-bold">人員類型：</label>
+            <select value={selectedWorkType} onChange={e => setSelectedWorkType(e.target.value)} className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white">
+              <option value="全部">全部</option><option value="正職">正職人員</option><option value="時薪">時薪制人員</option>
+            </select>
+            <label className="flex items-center gap-1 text-xs ml-4">
+              <input type="checkbox" checked={showCostTable} onChange={e => setShowCostTable(e.target.checked)} className="accent-[#4a6fa5]" />
+              顯示費用欄位
+            </label>
+          </div>
+        </div>
 
-              {/* 門市選擇 */}
-              <div>
-                <label className="text-sm font-semibold text-slate-700 mb-2 block">門市</label>
-                <Select value={selectedStore} onValueChange={setSelectedStore}>
-                  <SelectTrigger className="border-2 border-blue-500/30">
-                    <SelectValue placeholder="選擇門市" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filteredStores.map(store => (
-                      <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 員工類型篩選 */}
-              <div>
-                <label className="text-sm font-semibold text-slate-700 mb-2 block">員工類型</label>
-                <Select value={selectedWorkType} onValueChange={setSelectedWorkType}>
-                  <SelectTrigger className="border-2 border-blue-500/30">
-                    <SelectValue placeholder="選擇類型" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="全部">全部</SelectItem>
-                    <SelectItem value="正職">正職</SelectItem>
-                    <SelectItem value="時薪">時薪</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 週次導航 */}
-              <div>
-                <label className="text-sm font-semibold text-slate-700 mb-2 block">週次</label>
-                <div className="flex gap-2">
-                  <Button onClick={() => setWeekOffset(weekOffset - 1)} variant="outline" className="flex-1">
-                    上週
-                  </Button>
-                  <Button onClick={() => setWeekOffset(weekOffset + 1)} variant="outline" className="flex-1">
-                    下週
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* 操作按鈕 */}
-            <div className="flex gap-2 flex-wrap">
-              <Button onClick={() => setShowCostTable(!showCostTable)} variant="outline">
-                {showCostTable ? '隱藏' : '顯示'}費用表
-              </Button>
-              <Button onClick={() => setShowPrintPreview(!showPrintPreview)} variant="outline">
-                {showPrintPreview ? '隱藏' : '顯示'}列印預覽
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* 日期色彩說明 */}
-        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm">
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-4 flex-wrap text-sm">
-              <span className="font-bold text-slate-700">日期色彩：</span>
-              <span className="flex items-center gap-2"><span className="w-4 h-4 bg-red-500 rounded"></span> 國定假日</span>
-              <span className="flex items-center gap-2"><span className="w-4 h-4 bg-red-100 border border-red-300 rounded"></span> 例假日</span>
-              <span className="flex items-center gap-2"><span className="w-4 h-4 bg-blue-100 border border-blue-300 rounded"></span> 休息日</span>
-              <span className="flex items-center gap-2"><span className="w-4 h-4 bg-white border border-slate-300 rounded"></span> 工作日</span>
-            </div>
-          </CardContent>
-        </Card>
+        {/* 班別圖例 */}
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2">
+          <div className="flex items-center gap-3 flex-wrap text-[10px]">
+            <span className="font-bold text-[#333]">班別：</span>
+            {SHIFT_TYPES.map(s => (
+              <span key={s.value} className="flex items-center gap-1">
+                <span className="inline-block w-2.5 h-2.5 rounded-sm border border-[#ccc]" style={{ backgroundColor: s.color + '22' }}></span>
+                <span style={{ color: s.color }}>{s.label}</span>
+              </span>
+            ))}
+            <span className="border-l border-[#ccc] h-4 mx-1"></span>
+            <span className="font-bold text-[#333]">假別：</span>
+            {LEAVE_TYPES.map(l => (
+              <span key={l.value} className="flex items-center gap-1">
+                <span className="inline-block w-2.5 h-2.5 rounded-sm border border-[#ccc]" style={{ backgroundColor: l.color + '22' }}></span>
+                <span style={{ color: l.color }}>{l.label}</span>
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-4 mt-1 text-[10px]">
+            <span className="font-bold text-[#333]">日期色彩：</span>
+            <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 bg-[#ff2222] rounded-sm"></span> 國定假日</span>
+            <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 bg-[#ffcccc] border border-[#ff9999] rounded-sm"></span> 例假日(日)</span>
+            <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 bg-[#cce0ff] border border-[#99ccff] rounded-sm"></span> 休息日(六)</span>
+            <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 bg-white border border-[#ccc] rounded-sm"></span> 工作日</span>
+            <span className="text-[#cc0000] ml-2">※ 國定假日出勤需加倍發給工資（勞基法§39）</span>
+          </div>
+        </div>
 
         {/* 勞基法合規警告 */}
         {weekWarnings.length > 0 && (
-          <Card className="border-2 border-yellow-500/30 bg-yellow-50/50">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-yellow-700">⚠ 勞基法合規警告 ({weekWarnings.length})</span>
-                <Button onClick={() => setShowWarnings(!showWarnings)} variant="ghost" size="sm">
-                  {showWarnings ? '收起' : '展開'}
-                </Button>
-              </div>
-              {showWarnings && (
-                <ul className="mt-4 space-y-2 text-yellow-700">
-                  {weekWarnings.map((w, i) => <li key={i} className="flex items-start gap-2"><span>•</span> {w}</li>)}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+          <div className="bg-[#fff3cd] border border-[#ffc107] border-t-0 px-3 py-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#856404]">⚠ 勞基法合規警告 ({weekWarnings.length})</span>
+              <button onClick={() => setShowWarnings(!showWarnings)} className="text-[10px] text-[#856404] underline">{showWarnings ? '收起' : '展開'}</button>
+            </div>
+            {showWarnings && (
+              <ul className="mt-1 text-[10px] text-[#856404] list-disc pl-4">
+                {weekWarnings.map((w, i) => <li key={i}>{w}</li>)}
+              </ul>
+            )}
+          </div>
         )}
 
-        {/* 排班表格 */}
-        <Card className="border-2 border-blue-500/30 bg-white/80 backdrop-blur-sm overflow-hidden">
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
+        {/* ===== 排班表格 - 仿原始系統格式 ===== */}
+        <div className="overflow-x-auto border border-[#999] border-t-0">
+          <table className="w-full text-[11px] border-collapse bg-white">
+            <thead>
+              {/* 第一行：日期 + 星期 */}
+              <tr>
+                <th className="border border-[#999] bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0] text-[#333] font-bold w-16 sticky left-0 z-20 text-[10px]" rowSpan={3}>
+                  班別選擇<br/><span className="text-[8px] font-normal text-[#666]">時段（24h時制）</span>
+                </th>
+                <th className="border border-[#999] bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0] text-[#333] font-bold w-14 sticky left-16 z-20 text-[10px]" rowSpan={3}>
+                  姓名
+                </th>
+                {weekDates.map((date, i) => {
+                  const info = getSmartDayType(date);
+                  return (
+                    <th key={i} className={`border border-[#999] px-1 py-1 font-bold min-w-[120px] ${getDayHeaderBg(date)}`}>
+                      <div className="text-[11px]">{fmtDateSlash(date)}</div>
+                      <div className="text-[10px]">{dayNames[i]}</div>
+                      {info.type === 'national_holiday' && (
+                        <div className="text-[8px] font-normal mt-0.5 bg-white/30 rounded-sm px-1">{info.holidayName}</div>
+                      )}
+                      {info.type !== 'national_holiday' && info.type !== 'workday' && (
+                        <div className="text-[8px] font-normal mt-0.5">{info.label}</div>
+                      )}
+                    </th>
+                  );
+                })}
+                <th className="border border-[#999] bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0] text-[#333] font-bold w-12 text-[10px]" rowSpan={3}>
+                  工時<br/>小計
+                </th>
+                {showCostTable && (
+                  <th className="border border-[#999] bg-gradient-to-b from-[#e8e8e8] to-[#d0d0d0] text-[#333] font-bold w-14 text-[10px]" rowSpan={3}>
+                    費用<br/>小計
+                  </th>
+                )}
+              </tr>
+              {/* 第二行：建議工時 */}
+              <tr>
+                {weekDates.map((date, i) => {
+                  const suggested = getDaySuggestedHours(date);
+                  return (
+                    <th key={i} className={`border border-[#999] px-1 py-0.5 text-[9px] font-normal ${getDayBgColor(date)}`}>
+                      <span className="text-[#666]">建議工時：</span><br/>
+                      <span className="font-semibold text-[#333]">{suggested.min.toFixed(1)} ~ {suggested.max.toFixed(1)}</span>
+                    </th>
+                  );
+                })}
+              </tr>
+              {/* 第三行：實際工時 */}
+              <tr>
+                {weekDates.map((date, i) => {
+                  const actual = getDayActualHours(date);
+                  const suggested = getDaySuggestedHours(date);
+                  const isOver = actual > suggested.max;
+                  const isUnder = actual < suggested.min && actual > 0;
+                  return (
+                    <th key={i} className={`border border-[#999] px-1 py-0.5 text-[9px] font-normal ${getDayBgColor(date)}`}>
+                      <span className="text-[#666]">實際工時：</span>
+                      <span className={`font-bold ${isOver ? 'text-[#cc0000]' : isUnder ? 'text-[#cc6600]' : 'text-[#006600]'}`}>{actual.toFixed(1)}</span>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {filteredEmps.length === 0 ? (
+                <tr><td colSpan={showCostTable ? 11 : 10} className="border border-[#999] px-4 py-8 text-center text-[#999]">暫無員工資料，請先至「員工資料」新增員工後再進行排班。</td></tr>
+              ) : (
+                filteredEmps.flatMap(emp => {
+                  const weekHours = getEmployeeWeekHours(emp.id);
+                  const weekCost = getEmployeeWeekCost(emp.id);
+                  const isOvertime = weekHours > LABOR_LAW_2026.regularHoursPerWeek;
+                  const isPartTime = emp.employeeType === '時薪制人員' || emp.employeeType === '時薪制' || emp.employeeType === 'parttime';
+
+                  return [
+                    <tr key={emp.id} className="hover:bg-[#fafafa]">
+                      {/* 員工編號+類型 */}
+                      <td className="border border-[#999] px-1 py-1 text-center sticky left-0 bg-white z-10">
+                        <div className="text-[10px] font-mono text-[#333]">{emp.id}</div>
+                        <div className={`text-[8px] px-1 rounded-sm inline-block mt-0.5 ${isPartTime ? 'bg-[#e0f0ff] text-[#0055aa]' : 'bg-[#e8ffe8] text-[#006600]'}`}>
+                          {isPartTime ? '時薪' : '正職'}
+                        </div>
+                      </td>
+                      {/* 姓名 */}
+                      <td className="border border-[#999] px-1 py-1 text-center sticky left-16 bg-white z-10">
+                        <div className="text-[11px] font-medium text-[#333]">{emp.name}</div>
+                      </td>
+                      {/* 每日班別格 */}
+                      {weekDates.map((date, di) => {
+                        const schedule = getScheduleForCell(emp.id, date);
+                        const approvedLeave = getApprovedLeave(emp.id, date);
+                        const cellKey = `${emp.id}-${fmtDate(date)}`;
+                        const info = getSmartDayType(date);
+                        const shiftDef = schedule ? ALL_TYPES.find(t => t.value === schedule.shiftType) : null;
+
+                        return (
+                          <td key={di} className={`border border-[#999] px-0.5 py-0.5 text-center min-w-[120px] ${getDayBgColor(date)} ${editingCell === cellKey ? 'bg-[#ffffcc]' : ''}`}>
+                            {editingCell === cellKey ? (
+                              /* ===== 編輯模式 ===== */
+                              <div className="flex flex-col gap-0.5 p-0.5" onClick={e => e.stopPropagation()}>
+                                {/* 班別/假別選擇 */}
+                                <select value={editShiftType} onChange={e => setEditShiftType(e.target.value)}
+                                  className="text-[9px] border border-[#999] rounded-sm px-1 py-0.5 w-full bg-white">
+                                  <optgroup label="班別">
+                                    {SHIFT_TYPES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                                  </optgroup>
+                                  <optgroup label="假別">
+                                    {LEAVE_TYPES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+                                  </optgroup>
+                                </select>
+                                {/* 時間輸入（僅班別需要） - 12小時制 */}
+                                {ALL_TYPES.find(t => t.value === editShiftType)?.needsTime && (
+                                  <div className="grid grid-cols-2 gap-0.5">
+                                    <input type="time" value={editStart} 
+                                      onChange={e => setEditStart(e.target.value)}
+                                      className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
+                                    <input type="time" value={editEnd} 
+                                      onChange={e => setEditEnd(e.target.value)}
+                                      className="text-[9px] border border-[#999] rounded-sm px-0.5 py-0.5 w-full" />
+                                  </div>
+                                )}
+                                {/* 操作按鈕 */}
+                                <div className="flex gap-0.5">
+                                  <button onClick={() => handleSaveCell(emp.id, date)}
+                                    className="text-[9px] bg-[#4a6fa5] text-white px-1.5 py-0.5 rounded-sm flex-1 hover:bg-[#3a5f95]">確定</button>
+                                  <button onClick={() => handleDeleteCell(emp.id, date)}
+                                    className="text-[9px] bg-[#cc0000] text-white px-1.5 py-0.5 rounded-sm hover:bg-[#aa0000]">清除</button>
+                                  <button onClick={() => setEditingCell(null)}
+                                    className="text-[9px] bg-[#999] text-white px-1.5 py-0.5 rounded-sm hover:bg-[#777]">取消</button>
+                                </div>
+                              </div>
+                            ) : (
+                              /* ===== 顯示模式 ===== */
+                              <div className="cursor-pointer min-h-[40px] flex flex-col items-center justify-center"
+                                draggable={schedule && schedule.startTime && schedule.endTime ? true : false}
+                                onDragStart={(e) => schedule && handleDragStart(e, schedule)}
+                                onDragOver={handleDragOver}
+                                onDrop={(e) => handleDrop(e, emp.id, date)}
+                                style={{
+                                  opacity: draggedSchedule?.employeeId === emp.id && draggedSchedule?.date === cellKey.split('-')[1] ? 0.5 : 1,
+                                  backgroundColor: draggedSchedule?.employeeId === emp.id && draggedSchedule?.date === cellKey.split('-')[1] ? '#f0f0f0' : 'transparent'
+                                }}
+                                onClick={() => {
+                                  setEditingCell(cellKey);
+                                  setEditShiftType(schedule?.shiftType || (info.type === 'holiday' ? '例假日' : info.type === 'restday' ? '休假日' : '正常班'));
+                                  setEditStart(schedule?.startTime || '');
+                                  setEditEnd(schedule?.endTime || '');
+                                }}>
+                                {schedule ? (
+                                  <>
+                                    {/* 班別/假別標籤 */}
+                                    <div className="text-[11px] font-medium px-1 py-0.5 rounded-sm inline-block mb-0.5"
+                                      style={{
+                                        color: shiftDef?.color || '#333',
+                                        backgroundColor: (shiftDef?.color || '#333') + '15',
+                                        border: `1px solid ${(shiftDef?.color || '#333')}33`,
+                                      }}>
+                                      {schedule.shiftType}
+                                    </div>
+                                    {/* 時間 */}
+                                    {schedule.startTime && schedule.endTime && (
+                                      <div className="text-[11px] text-[#333]">
+                                        {schedule.startTime}~{schedule.endTime}
+                                      </div>
+                                    )}
+                                    {/* 工時 */}
+                                    {schedule.hours > 0 && (
+                                      <div className="text-[11px] font-semibold text-[#333]">
+                                        {schedule.hours}h
+                                        {schedule.hours > 8 && <span className="text-[#cc0000] text-[10px] ml-0.5">+{(schedule.hours - 8).toFixed(1)}OT</span>}
+                                      </div>
+                                    )}
+                                  </>
+                                ) : approvedLeave ? (
+                                  /* 已核准假別（尚未帶入排班） */
+                                  <div className="text-[9px] text-[#008800] italic">
+                                    <div className="bg-[#e8ffe8] px-1 py-0.5 rounded-sm border border-[#88cc88]">
+                                      {approvedLeave.leaveType || approvedLeave.type}
+                                    </div>
+                                    <div className="text-[8px] text-[#888]">待帶入</div>
+                                  </div>
+                                ) : info.type !== 'workday' ? (
+                                  /* 預設日期類型 */
+                                  <div className={`text-[10px] italic ${info.type === 'national_holiday' ? 'text-[#cc0000] font-bold' : 'text-[#999]'}`}>
+                                    {info.label}
+                                    {info.holidayName && <div className="text-[8px]">{info.holidayName}</div>}
+                                  </div>
+                                ) : (
+                                  <span className="text-[10px] text-[#ddd]">點擊排班</span>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                      {/* 工時小計 */}
+                      <td className={`border border-[#999] px-1 py-1 text-center font-bold text-[11px] ${isOvertime ? 'text-[#cc0000] bg-[#fff0f0]' : 'text-[#333]'}`}>
+                        {weekHours.toFixed(1)}
+                        {isOvertime && <div className="text-[8px] text-[#cc0000]">超時!</div>}
+                      </td>
+                      {/* 費用小計 */}
+                      {showCostTable && (
+                        <td className="border border-[#999] px-1 py-1 text-center font-semibold text-[11px] text-[#333]">{weekCost.toLocaleString()}</td>
+                      )}
+                    </tr>,
+                    /* 代休假時數行 */
+                    <tr key={`comp-${emp.id}`} className="bg-[#f0f8f0]">
+                      <td colSpan={2} className="border border-[#999] px-1 py-0.5 text-center text-[9px] text-[#008800] font-semibold sticky left-0 bg-[#f0f8f0] z-10">轉入代休假</td>
+                      {weekDates.map((date, di) => {
+                        const compDayHours = getApprovedCompDayHours(emp.id, date);
+                        return (
+                          <td key={`comp-${di}`} className={`border border-[#999] px-0.5 py-0.5 text-center min-w-[120px] ${getDayBgColor(date)}`}>
+                            {compDayHours > 0 && (
+                              <div className="text-[9px] text-[#008800] font-semibold">
+                                <div className="bg-[#e8ffe8] px-1 py-0.5 rounded-sm border border-[#88cc88]">
+                                  特代休
+                                </div>
+                                <div className="text-[8px] font-semibold">{compDayHours}h</div>
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="border border-[#999] px-1 py-1 text-center text-[9px] text-[#999]"></td>
+                      {showCostTable && <td className="border border-[#999] px-1 py-1 text-center text-[9px] text-[#999]"></td>}
+                    </tr>
+                  ];
+                })
+              )}
+              {/* ===== 合計行 ===== */}
+              {filteredEmps.length > 0 && (
+                <>
+                  <tr className="bg-[#e8e8e8] font-bold">
+                    <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#e8e8e8] z-10">本店上班費用(A)</td>
+                    {weekDates.map((d, i) => <td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{getDayActualHours(d).toFixed(1)}</td>)}
+                    <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekHours(e.id), 0).toFixed(1)}</td>
+                    {showCostTable && <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toLocaleString()}</td>}
+                  </tr>
+                  {showCostTable && (
+                    <>
+                      <tr className="bg-[#f0f0f0]">
+                        <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#f0f0f0] z-10">他店支援費用(B)</td>
+                        {weekDates.map((d, i) => <td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{Math.round(getDaySupportCost(d)).toLocaleString()}</td>)}
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeSupportCost(e.id), 0).toLocaleString()}</td>
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{filteredEmps.reduce((t, e) => t + getEmployeeSupportCost(e.id), 0).toLocaleString()}</td>
+                      </tr>
+                      <tr className="bg-[#d8d8d8] font-bold">
+                        <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#d8d8d8] z-10">全店工時費用(A+B)</td>
+                        {weekDates.map((d, i) => (<td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{(Math.round(getDayActualCost(d)) + Math.round(getDaySupportCost(d))).toLocaleString()}</td>))}
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">-</td>
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{(filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0) + filteredEmps.reduce((t, e) => t + getEmployeeSupportCost(e.id), 0)).toLocaleString()}</td>
+                      </tr>
+                      <tr className="bg-[#d0d0d0] font-bold">
+                        <td colSpan={2} className="border border-[#999] px-2 py-1 text-[10px] text-[#333] sticky left-0 bg-[#d0d0d0] z-10">全店工時費用合計</td>
+                        {weekDates.map((d, i) => <td key={i} className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">{Math.round(getDayActualCost(d)).toLocaleString()}</td>)}
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333]">-</td>
+                        <td className="border border-[#999] px-1 py-1 text-center text-[10px] text-[#333] font-bold">{filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toLocaleString()}</td>
+                      </tr>
+                    </>
+                  )}
+                </>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+
+        {/* 底部說明 */}
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
+          <p>正常班、公出、FC支援、FC駐店輔導，四個班別才可以勾選前日班別。</p>
+          <p>休息日公出、休上班、休息日FC支援，請假假別排定，不在適用範圍。</p>
+          <p>舉例：大夜人員 23:00-00:00 一小時的班，因事請 23:00-07:00 的班，切換到正常班，勾選前日班別，並自輸入 00:00-07:00 的班表。</p>
+          <p className="mt-1">*報表僅計算在本店上班的排班類工時(非審核工時)。費用依勞基法計算（含平日加班費、休息日加班費、國定假日加倍工資）。</p>
+          <p>*正職員工上班超過{LABOR_LAW_2026.regularHoursPerDay}小時，超出部分前2小時加給 x{LABOR_LAW_2026.overtimeLimit2}，後2小時加給 x{LABOR_LAW_2026.overtimeLimit4}。</p>
+          <p>*公司內部文件，禁止外洩。</p>
+        </div>
+      </div>
+
+      {/* ===== 列印預覽 ===== */}
+      {showPrintPreview && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div className="bg-white rounded-sm shadow-xl max-w-6xl w-full max-h-[90vh] overflow-auto m-4">
+            <div className="bg-[#4a6fa5] text-white px-4 py-2 flex items-center justify-between sticky top-0 z-10">
+              <span className="text-sm font-bold">列印預覽 - 當週人事費用推估參考</span>
+              <div className="flex gap-2">
+                <button onClick={executePrint} className="px-3 py-1 text-xs bg-white text-[#4a6fa5] rounded-sm font-bold hover:bg-gray-100">列印</button>
+                <button onClick={() => setShowPrintPreview(false)} className="px-3 py-1 text-xs bg-transparent text-white border border-white/50 rounded-sm hover:bg-white/20">關閉</button>
+              </div>
+            </div>
+            <div className="p-4" ref={printRef}>
+              <div className="text-center text-lg font-bold mb-2">當週人事費用推估參考</div>
+              <div className="text-sm mb-3">
+                <p>營業日期：{weekRangeStr}</p>
+                <p>店號/店名：{filteredStores.find(s => s.id === selectedStore)?.code || ''} / {filteredStores.find(s => s.id === selectedStore)?.name || '總部'}</p>
+                <p>員工編號：{user?.id || ''}</p>
+                <p>製表日期：{new Date().toLocaleString('zh-TW')}</p>
+              </div>
+              <table className="w-full text-[13px] border-collapse">
                 <thead>
-                  <tr className="bg-gradient-to-r from-blue-50 to-purple-50">
-                    <th className="border border-blue-200 px-4 py-2 text-left font-semibold text-slate-700">班別選擇</th>
-                    <th className="border border-blue-200 px-4 py-2 text-left font-semibold text-slate-700">姓名</th>
-                    {weekDates.map((date, i) => (
-                      <th key={i} className="border border-blue-200 px-4 py-2 text-center font-semibold text-slate-700">
-                        <div>{fmtDateSlash(date)}</div>
-                        <div className="text-xs text-slate-600">{dayNames[i]}</div>
-                      </th>
-                    ))}
-                    <th className="border border-blue-200 px-4 py-2 text-center font-semibold text-slate-700">工時小計</th>
+                  <tr className="bg-[#e0e0e0]">
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">員工編號</th>
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">姓名</th>
+                    {weekDates.map((d, i) => {
+                      const info = getSmartDayType(d);
+                      const headerClass = info.type === 'national_holiday' ? 'bg-[#ff2222] text-white' : info.type === 'holiday' ? 'bg-[#ffe0e0] text-[#cc0000]' : info.type === 'restday' ? 'bg-[#e0f0ff] text-[#0055aa]' : '';
+                      return (
+                        <th key={i} className={`border border-[#333] px-1 py-1 text-[12px] font-bold ${headerClass}`}>
+                          {`${d.getMonth() + 1}/${d.getDate()}`}{dayNames[i]}
+                          {info.holidayName && <div className="text-[10px] font-normal">{info.holidayName}</div>}
+                        </th>
+                      );
+                    })}
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">工時<br/>小計</th>
+                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">費用<br/>小計</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredEmps.length === 0 ? (
-                    <tr>
-                      <td colSpan={9} className="border border-blue-200 px-4 py-8 text-center text-slate-500">
-                        暫無員工資料，請先至「員工資料」新增員工後再進行排班。
-                      </td>
+                    <tr><td colSpan={11} className="border border-[#333] px-2 py-4 text-center text-[#999]">暫無員工資料</td></tr>
+                  ) : filteredEmps.map(emp => (
+                    <tr key={emp.id}>
+                      <td className="border border-[#333] px-2 py-1 text-center text-[13px]">{emp.id}</td>
+                      <td className="border border-[#333] px-2 py-1 text-[13px]">{emp.name}</td>
+                      {weekDates.map((d, i) => {
+                        const s = getScheduleForCell(emp.id, d);
+                        const info = getSmartDayType(d);
+                        const cellBg = info.type === 'national_holiday' ? 'bg-[#fff0f0]' : info.type === 'holiday' ? 'bg-[#fff5f5]' : info.type === 'restday' ? 'bg-[#f0f5ff]' : '';
+                        return (
+                          <td key={i} className={`border border-[#333] px-1 py-1 text-center text-[12px] ${cellBg}`}>
+                            {s ? (
+                              <div>
+                                <div className="font-medium text-[12px]">{s.shiftType}</div>
+                                {s.startTime && <div className="text-[12px]">{s.startTime}-{s.endTime}</div>}
+                                {s.hours > 0 && <div className="text-[12px]">{s.hours}h</div>}
+                              </div>
+                            ) : info.type !== 'workday' ? info.label : '-'}
+                          </td>
+                        );
+                      })}
+                      <td className="border border-[#333] px-2 py-1 text-center font-bold text-[13px]">{getEmployeeWeekHours(emp.id).toFixed(1)}</td>
+                      <td className="border border-[#333] px-2 py-1 text-center font-bold text-[13px]">{getEmployeeWeekCost(emp.id).toLocaleString()}</td>
                     </tr>
-                  ) : (
-                    filteredEmps.map(emp => {
-                      const weekHours = getEmployeeWeekHours(emp.id);
-                      return (
-                        <tr key={emp.id} className="hover:bg-blue-50/50 transition-colors">
-                          <td className="border border-blue-200 px-4 py-2 font-mono text-slate-700">{emp.id}</td>
-                          <td className="border border-blue-200 px-4 py-2 font-medium text-slate-700">{emp.name}</td>
-                          {weekDates.map((date, di) => {
-                            const schedule = getScheduleForCell(emp.id, date);
-                            const cellKey = `${emp.id}-${fmtDate(date)}`;
-                            return (
-                              <td key={di} className="border border-blue-200 px-4 py-2 text-center cursor-pointer hover:bg-blue-100/50 transition-colors"
-                                onClick={() => {
-                                  setEditingCell(cellKey);
-                                  setEditShiftType(schedule?.shiftType || '正常班');
-                                  setEditStart(schedule?.startTime || '');
-                                  setEditEnd(schedule?.endTime || '');
-                                }}>
-                                {editingCell === cellKey ? (
-                                  <div className="space-y-2 p-2 bg-yellow-50 rounded">
-                                    <Select value={editShiftType} onValueChange={setEditShiftType}>
-                                      <SelectTrigger className="w-full h-8 text-xs">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {ALL_TYPES.map(t => (
-                                          <SelectItem key={t.value} value={t.value}>
-                                            {t.label}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    {ALL_TYPES.find(t => t.value === editShiftType)?.needsTime && (
-                                      <div className="grid grid-cols-2 gap-1">
-                                        <input type="time" value={editStart} onChange={e => setEditStart(e.target.value)}
-                                          className="border border-blue-300 rounded px-2 py-1 text-xs" />
-                                        <input type="time" value={editEnd} onChange={e => setEditEnd(e.target.value)}
-                                          className="border border-blue-300 rounded px-2 py-1 text-xs" />
-                                      </div>
-                                    )}
-                                    <div className="flex gap-1">
-                                      <Button onClick={() => handleSaveCell(emp.id, date)} size="sm" className="flex-1 text-xs">確定</Button>
-                                      <Button onClick={() => handleDeleteCell(emp.id, date)} size="sm" variant="destructive" className="text-xs">清除</Button>
-                                      <Button onClick={() => setEditingCell(null)} size="sm" variant="outline" className="text-xs">取消</Button>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="text-sm">
-                                    {schedule ? (
-                                      <div>
-                                        <div className="font-semibold text-blue-600">{schedule.shiftType}</div>
-                                        {schedule.startTime && schedule.endTime && (
-                                          <div className="text-xs text-slate-600">{schedule.startTime} ~ {schedule.endTime}</div>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <span className="text-slate-400">-</span>
-                                    )}
-                                  </div>
-                                )}
-                              </td>
-                            );
-                          })}
-                          <td className="border border-blue-200 px-4 py-2 text-center font-semibold text-blue-600">{weekHours.toFixed(1)}h</td>
-                        </tr>
-                      );
-                    })
+                  ))}
+                  {filteredEmps.length > 0 && (
+                    <tr className="bg-[#e0e0e0] font-bold">
+                      <td colSpan={2} className="border border-[#333] px-2 py-1 text-[13px]">合計</td>
+                      {weekDates.map((d, i) => <td key={i} className="border border-[#333] px-2 py-1 text-center text-[13px]">{getDayActualHours(d).toFixed(1)}</td>)}
+                      <td className="border border-[#333] px-2 py-1 text-center text-[13px]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekHours(e.id), 0).toFixed(1)}</td>
+                      <td className="border border-[#333] px-2 py-1 text-center text-[13px]">{filteredEmps.reduce((t, e) => t + getEmployeeWeekCost(e.id), 0).toLocaleString()}</td>
+                    </tr>
                   )}
                 </tbody>
               </table>
+              <div className="mt-3 text-[11px] text-[#666]">
+                <p>*報表僅計算在本店上班的排班類工時(非審核工時)。費用依勞基法計算。</p>
+                <p>*正職員工休息日、例假日、國定假日出勤需依勞基法加倍發給工資。</p>
+                <p>*公司內部文件，禁止外洩。</p>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      )}
     </SystemLayout>
   );
 }

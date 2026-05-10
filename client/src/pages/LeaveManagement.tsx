@@ -11,18 +11,6 @@ import { useSyncReceiver } from '@/lib/useSyncReceiver';
 import { useEditLock } from '@/lib/useEditLock';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DatePicker } from '@/components/ui/date-picker';
-
-// 日期轉換工具函數
-const toLocalDateString = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
 
 interface Employee {
   id: string;
@@ -312,39 +300,14 @@ export default function LeaveManagement() {
     <SystemLayout activeMenu="scheduling" activeSubMenu="/leave-management">
       <div className="max-w-full mx-auto">
         {/* 標題區 */}
-        <Card className="rounded-t-lg border-0 glass-card">
-          <CardHeader className="pb-3 border-b border-blue-500/20">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg text-blue-600">休假管理</CardTitle>
-              <div className="flex gap-2">
-                <Button
-                  variant={viewMode === 'leave' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setViewMode('leave')}
-                  className="text-xs"
-                >
-                  請假管理
-                </Button>
-                <Button
-                  variant={viewMode === 'overtime' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setViewMode('overtime')}
-                  className="text-xs"
-                >
-                  加班/轉代休
-                </Button>
-                <Button
-                  variant={viewMode === 'compDay' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setViewMode('compDay')}
-                  className="text-xs"
-                >
-                  代休餘額總覽
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-        </Card>
+        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center justify-between">
+          <span className="text-sm font-bold">休假管理</span>
+          <div className="flex gap-2">
+            <button onClick={() => setViewMode('leave')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'leave' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>請假管理</button>
+            <button onClick={() => setViewMode('overtime')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'overtime' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>加班/轉代休</button>
+            <button onClick={() => setViewMode('compDay')} className={`px-3 py-1 text-[11px] rounded-sm border ${viewMode === 'compDay' ? 'bg-white text-[#4a6fa5] font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>代休餘額總覽</button>
+          </div>
+        </div>
 
         {/* ===== 請假管理 ===== */}
         {viewMode === 'leave' && (
@@ -359,13 +322,7 @@ export default function LeaveManagement() {
                   </span>
                 ))}
               </div>
-              <Button
-                onClick={() => setShowLeaveForm(true)}
-                size="sm"
-                className="text-xs"
-              >
-                + 新增請假
-              </Button>
+              <button onClick={() => setShowLeaveForm(true)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">+ 新增請假</button>
             </div>
 
             {showLeaveForm && (
@@ -376,33 +333,16 @@ export default function LeaveManagement() {
                 <div className="grid grid-cols-3 gap-3 mb-3 text-[11px]">
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">員工 *</label>
-                    <Select value={leaveForm.employeeId} onValueChange={(value) => setLeaveForm({...leaveForm, employeeId: value})}>
-                      <SelectTrigger className="w-full h-8 text-xs">
-                        <SelectValue placeholder="請選擇" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {employees.filter((e) => e.status === 'active').map((e) => (
-                          <SelectItem key={e.id} value={e.id}>
-                            {e.name} ({e.id}) - {e.employeeType}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <select value={leaveForm.employeeId} onChange={(e) => setLeaveForm({...leaveForm, employeeId: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                      <option value="">請選擇</option>
+                      {employees.filter((e) => e.status === 'active').map((e) => <option key={e.id} value={e.id}>{e.name} ({e.id}) - {e.employeeType}</option>)}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">假別 *</label>
-                    <Select value={leaveForm.leaveType} onValueChange={(value) => setLeaveForm({...leaveForm, leaveType: value})}>
-                      <SelectTrigger className="w-full h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {LEAVE_TYPES.map((lt) => (
-                          <SelectItem key={lt.value} value={lt.value}>
-                            {lt.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <select value={leaveForm.leaveType} onChange={(e) => setLeaveForm({...leaveForm, leaveType: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                      {LEAVE_TYPES.map((lt) => <option key={lt.value} value={lt.value}>{lt.label}</option>)}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">時數</label>
@@ -410,19 +350,11 @@ export default function LeaveManagement() {
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">開始日期</label>
-                    <DatePicker
-                      value={leaveForm.startDate ? new Date(leaveForm.startDate) : undefined}
-                      onChange={(date) => setLeaveForm({...leaveForm, startDate: date ? toLocalDateString(date) : ''})}
-                      placeholder="選擇開始日期"
-                    />
+                    <input type="date" value={leaveForm.startDate} onChange={(e) => setLeaveForm({...leaveForm, startDate: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">結束日期</label>
-                    <DatePicker
-                      value={leaveForm.endDate ? new Date(leaveForm.endDate) : undefined}
-                      onChange={(date) => setLeaveForm({...leaveForm, endDate: date ? toLocalDateString(date) : ''})}
-                      placeholder="選擇結束日期"
-                    />
+                    <input type="date" value={leaveForm.endDate} onChange={(e) => setLeaveForm({...leaveForm, endDate: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">事由</label>
@@ -435,21 +367,8 @@ export default function LeaveManagement() {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Button
-                    onClick={handleSubmitLeave}
-                    size="sm"
-                    className="text-xs"
-                  >
-                    提交
-                  </Button>
-                  <Button
-                    onClick={() => setShowLeaveForm(false)}
-                    variant="outline"
-                    size="sm"
-                    className="text-xs"
-                  >
-                    取消
-                  </Button>
+                  <button onClick={handleSubmitLeave} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">提交</button>
+                  <button onClick={() => setShowLeaveForm(false)} className="px-4 py-1 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
                 </div>
               </div>
             )}
@@ -496,32 +415,12 @@ export default function LeaveManagement() {
                           <td className="border border-[#ccc] px-3 py-1.5 text-center">
                             {r.status === '待審核' && (
                               <div className="flex gap-1 justify-center">
-                                <Button
-                                  onClick={() => handleApproveLeave(r.id)}
-                                  size="sm"
-                                  className="text-[10px] h-6 px-2"
-                                >
-                                  核准
-                                </Button>
-                                <Button
-                                  onClick={() => handleRejectLeave(r.id)}
-                                  variant="destructive"
-                                  size="sm"
-                                  className="text-[10px] h-6 px-2"
-                                >
-                                  駁回
-                                </Button>
+                                <button onClick={() => handleApproveLeave(r.id)} className="text-[10px] bg-[#28a745] text-white px-2 py-0.5 rounded-sm hover:bg-[#218838]">核准</button>
+                                <button onClick={() => handleRejectLeave(r.id)} className="text-[10px] bg-[#dc3545] text-white px-2 py-0.5 rounded-sm hover:bg-[#c82333]">駁回</button>
                               </div>
                             )}
                             {r.status === '已核准' && (
-                              <Button
-                                onClick={() => handleRevokeLeave(r.id)}
-                                variant="secondary"
-                                size="sm"
-                                className="text-[10px] h-6 px-2"
-                              >
-                                撤銷
-                              </Button>
+                              <button onClick={() => handleRevokeLeave(r.id)} className="text-[10px] bg-[#ffc107] text-[#333] px-2 py-0.5 rounded-sm hover:bg-[#e0a800]">撤銷</button>
                             )}
                           </td>
                         </tr>
@@ -539,13 +438,7 @@ export default function LeaveManagement() {
           <>
             <div className="bg-[#f0f0f0] border border-[#999] border-t-0 px-3 py-2 flex items-center justify-between">
               <span className="text-xs text-[#333] font-bold">正職考勤 - 超時8小時轉代休</span>
-              <Button
-                onClick={() => setShowOvertimeForm(true)}
-                size="sm"
-                className="text-xs"
-              >
-                + 新增加班記錄
-              </Button>
+              <button onClick={() => setShowOvertimeForm(true)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">+ 新增加班記錄</button>
             </div>
 
             <div className="bg-[#e8f4fd] border border-[#b8daff] border-t-0 px-3 py-2 text-[11px] text-[#004085]">
@@ -560,26 +453,14 @@ export default function LeaveManagement() {
                 <div className="grid grid-cols-4 gap-3 mb-3 text-[11px]">
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">正職員工 *</label>
-                    <Select value={overtimeForm.employeeId} onValueChange={(value) => setOvertimeForm({...overtimeForm, employeeId: value})}>
-                      <SelectTrigger className="w-full h-8 text-xs">
-                        <SelectValue placeholder="請選擇" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {employees.filter((e) => e.employeeType === '正職' && e.status === 'active').map((e) => (
-                          <SelectItem key={e.id} value={e.id}>
-                            {e.name} ({e.id})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <select value={overtimeForm.employeeId} onChange={(e) => setOvertimeForm({...overtimeForm, employeeId: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
+                      <option value="">請選擇</option>
+                      {employees.filter((e) => e.employeeType === '正職' && e.status === 'active').map((e) => <option key={e.id} value={e.id}>{e.name} ({e.id})</option>)}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">日期</label>
-                    <DatePicker
-                      value={overtimeForm.date ? new Date(overtimeForm.date) : undefined}
-                      onChange={(date) => setOvertimeForm({...overtimeForm, date: date ? toLocalDateString(date) : ''})}
-                      placeholder="選擇日期"
-                    />
+                    <input type="date" value={overtimeForm.date} onChange={(e) => setOvertimeForm({...overtimeForm, date: e.target.value})} className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
                   </div>
                   <div>
                     <label className="block text-[10px] text-[#666] mb-1">排定工時</label>
@@ -601,21 +482,8 @@ export default function LeaveManagement() {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Button
-                    onClick={handleSubmitOvertime}
-                    size="sm"
-                    className="text-xs"
-                  >
-                    提交
-                  </Button>
-                  <Button
-                    onClick={() => setShowOvertimeForm(false)}
-                    variant="outline"
-                    size="sm"
-                    className="text-xs"
-                  >
-                    取消
-                  </Button>
+                  <button onClick={handleSubmitOvertime} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">提交</button>
+                  <button onClick={() => setShowOvertimeForm(false)} className="px-4 py-1 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
                 </div>
               </div>
             )}
