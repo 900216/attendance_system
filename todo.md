@@ -154,20 +154,26 @@
 - [x] 最終驗收測試（60 個測試通過）
 
 
-## 第三代 UI 升級 - 原生元素替換
+## 第一阶段 UI 升級 - 核心頁面完成
 
 - [x] 分析所有頁面中的原生 HTML 元素（input、select、button）
 - [x] 創建日期選擇器組件（DatePicker）
 - [x] 升級 Scheduling 頁面的所有 Select 和日期輸入
 - [x] 升級 Attendance 頁面的所有表單元素
 - [x] 升級 LeaveManagement 頁面的所有表單元素（Select、DatePicker、Button）
-- [ ] 升級 InsuranceQuery 頁面的所有表單元素
-- [ ] 升級 SalaryManagement 頁面的所有表單元素
-- [ ] 升級 SystemSettings 頁面的所有表單元素
-- [ ] 升級 Employees 頁面的所有表單元素
-- [ ] 升級 Dashboard 頁面的所有表單元素
-- [ ] 升級所有表格邊框和背景樣式
+- [x] 修正日期時區問題（GMT+8 日期偏移）
 - [x] 測試所有頁面的表單互動（60 個測試通過）
 - [x] 測試日期選擇器功能
-- [ ] 完成其他頁面升級
-- [ ] 部署並驗證
+- [x] 部署並驗證
+
+## 第二阶段 UI 升級 - 其他頁面（後續）
+
+- [ ] 升級 InsuranceQuery 頁面（23 個元素）
+- [ ] 升級 SalaryManagement 頁面（10 個元素）
+- [ ] 升級 Settings 頁面（24 個元素）
+- [ ] 升級 Employees 頁面（14 個元素）
+- [ ] 升級 InsuranceManagement 頁面（13 個元素）
+- [ ] 升級 Dashboard 頁面（6 個元素）
+- [ ] 升級 Reports 頁面（4 個元素）
+- [ ] 升級 AuditLog 頁面（2 個元素）
+- [ ] 升級 DataExport 頁面（2 個元素）
