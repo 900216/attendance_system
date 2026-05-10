@@ -1,8 +1,6 @@
 /*
- * 登入頁面 - 鮮豔科技風格
- * 深色背景 + 霓虹發光 + 科技感動畫
+ * 登入頁面 - 黃色背景、白色卡片、彩色按鈕設計
  */
-
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
@@ -11,7 +9,7 @@ import { toast } from 'sonner';
 // 初始化默認員工帳號
 const initializeDefaultEmployees = () => {
   const existingEmployees = JSON.parse(localStorage.getItem('employees') || '[]');
-  if (existingEmployees.length > 0) return; // 如果已有員工，不再初始化
+  if (existingEmployees.length > 0) return;
   
   const defaultEmployees = [
     {
@@ -78,9 +76,7 @@ export default function Login() {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    // 初始化默認員工帳號
     initializeDefaultEmployees();
-    
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -129,69 +125,129 @@ export default function Login() {
     localStorage.setItem('attendance', JSON.stringify(records));
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0e27] via-[#1a1f3a] to-[#0f1729] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* 背景動畫效果 */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
-      </div>
+  const handleCheckOut = () => {
+    if (!employeeId.trim()) { toast.error('請輸入帳號'); return; }
+    const now = new Date().toTimeString().split(' ')[0];
+    const records = JSON.parse(localStorage.getItem('attendance') || '[]');
+    const today = new Date().toISOString().split('T')[0];
+    records.push({ employeeId, date: today, checkOut: now, type: 'checkout' });
+    toast.success(`簽退成功 - ${now}`);
+    localStorage.setItem('attendance', JSON.stringify(records));
+  };
 
-      {/* 登入卡片 */}
-      <div className="relative z-10 w-full max-w-md">
-        <div className="bg-[#1a1f3a]/80 backdrop-blur-xl border border-blue-500/30 rounded-2xl shadow-2xl p-8 space-y-6">
-          {/* 標題 */}
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">考勤管理系統</h1>
-            <p className="text-sm text-blue-300/60">Rostering System</p>
-            <p className="text-xs text-gray-400 mt-2">{currentTime.toLocaleString('zh-TW')}</p>
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: '#fef3c7' }}>
+      {/* 登入卡片容器 */}
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-2xl p-8 space-y-6" style={{ border: '3px solid #f59e0b' }}>
+          
+          {/* 標題區 */}
+          <div className="text-center space-y-2 pb-4 border-b-2" style={{ borderColor: '#f59e0b' }}>
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-3xl">🌸</span>
+              <h1 className="text-2xl font-bold" style={{ color: '#92400e' }}>考勤管理系統</h1>
+            </div>
+            <p className="text-sm italic" style={{ color: '#b45309' }}>Rostering System</p>
+            <p className="text-xs" style={{ color: '#78350f' }}>{currentTime.toLocaleString('zh-TW')}</p>
+          </div>
+
+          {/* 公告欄 */}
+          <div className="space-y-3">
+            {/* 緊急公告 */}
+            <div className="flex gap-3 p-3 rounded" style={{ background: '#fef2f2', borderLeft: '4px solid #ef4444' }}>
+              <span className="text-lg">🔔</span>
+              <div>
+                <p className="font-semibold text-sm" style={{ color: '#991b1b' }}>緊急公告</p>
+                <p className="text-xs" style={{ color: '#7f1d1d' }}>系統測試期間，密碼錯誤請使用「密碼還原」功能。</p>
+              </div>
+            </div>
+
+            {/* 一般公告 */}
+            <div className="flex gap-3 p-3 rounded" style={{ background: '#eff6ff', borderLeft: '4px solid #3b82f6' }}>
+              <span className="text-lg">📢</span>
+              <div>
+                <p className="font-semibold text-sm" style={{ color: '#1e40af' }}>一般公告</p>
+                <p className="text-xs" style={{ color: '#1e3a8a' }}>系統升級維護時間：每週日 02:00-04:00</p>
+              </div>
+            </div>
           </div>
 
           {/* 登入表單 */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-blue-300 mb-2">帳號</label>
-              <input type="text" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} placeholder="員工編號"
-                className="w-full px-4 py-2 bg-[#0a0e27] border border-blue-500/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition" />
+          <form onSubmit={handleLogin} className="space-y-4 p-4 rounded-lg" style={{ background: '#fefce8', border: '2px solid #f59e0b' }}>
+            {/* 帳號欄位 */}
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">👤</span>
+              <div className="flex-1">
+                <label className="block text-xs font-semibold mb-1" style={{ color: '#78350f' }}>帳號</label>
+                <input 
+                  type="text" 
+                  value={employeeId} 
+                  onChange={(e) => setEmployeeId(e.target.value)} 
+                  placeholder="員工編號"
+                  className="w-full px-3 py-2 border rounded text-sm"
+                  style={{ borderColor: '#d97706', color: '#78350f' }}
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-blue-300 mb-2">密碼</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="請輸入密碼"
-                className="w-full px-4 py-2 bg-[#0a0e27] border border-blue-500/50 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition" />
+
+            {/* 密碼欄位 */}
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🔒</span>
+              <div className="flex-1">
+                <label className="block text-xs font-semibold mb-1" style={{ color: '#78350f' }}>密碼</label>
+                <input 
+                  type="password" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  placeholder="密碼"
+                  className="w-full px-3 py-2 border rounded text-sm"
+                  style={{ borderColor: '#d97706', color: '#78350f' }}
+                />
+              </div>
             </div>
-            <button type="submit" disabled={isLoading}
-              className="w-full py-2 px-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold rounded-lg hover:from-blue-600 hover:to-purple-600 disabled:opacity-50 transition transform hover:scale-105">
-              {isLoading ? '登入中...' : '登入'}
-            </button>
+
+            {/* 按鈕組 */}
+            <div className="space-y-3 pt-2">
+              {/* 簽到/簽退按鈕 */}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleCheckIn}
+                  className="flex-1 py-2 px-3 font-semibold rounded text-white text-sm flex items-center justify-center gap-2"
+                  style={{ background: '#f59e0b' }}
+                >
+                  📥 簽到
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCheckOut}
+                  className="flex-1 py-2 px-3 font-semibold rounded text-white text-sm flex items-center justify-center gap-2"
+                  style={{ background: '#ef4444' }}
+                >
+                  📤 簽退
+                </button>
+              </div>
+
+              {/* 登入按鈕 */}
+              <button 
+                type="submit" 
+                disabled={isLoading}
+                className="w-full py-2 px-4 font-semibold rounded text-white text-sm flex items-center justify-center gap-2"
+                style={{ background: '#22c55e' }}
+              >
+                🔐 {isLoading ? '登入中...' : '登入'}
+              </button>
+            </div>
           </form>
 
-          {/* 簽到簽退按鈕 */}
-          <div className="pt-4 border-t border-blue-500/20">
-            <button onClick={handleCheckIn}
-              className="w-full py-2 px-4 bg-[#0a0e27] border border-green-500/50 text-green-400 font-semibold rounded-lg hover:bg-green-500/10 transition">
-              快速簽到/簽退
-            </button>
+          {/* 演示帳號提示 */}
+          <div className="p-3 rounded text-xs" style={{ background: '#fefce8', border: '1px solid #f59e0b' }}>
+            <p className="font-semibold mb-1" style={{ color: '#92400e' }}>💡 演示帳號：</p>
+            <p style={{ color: '#78350f' }}>管理員：admin / 123456（可編輯排班）</p>
+            <p style={{ color: '#78350f' }}>員工：user12345 / 123456（僅查看）</p>
           </div>
         </div>
-
-        {/* 底部提示 */}
-        <div className="mt-6 text-center text-xs text-gray-500">
-          <p>預設帳號：10000001 或 10000000 | 密碼：password</p>
-          <p className="text-[10px] mt-1">10000001 為一般職員 | 10000000 為管理員</p>
-        </div>
       </div>
-
-      <style>{`
-        @keyframes blob {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-        }
-        .animate-blob { animation: blob 7s infinite; }
-        .animation-delay-2000 { animation-delay: 2s; }
-        .animation-delay-4000 { animation-delay: 4s; }
-      `}</style>
     </div>
   );
 }
