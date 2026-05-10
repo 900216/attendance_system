@@ -1,4 +1,4 @@
-/*
+/**
  * 員工管理頁面 - 仿原始考勤管理系統風格
  * 功能：正職人員及時薪制人員管理
  * 角色限制：僅管理員可訪問
@@ -9,6 +9,18 @@ import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
 import { getZones, getStores, getStoresByZone, type Zone, type Store } from '@/lib/holidays';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
+
+// 日期轉換工具函數
+const toLocalDateString = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 interface Employee {
   id: string;
@@ -39,7 +51,7 @@ export default function Employees() {
   const [selectedZone, setSelectedZone] = useState('');
   const [formData, setFormData] = useState<Partial<Employee>>({
     name: '', position: '店職員', employeeType: '正職', department: '門市', storeId: '',
-    hourlyRate: 183, monthlySalary: 28590, joinDate: new Date().toISOString().split('T')[0],
+    hourlyRate: 183, monthlySalary: 28590, joinDate: toLocalDateString(new Date()),
     birthDate: '', idNumber: '', status: 'active', compDayBalance: 0, password: '', role: 'staff',
   });
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -90,7 +102,7 @@ export default function Employees() {
         employeeType: formData.employeeType || '正職', department: formData.department || '門市',
         storeId: formData.storeId || '',
         hourlyRate: formData.hourlyRate || 183, monthlySalary: formData.monthlySalary || 28590,
-        joinDate: formData.joinDate || new Date().toISOString().split('T')[0],
+        joinDate: formData.joinDate || toLocalDateString(new Date()),
         birthDate: formData.birthDate || '', idNumber: formData.idNumber || '',
         status: formData.status || 'active', compDayBalance: 0,
         password: formData.password || '',
@@ -99,66 +111,66 @@ export default function Employees() {
       saveEmployees([...employees, newEmp]);
       toast.success('員工已添加');
     }
-    resetForm();
     setShowForm(false);
+    resetForm();
+  };
+
+  const handleEdit = (emp: Employee) => {
+    setFormData(emp);
+    setEditingId(emp.id);
+    setShowForm(true);
+    setSelectedZone(emp.storeId ? getStores().find(s => s.id === emp.storeId)?.zoneId || zones[0]?.id || '' : zones[0]?.id || '');
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm('確定要刪除此員工嗎？')) return;
+    const updated = employees.filter((e) => e.id !== id);
+    saveEmployees(updated);
+    toast.success('員工已刪除');
   };
 
   const resetForm = () => {
     setFormData({
       name: '', position: '店職員', employeeType: '正職', department: '門市', storeId: '',
-      hourlyRate: 183, monthlySalary: 28590, joinDate: new Date().toISOString().split('T')[0],
+      hourlyRate: 183, monthlySalary: 28590, joinDate: toLocalDateString(new Date()),
       birthDate: '', idNumber: '', status: 'active', compDayBalance: 0, password: '', role: 'staff',
     });
     setEditingId(null);
   };
-
-  const handleEdit = (emp: Employee) => {
-    setFormData({...emp, storeId: emp.storeId || ''});
-    setEditingId(emp.id);
-    const allStores = getStores();
-    if (emp.storeId) {
-      const store = allStores.find(s => s.id === emp.storeId);
-      if (store) {
-        setSelectedZone(store.zoneId);
-        const fs = getStoresByZone(store.zoneId);
-        setFilteredStores(fs);
-      }
-    } else {
-      // 如果員工沒有 storeId，使用預設的分區
-      const z = getZones();
-      if (z.length > 0) {
-        setSelectedZone(z[0].id);
-        const fs = getStoresByZone(z[0].id);
-        setFilteredStores(fs);
-        setFormData(prev => ({...prev, storeId: fs.length > 0 ? fs[0].id : ''}));
-      }
-    }
-    setShowForm(true);
-  };
-  const handleDelete = (id: string) => { if (confirm('確定要刪除此員工嗎？')) { saveEmployees(employees.filter((e) => e.id !== id)); toast.success('員工已刪除'); } };
 
   const filteredEmployees = employees.filter((e) => filterType === '全部' || e.employeeType === filterType);
 
   if (!user) return null;
 
   return (
-    <SystemLayout activeMenu="employees" activeSubMenu="/employees">
+    <SystemLayout activeMenu="system" activeSubMenu="/employees">
       <div className="max-w-full mx-auto">
         {/* 標題區 */}
         <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center justify-between">
-          <span className="text-sm font-bold">員工基本資料維護</span>
-          <div className="flex gap-2">
-            <button onClick={() => { setShowForm(!showForm); resetForm(); }} className="px-3 py-1 text-xs bg-white text-[#4a6fa5] rounded-sm hover:bg-[#e8f0ff] font-medium">+ 新增員工</button>
-          </div>
+          <span className="text-sm font-bold">員工管理</span>
+          <Button
+            onClick={() => { setShowForm(!showForm); resetForm(); }}
+            size="sm"
+            className="text-xs h-7"
+          >
+            + 新增員工
+          </Button>
         </div>
 
         {/* 篩選列 */}
         <div className="bg-[#f0f0f0] border border-[#999] border-t-0 px-3 py-2 flex items-center gap-4">
           <label className="text-xs text-[#333] font-medium">人員類型：</label>
           {(['全部', '正職', '時薪制'] as const).map((t) => (
-            <label key={t} className="flex items-center gap-1 text-xs text-[#333]">
-              <input type="radio" name="filterType" checked={filterType === t} onChange={() => setFilterType(t)} className="accent-[#4a6fa5]" />
-              {t}</label>
+            <label key={t} className="flex items-center gap-1 text-xs text-[#333] cursor-pointer">
+              <input
+                type="radio"
+                name="filterType"
+                checked={filterType === t}
+                onChange={() => setFilterType(t)}
+                className="w-4 h-4 accent-[#4a6fa5] cursor-pointer"
+              />
+              <span>{t}</span>
+            </label>
           ))}
           <span className="text-[10px] text-[#666] ml-auto">共 {filteredEmployees.length} 位員工 (正職 {employees.filter(e=>e.employeeType==='正職').length} / 時薪制 {employees.filter(e=>e.employeeType==='時薪制').length})</span>
         </div>
@@ -172,114 +184,190 @@ export default function Employees() {
             <div className="grid grid-cols-4 gap-3 mb-3 text-[11px]">
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">員工編號 *</label>
-                <input type="text" placeholder="8位數字" value={formData.id || ''} onChange={(e) => setFormData({...formData, id: e.target.value})} disabled={!!editingId} maxLength={8}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333] disabled:bg-[#e8e8e8]" />
+                <Input
+                  placeholder="8位數字"
+                  value={formData.id || ''}
+                  onChange={(e) => setFormData({...formData, id: e.target.value})}
+                  disabled={!!editingId}
+                  maxLength={8}
+                  className="text-xs h-7"
+                />
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">姓名 *</label>
-                <input type="text" value={formData.name || ''} onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                <Input
+                  value={formData.name || ''}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  className="text-xs h-7"
+                />
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">人員類型 *</label>
-                <select value={formData.employeeType || '正職'} onChange={(e) => setFormData({...formData, employeeType: e.target.value as '正職' | '時薪制'})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  <option value="正職">正職人員</option><option value="時薪制">時薪制人員</option>
-                </select>
+                <Select value={formData.employeeType || '正職'} onValueChange={(val) => setFormData({...formData, employeeType: val as '正職' | '時薪制'})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="正職">正職人員</SelectItem>
+                    <SelectItem value="時薪制">時薪制人員</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">職位</label>
-                <select value={formData.position || '店職員'} onChange={(e) => setFormData({...formData, position: e.target.value})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  <option>店經理</option><option>副店長</option><option>店職員</option><option>大夜主管</option><option>時薪制人員</option>
-                </select>
+                <Select value={formData.position || '店職員'} onValueChange={(val) => setFormData({...formData, position: val})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="店經理">店經理</SelectItem>
+                    <SelectItem value="副店長">副店長</SelectItem>
+                    <SelectItem value="店職員">店職員</SelectItem>
+                    <SelectItem value="大夜主管">大夜主管</SelectItem>
+                    <SelectItem value="時薪制人員">時薪制人員</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">分區</label>
-                <select value={selectedZone} onChange={(e) => {
-                  setSelectedZone(e.target.value);
-                  const fs = getStoresByZone(e.target.value);
+                <Select value={selectedZone} onValueChange={(val) => {
+                  setSelectedZone(val);
+                  const fs = getStoresByZone(val);
                   setFilteredStores(fs);
                   setFormData({...formData, storeId: fs.length > 0 ? fs[0].id : ''});
-                }}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
-                </select>
+                }}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {zones.map(z => <SelectItem key={z.id} value={z.id}>{z.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">門市</label>
-                <select value={formData.storeId || ''} onChange={(e) => setFormData({...formData, storeId: e.target.value})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  <option value="">-- 請選擇 --</option>
-                  {filteredStores.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
-                </select>
+                <Select value={formData.storeId || ''} onValueChange={(val) => setFormData({...formData, storeId: val})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filteredStores.length > 0 ? (
+                      filteredStores.map(s => <SelectItem key={s.id} value={s.id}>{s.code} {s.name}</SelectItem>)
+                    ) : (
+                      <SelectItem value="none" disabled>-- 無可用門市 --</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">部門</label>
-                <select value={formData.department || '門市'} onChange={(e) => setFormData({...formData, department: e.target.value})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  <option>門市</option><option>總部</option><option>物流</option><option>行政</option>
-                </select>
+                <Select value={formData.department || '門市'} onValueChange={(val) => setFormData({...formData, department: val})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="門市">門市</SelectItem>
+                    <SelectItem value="總部">總部</SelectItem>
+                    <SelectItem value="物流">物流</SelectItem>
+                    <SelectItem value="行政">行政</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">西元生日</label>
-                <input type="date" value={formData.birthDate || ''} onChange={(e) => setFormData({...formData, birthDate: e.target.value})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                <DatePicker
+                  value={formData.birthDate ? new Date(formData.birthDate) : undefined}
+                  onChange={(date) => setFormData({...formData, birthDate: date ? toLocalDateString(date) : ''})}
+                  placeholder="選擇出生日期"
+                />
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">身分證字號</label>
-                <input type="text" value={formData.idNumber || ''} onChange={(e) => setFormData({...formData, idNumber: e.target.value})} placeholder="A123456789"
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                <Input
+                  value={formData.idNumber || ''}
+                  onChange={(e) => setFormData({...formData, idNumber: e.target.value})}
+                  placeholder="A123456789"
+                  className="text-xs h-7"
+                />
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">到職日期</label>
-                <input type="date" value={formData.joinDate || ''} onChange={(e) => setFormData({...formData, joinDate: e.target.value})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                <DatePicker
+                  value={formData.joinDate ? new Date(formData.joinDate) : undefined}
+                  onChange={(date) => setFormData({...formData, joinDate: date ? toLocalDateString(date) : ''})}
+                  placeholder="選擇到職日期"
+                />
               </div>
               {formData.employeeType === '時薪制' ? (
                 <div>
                   <label className="block text-[10px] text-[#666] mb-1">時薪（元/小時）</label>
-                  <input type="number" value={formData.hourlyRate || 183} onChange={(e) => setFormData({...formData, hourlyRate: Number(e.target.value)})}
-                    className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  <Input
+                    type="number"
+                    value={formData.hourlyRate || 183}
+                    onChange={(e) => setFormData({...formData, hourlyRate: Number(e.target.value)})}
+                    className="text-xs h-7"
+                  />
                 </div>
               ) : (
                 <div>
                   <label className="block text-[10px] text-[#666] mb-1">月薪（元）</label>
-                  <input type="number" value={formData.monthlySalary || 28590} onChange={(e) => setFormData({...formData, monthlySalary: Number(e.target.value)})}
-                    className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  <Input
+                    type="number"
+                    value={formData.monthlySalary || 28590}
+                    onChange={(e) => setFormData({...formData, monthlySalary: Number(e.target.value)})}
+                    className="text-xs h-7"
+                  />
                 </div>
               )}
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">狀態</label>
-                <select value={formData.status || 'active'} onChange={(e) => setFormData({...formData, status: e.target.value as 'active' | 'inactive'})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  <option value="active">在職</option><option value="inactive">離職</option>
-                </select>
+                <Select value={formData.status || 'active'} onValueChange={(val) => setFormData({...formData, status: val as 'active' | 'inactive'})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">在職</SelectItem>
+                    <SelectItem value="inactive">離職</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               {formData.employeeType === '正職' && (
                 <div>
                   <label className="block text-[10px] text-[#666] mb-1">代休餘額（小時）</label>
-                  <input type="number" value={formData.compDayBalance || 0} onChange={(e) => setFormData({...formData, compDayBalance: Number(e.target.value)})}
-                    className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                  <Input
+                    type="number"
+                    value={formData.compDayBalance || 0}
+                    onChange={(e) => setFormData({...formData, compDayBalance: Number(e.target.value)})}
+                    className="text-xs h-7"
+                  />
                 </div>
               )}
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">帳號密碼</label>
-                <input type="password" value={formData.password || ''} onChange={(e) => setFormData({...formData, password: e.target.value})} placeholder="請輸入密碼"
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]" />
+                <Input
+                  type="password"
+                  value={formData.password || ''}
+                  onChange={(e) => setFormData({...formData, password: e.target.value})}
+                  placeholder="請輸入密碼"
+                  className="text-xs h-7"
+                />
               </div>
               <div>
                 <label className="block text-[10px] text-[#666] mb-1">角色</label>
-                <select value={formData.role || 'staff'} onChange={(e) => setFormData({...formData, role: e.target.value as 'admin' | 'staff'})}
-                  className="w-full text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]">
-                  <option value="staff">一般職員（查詢班表、薪資、特代休紀錄）</option>
-                  <option value="admin">管理員（所有功能）</option>
-                </select>
+                <Select value={formData.role || 'staff'} onValueChange={(val) => setFormData({...formData, role: val as 'admin' | 'staff'})}>
+                  <SelectTrigger className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="staff">一般職員（查詢班表、薪資、特代休紀錄）</SelectItem>
+                    <SelectItem value="admin">管理員（所有功能）</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="flex gap-2">
-              <button onClick={handleSave} className="px-4 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95] font-medium">{editingId ? '更新' : '保存'}</button>
-              <button onClick={() => { setShowForm(false); resetForm(); }} className="px-4 py-1 text-xs bg-[#999] text-white rounded-sm hover:bg-[#888]">取消</button>
+              <Button onClick={handleSave} size="sm" className="text-xs h-7">{editingId ? '更新' : '保存'}</Button>
+              <Button onClick={() => { setShowForm(false); resetForm(); }} variant="outline" size="sm" className="text-xs h-7">取消</Button>
             </div>
           </div>
         )}
@@ -337,8 +425,8 @@ export default function Employees() {
                     </td>
                     <td className="border border-[#ccc] px-3 py-1.5 text-center">
                       <div className="flex gap-1 justify-center">
-                        <button onClick={() => handleEdit(emp)} className="text-[10px] bg-[#4a6fa5] text-white px-2 py-0.5 rounded-sm hover:bg-[#3a5f95]">編輯</button>
-                        <button onClick={() => handleDelete(emp.id)} className="text-[10px] bg-[#dc3545] text-white px-2 py-0.5 rounded-sm hover:bg-[#c82333]">刪除</button>
+                        <Button onClick={() => handleEdit(emp)} variant="secondary" size="sm" className="text-[10px] h-6 px-2">編輯</Button>
+                        <Button onClick={() => handleDelete(emp.id)} variant="destructive" size="sm" className="text-[10px] h-6 px-2">刪除</Button>
                       </div>
                     </td>
                   </tr>
@@ -347,9 +435,7 @@ export default function Employees() {
             </tbody>
           </table>
         </div>
-        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]">
-          共 {filteredEmployees.length} 位員工
-        </div>
+        <div className="bg-[#f8f8f8] border border-[#999] border-t-0 px-3 py-2 text-[10px] text-[#666]"></div>
       </div>
     </SystemLayout>
   );
