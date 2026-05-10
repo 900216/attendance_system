@@ -1,147 +1,104 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-@import "tw-animate-css";
+@import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  /* 第三代 UI - 玻璃態升級版色彩 */
-  --color-glass-primary: oklch(0.7 0.22 240);
-  --color-glass-secondary: oklch(0.8 0.2 195);
-  --color-glass-accent: oklch(0.75 0.2 155);
-  --color-glass-warning: oklch(0.75 0.2 55);
-  --color-glass-danger: oklch(0.7 0.25 25);
-}
-
-:root {
-  --primary: oklch(0.55 0.2 240);
-  --primary-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.55 0.2 240);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --chart-1: oklch(0.55 0.2 240);
-  --chart-2: oklch(0.65 0.18 195);
-  --chart-3: oklch(0.60 0.2 155);
-  --chart-4: oklch(0.50 0.25 290);
-  --chart-5: oklch(0.60 0.2 55);
-  --radius: 0.5rem;
-  /* 淺色主題背景 - 加深字體顏色 */
-  --background: oklch(0.98 0.01 240);
-  --foreground: oklch(0.08 0.02 240);
-  --card: oklch(0.96 0.01 240);
-  --card-foreground: oklch(0.08 0.02 240);
-  --popover: oklch(0.95 0.01 240);
-  --popover-foreground: oklch(0.08 0.02 240);
-  --secondary: oklch(0.90 0.02 240);
-  --secondary-foreground: oklch(0.15 0.02 240);
-  --muted: oklch(0.85 0.02 240);
-  --muted-foreground: oklch(0.35 0.02 240);
-  --accent: oklch(0.65 0.2 195);
-  --accent-foreground: oklch(0.98 0 0);
-  --destructive: oklch(0.65 0.25 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.88 0.02 240);
-  --input: oklch(0.93 0.01 240);
-  --ring: oklch(0.55 0.2 240);
-  --sidebar: oklch(0.96 0.01 240);
-  --sidebar-foreground: oklch(0.08 0.02 240);
-  --sidebar-accent: oklch(0.88 0.02 240);
-  --sidebar-accent-foreground: oklch(0.55 0.2 240);
-  --sidebar-border: oklch(0.88 0.02 240);
-  --sidebar-ring: oklch(0.55 0.2 240);
-}
-
-.dark {
-  --primary: oklch(0.65 0.2 240);
-  --primary-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.7 0.2 240);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --background: oklch(0.16 0.025 260);
-  --foreground: oklch(0.92 0.01 240);
-  --card: oklch(0.20 0.03 260);
-  --card-foreground: oklch(0.92 0.01 240);
-  --popover: oklch(0.22 0.03 260);
-  --popover-foreground: oklch(0.92 0.01 240);
-  --secondary: oklch(0.25 0.03 260);
-  --secondary-foreground: oklch(0.85 0.01 240);
-  --muted: oklch(0.27 0.025 260);
-  --muted-foreground: oklch(0.65 0.02 240);
-  --accent: oklch(0.7 0.2 195);
-  --accent-foreground: oklch(0.1 0.02 260);
-  --destructive: oklch(0.65 0.25 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.33 0.04 260);
-  --input: oklch(0.25 0.03 260);
-  --ring: oklch(0.65 0.2 240);
-  --chart-1: oklch(0.7 0.2 240);
-  --chart-2: oklch(0.8 0.18 195);
-  --chart-3: oklch(0.75 0.2 155);
-  --chart-4: oklch(0.6 0.25 290);
-  --chart-5: oklch(0.75 0.2 55);
-  --sidebar: oklch(0.17 0.03 260);
-  --sidebar-foreground: oklch(0.9 0.01 240);
-  --sidebar-accent: oklch(0.30 0.04 260);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.33 0.04 260);
-  --sidebar-ring: oklch(0.65 0.2 240);
+@theme {
+  --color-primary: oklch(0.5 0.15 240);
+  --color-primary-foreground: oklch(1 0 0);
+  --color-secondary: oklch(0.6 0.12 200);
+  --color-accent: oklch(0.7 0.15 280);
+  --color-background: oklch(0.98 0.01 240);
+  --color-foreground: oklch(0.08 0.02 240);
+  --color-card: oklch(0.95 0.01 240);
+  --color-card-foreground: oklch(0.1 0.02 240);
+  --color-muted: oklch(0.85 0.02 240);
+  --color-muted-foreground: oklch(0.35 0.05 240);
+  --color-border: oklch(0.9 0.01 240);
+  --color-input: oklch(0.95 0.01 240);
+  --color-ring: oklch(0.5 0.15 240);
+  --color-destructive: oklch(0.5 0.2 30);
+  --color-destructive-foreground: oklch(1 0 0);
+  --color-success: oklch(0.6 0.15 150);
+  --color-warning: oklch(0.7 0.15 60);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
   }
-  html {
-    font-family: 'Noto Sans TC', 'Orbitron', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
+
   body {
-    @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(ellipse at 20% 50%, oklch(0.55 0.08 240 / 8%) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 20%, oklch(0.65 0.06 195 / 5%) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 80%, oklch(0.60 0.05 290 / 5%) 0%, transparent 50%);
-    background-attachment: fixed;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  input,
+  textarea,
+  select {
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+  }
+
+  button {
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  label {
+    font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.3px;
   }
 }
 
 @layer components {
+  .glass-card {
+  }
+
+  .glass-card:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+    border-color: rgba(59, 130, 246, 0.2);
+  }
+
+  .glass-btn {
+  }
+
+  .glass-btn:hover {
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-btn {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .gradient-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+  }
+
   .container {
     width: 100%;
     margin-left: auto;
@@ -150,502 +107,169 @@
     padding-right: 1rem;
   }
 
-  .flex {
-    min-height: 0;
-    min-width: 0;
-  }
-
   @media (min-width: 640px) {
     .container {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
+      max-width: 640px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      max-width: 768px;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem;
-      padding-right: 2rem;
-      max-width: 1400px;
+      max-width: 1024px;
     }
   }
 
   @media (min-width: 1280px) {
     .container {
-      padding-left: 2.5rem;
-      padding-right: 2.5rem;
-      max-width: 1600px;
+      max-width: 1280px;
     }
   }
 
-  @media (min-width: 1536px) {
-    .container {
-      padding-left: 3rem;
-      padding-right: 3rem;
-      max-width: 1800px;
-    }
-  }
-
-  /* ===== 第三代 UI - 玻璃態升級版 ===== */
-  
-  /* 玻璃態卡片 - 增強版 */
-  .glass-card {
-    background: oklch(0.96 0.01 240 / 65%);
-    border: 2px solid oklch(0.55 0.2 240 / 15%);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow: 
-      0 8px 32px oklch(0.55 0.2 240 / 8%),
-      inset 0 1px 1px oklch(1 0 0 / 20%),
-      inset 0 -1px 1px oklch(0 0 0 / 10%);
-    border-radius: 1rem;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .glass-card:hover {
-    border-color: oklch(0.55 0.2 240 / 30%);
-    box-shadow: 
-      0 20px 48px oklch(0.55 0.2 240 / 15%),
-      inset 0 1px 1px oklch(1 0 0 / 25%),
-      inset 0 -1px 1px oklch(0 0 0 / 15%);
-    transform: translateY(-4px) scale(1.01);
-  }
-
-  /* 玻璃態按鈕 - 增強版 */
-  .glass-btn {
-    background: linear-gradient(135deg, oklch(0.55 0.2 240 / 80%) 0%, oklch(0.65 0.2 195 / 80%) 100%);
-    border: 1.5px solid oklch(0.55 0.2 240 / 40%);
-    backdrop-filter: blur(10px);
-    color: oklch(0.98 0 0);
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 15px oklch(0.55 0.2 240 / 20%);
-  }
-  
-  .glass-btn:hover {
-    background: linear-gradient(135deg, oklch(0.60 0.2 240 / 90%) 0%, oklch(0.70 0.2 195 / 90%) 100%);
-    border-color: oklch(0.55 0.2 240 / 60%);
-    box-shadow: 0 8px 25px oklch(0.55 0.2 240 / 35%);
-    transform: translateY(-3px);
-  }
-
-  .glass-btn:active {
-    transform: translateY(-1px);
-  }
-
-  /* 視覺層級 - 主標題 */
-  .glass-title-primary {
-    font-size: 2.5rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.65 0.2 195) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 1rem;
-  }
-
-  /* 視覺層級 - 副標題 */
-  .glass-title-secondary {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: oklch(0.15 0.02 240);
-    margin-bottom: 0.75rem;
-  }
-
-  /* 視覺層級 - 標籤 */
-  .glass-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: oklch(0.35 0.02 240);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    margin-bottom: 0.5rem;
-  }
-
-  /* 轉場動畫 - 淡入 */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* 轉場動畫 - 滑入 */
-  @keyframes slideInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* 轉場動畫 - 縮放淡入 */
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* 應用轉場動畫 */
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-out;
-  }
-
-  .animate-slide-in {
-    animation: slideInUp 0.6s ease-out;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.4s ease-out;
-  }
-
-  /* 卡片轉場動畫 */
-  .glass-card {
-    animation: fadeIn 0.5s ease-out;
-  }
-
-  /* 科技風格霓虹發光效果 */
-  .neon-glow-blue {
-    box-shadow: 0 0 5px oklch(0.7 0.2 240 / 40%), 0 0 20px oklch(0.7 0.2 240 / 20%), inset 0 0 5px oklch(0.7 0.2 240 / 10%);
-  }
-  .neon-glow-cyan {
-    box-shadow: 0 0 5px oklch(0.8 0.18 195 / 40%), 0 0 20px oklch(0.8 0.18 195 / 20%), inset 0 0 5px oklch(0.8 0.18 195 / 10%);
-  }
-  .neon-glow-green {
-    box-shadow: 0 0 5px oklch(0.75 0.2 155 / 40%), 0 0 20px oklch(0.75 0.2 155 / 20%), inset 0 0 5px oklch(0.75 0.2 155 / 10%);
-  }
-  .neon-glow-purple {
-    box-shadow: 0 0 5px oklch(0.6 0.25 290 / 40%), 0 0 20px oklch(0.6 0.25 290 / 20%), inset 0 0 5px oklch(0.6 0.25 290 / 10%);
-  }
-  .neon-text-blue {
-    color: oklch(0.75 0.2 240);
-    text-shadow: 0 0 8px oklch(0.7 0.2 240 / 60%), 0 0 20px oklch(0.7 0.2 240 / 30%);
-  }
-  .neon-text-cyan {
-    color: oklch(0.85 0.18 195);
-    text-shadow: 0 0 8px oklch(0.8 0.18 195 / 60%), 0 0 20px oklch(0.8 0.18 195 / 30%);
-  }
-  .neon-text-green {
-    color: oklch(0.8 0.2 155);
-    text-shadow: 0 0 8px oklch(0.75 0.2 155 / 60%), 0 0 20px oklch(0.75 0.2 155 / 30%);
-  }
-
-  /* 淺色主題卡片 - 使用 Card 組件 */
-  .tech-card {
-    background: oklch(0.96 0.01 240 / 80%);
-    border: 1px solid oklch(0.55 0.2 240 / 10%);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 6px oklch(0.55 0.2 240 / 5%), 0 10px 15px oklch(0.55 0.2 240 / 3%);
-    transition: all 0.3s ease;
-  }
-  .tech-card:hover {
-    border-color: oklch(0.55 0.2 240 / 20%);
-    box-shadow: 0 10px 25px oklch(0.55 0.2 240 / 10%), 0 15px 30px oklch(0.55 0.2 240 / 5%);
-    transform: scale(1.02);
-  }
-
-  /* 淺色主題按鈕 */
-  .tech-btn {
-    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.65 0.2 195) 100%);
-    border: 1px solid oklch(0.55 0.2 240 / 30%);
-    color: oklch(0.98 0 0);
-    transition: all 0.2s ease;
-  }
-  .tech-btn:hover {
-    background: linear-gradient(135deg, oklch(0.60 0.2 240) 0%, oklch(0.70 0.2 195) 100%);
-    border-color: oklch(0.55 0.2 240 / 50%);
-    box-shadow: 0 4px 12px oklch(0.55 0.2 240 / 20%);
-    color: oklch(0.98 0 0);
-    transform: translateY(-2px);
-  }
-  .tech-btn-primary {
-    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.65 0.2 195) 100%);
-    border: 1px solid oklch(0.55 0.2 240 / 40%);
-    color: oklch(0.98 0 0);
-  }
-  .tech-btn-primary:hover {
-    background: linear-gradient(135deg, oklch(0.60 0.2 240) 0%, oklch(0.70 0.2 195) 100%);
-    box-shadow: 0 6px 16px oklch(0.55 0.2 240 / 25%);
-    transform: translateY(-2px);
-  }
-  .tech-btn-cyan {
-    background: linear-gradient(135deg, oklch(0.65 0.2 195) 0%, oklch(0.75 0.2 155) 100%);
-    border: 1px solid oklch(0.65 0.2 195 / 40%);
-    color: oklch(0.98 0 0);
-  }
-  .tech-btn-cyan:hover {
-    background: linear-gradient(135deg, oklch(0.70 0.2 195) 0%, oklch(0.80 0.2 155) 100%);
-    box-shadow: 0 6px 16px oklch(0.65 0.2 195 / 25%);
-    transform: translateY(-2px);
-  }
-
-  /* 淺色主題表格 */
-  .tech-table {
-    border: 1px solid oklch(0.88 0.02 240);
-    background: oklch(0.98 0.01 240);
-  }
-  .tech-table th {
-    background: linear-gradient(180deg, oklch(0.96 0.01 240) 0%, oklch(0.94 0.01 240) 100%);
-    border-bottom: 2px solid oklch(0.55 0.2 240 / 20%);
-    color: oklch(0.15 0.02 240);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .tech-table td {
-    border-bottom: 1px solid oklch(0.88 0.02 240);
-    color: oklch(0.15 0.02 240);
-  }
-  .tech-table tr:hover td {
-    background: oklch(0.96 0.01 240 / 60%);
-  }
-
-  /* 淺色主題輸入框 */
-  .tech-input {
-    background: oklch(0.98 0.01 240);
-    border: 1px solid oklch(0.88 0.02 240);
-    color: oklch(0.15 0.02 240);
-    transition: all 0.2s ease;
-  }
-  .tech-input:focus {
-    border-color: oklch(0.55 0.2 240);
-    box-shadow: 0 0 10px oklch(0.55 0.2 240 / 15%);
-    outline: none;
-  }
-  .tech-input::placeholder {
-    color: oklch(0.45 0.02 240);
-  }
-
-  /* 淺色主題選擇框 */
-  .tech-select {
-    background: oklch(0.98 0.01 240);
-    border: 1px solid oklch(0.88 0.02 240);
-    color: oklch(0.15 0.02 240);
-  }
-  .tech-select:focus {
-    border-color: oklch(0.55 0.2 240);
-    box-shadow: 0 0 10px oklch(0.55 0.2 240 / 15%);
-  }
-
-  /* 動態掃描線效果 */
-  .scanline::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, oklch(0.8 0.18 195 / 60%), transparent);
-    animation: scanline 3s ease-in-out infinite;
-  }
-  @keyframes scanline {
-    0%, 100% { top: 0; opacity: 0; }
-    50% { opacity: 1; }
-    100% { top: 100%; opacity: 0; }
-  }
-
-  /* 脈衝動畫 */
-  @keyframes pulse-neon {
-    0%, 100% { box-shadow: 0 0 5px oklch(0.7 0.2 240 / 30%); }
-    50% { box-shadow: 0 0 20px oklch(0.7 0.2 240 / 60%), 0 0 40px oklch(0.7 0.2 240 / 20%); }
-  }
-  .pulse-neon {
-    animation: pulse-neon 2s ease-in-out infinite;
-  }
-
-  /* 漸層邊框 */
-  .gradient-border {
-    position: relative;
-  }
-  .gradient-border::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(135deg, oklch(0.7 0.2 240), oklch(0.8 0.18 195), oklch(0.75 0.2 155));
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+  .flex {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
   }
 }
 
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
 
-/* 移動端響應式優化 */
+  .animate-slide-in-up {
+    animation: slideInUp 0.5s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out;
+  }
+
+  .transition-page {
+    transition: opacity 0.5s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideInUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+/* 響應式設計 */
 @media (max-width: 640px) {
   body {
     font-size: 0.875rem;
   }
-  
-  /* 增大觸摸區域 */
+
   button, a, input, select, textarea {
-    @apply min-h-12 min-w-12;
     min-height: 3rem;
     min-width: 3rem;
   }
-  
-  /* 優化卡片間距 */
+
   .card {
-    @apply mx-2 my-2;
-    margin-left: 0.5rem;
-    margin-right: 0.5rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
+    margin: 0.5rem;
   }
-  
-  /* 優化表格顯示 */
+
   table {
-    @apply text-xs;
     font-size: 0.75rem;
   }
-  
-  table th, table td {
-    @apply px-2 py-1;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
+
+  th, td {
+    padding: 0.5rem;
   }
-  
-  /* 優化表單布局 */
+
   .grid {
-    @apply grid-cols-1;
     grid-template-columns: 1fr;
   }
-  
-  /* 優化按鈕大小 */
-  .button {
-    @apply w-full;
-    width: 100%;
-    padding: 0.75rem;
+
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
   }
-  
-  /* 優化選擇框 */
-  select {
-    @apply w-full;
-    width: 100%;
+
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
   }
-  
-  /* 優化輸入框 */
-  input {
-    @apply w-full;
-    width: 100%;
-  }
-  
-  /* 優化導航菜單 */
-  nav {
-    @apply sticky bottom-0;
+
+  .sticky-bottom {
     position: sticky;
     bottom: 0;
-    background: oklch(0.96 0.01 240);
-    border-top: 1px solid oklch(0.88 0.02 240);
-    padding: 0.5rem;
-    z-index: 40;
   }
-  
-  /* 優化頁面內邊距 */
-  .p-6 {
-    @apply p-3;
-    padding: 0.75rem;
-  }
-  
-  /* 優化標題大小 */
-  h1 {
-    @apply text-xl;
+
+  .title-lg {
     font-size: 1.25rem;
   }
-  
-  h2 {
-    @apply text-lg;
+
+  .title-md {
     font-size: 1.125rem;
   }
-  
-  h3 {
-    @apply text-base;
+
+  .title-sm {
     font-size: 1rem;
   }
-}
 
-@media (max-width: 768px) {
-  /* 平板端優化 */
-  .container {
-    @apply px-4;
+  .px-lg {
     padding-left: 1rem;
     padding-right: 1rem;
   }
-  
-  /* 優化網格布局 */
-  .grid-cols-4 {
-    @apply grid-cols-2;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  
-  .grid-cols-3 {
-    @apply grid-cols-1;
-    grid-template-columns: 1fr;
-  }
-  
-  /* 優化表格水平滾動 */
-  .overflow-x-auto {
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-@media (max-width: 1024px) {
-  /* 中等屏幕優化 */
-  .grid-cols-6 {
-    @apply grid-cols-3;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* 觸摸友好的交互 */
-@media (hover: none) and (pointer: coarse) {
-  /* 移動設備特定優化 */
-  button, a {
-    @apply active:scale-95;
-    transition: transform 0.1s ease;
-  }
-  
-  /* 移除懸停效果，使用點擊效果 */
-  button:hover {
-    transform: none;
-  }
-  
-  button:active {
+  .active\:scale-95:active {
     transform: scale(0.95);
   }
-}
 
-/* 橫屏模式優化 */
-@media (max-height: 500px) and (orientation: landscape) {
-  body {
-    @apply text-xs;
+  .text-xs {
     font-size: 0.75rem;
   }
-  
-  .p-6 {
-    @apply p-2;
+
+  .p-2 {
     padding: 0.5rem;
   }
-  
+
   button, a, input, select, textarea {
-    @apply min-h-10 min-w-10;
     min-height: 2.5rem;
     min-width: 2.5rem;
   }
@@ -653,7 +277,6 @@
 
 /* 現場簽到優化 */
 .checkin-container {
-  @apply w-full max-w-md mx-auto p-4;
   width: 100%;
   max-width: 28rem;
   margin-left: auto;
@@ -661,18 +284,15 @@
   padding: 1rem;
 }
 
-.checkin-button {
-  @apply w-full py-4 text-lg font-bold;
+.checkin-btn {
   width: 100%;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  padding: 1rem;
   font-size: 1.125rem;
   font-weight: 700;
 }
 
-.checkin-time {
-  @apply text-center text-2xl font-bold;
+.checkin-title {
   text-align: center;
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 700;
 }
