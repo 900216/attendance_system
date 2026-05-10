@@ -7,6 +7,20 @@ import { useAuth } from '@/_core/hooks/useAuth';
 import { useSyncClient } from '@/lib/syncClient';
 import { useSyncReceiver } from '@/lib/useSyncReceiver';
 import { useEditLock } from '@/lib/useEditLock';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Checkbox } from '@/components/ui/checkbox';
+
+// 日期轉換工具函數
+const toLocalDateString = (date: Date | string) => {
+  if (typeof date === 'string') return date;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 interface InsuranceRecord {
   id: string;
@@ -259,40 +273,43 @@ export default function InsuranceManagement() {
             <div className="flex gap-4 flex-wrap">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">狀態</label>
-                <select 
-                  value={filterStatus}
-                  onChange={e => setFilterStatus(e.target.value as any)}
-                  className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-                >
-                  <option value="全部">全部</option>
-                  <option value="待人資確認">待人資確認</option>
-                  <option value="人資已審核">人資已審核</option>
-                  <option value="已刪除">已刪除</option>
-                </select>
+                <Select value={filterStatus} onValueChange={(val) => setFilterStatus(val as any)}>
+                  <SelectTrigger className="text-sm h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="全部">全部</SelectItem>
+                    <SelectItem value="待人資確認">待人資確認</SelectItem>
+                    <SelectItem value="人資已審核">人資已審核</SelectItem>
+                    <SelectItem value="已刪除">已刪除</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">類型</label>
-                <select 
-                  value={filterType}
-                  onChange={e => setFilterType(e.target.value as any)}
-                  className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-                >
-                  <option value="全部">全部</option>
-                  <option value="加保">加保</option>
-                  <option value="退保">退保</option>
-                </select>
+                <Select value={filterType} onValueChange={(val) => setFilterType(val as any)}>
+                  <SelectTrigger className="text-sm h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="全部">全部</SelectItem>
+                    <SelectItem value="加保">加保</SelectItem>
+                    <SelectItem value="退保">退保</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex items-end">
-                <button
+                <Button
                   onClick={() => {
                     setShowForm(true);
                     setEditingId(null);
                     resetForm();
                   }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700"
+                  size="sm"
+                  className="text-sm h-9"
                 >
                   + 新增記錄
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -304,80 +321,78 @@ export default function InsuranceManagement() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">員工 *</label>
-                  <select 
-                    value={formData.employeeId}
-                    onChange={e => setFormData({...formData, employeeId: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  >
-                    <option value="">請選擇</option>
-                    {employees.map(e => (
-                      <option key={e.id} value={e.id}>{e.id} - {e.name}</option>
-                    ))}
-                  </select>
+                  <Select value={formData.employeeId} onValueChange={(val) => setFormData({...formData, employeeId: val})}>
+                    <SelectTrigger className="text-sm h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {employees.map(e => (
+                        <SelectItem key={e.id} value={e.id}>{e.id} - {e.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">類型 *</label>
-                  <select 
-                    value={formData.type}
-                    onChange={e => setFormData({...formData, type: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  >
-                    <option value="加保">加保</option>
-                    <option value="退保">退保</option>
-                  </select>
+                  <Select value={formData.type} onValueChange={(val) => setFormData({...formData, type: val as any})}>
+                    <SelectTrigger className="text-sm h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="加保">加保</SelectItem>
+                      <SelectItem value="退保">退保</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">生效日期 *</label>
-                  <input 
-                    type="date"
-                    value={formData.effectiveDate}
-                    onChange={e => setFormData({...formData, effectiveDate: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  <DatePicker
+                    value={formData.effectiveDate ? new Date(formData.effectiveDate) : undefined}
+                    onChange={(date) => setFormData({...formData, effectiveDate: date ? toLocalDateString(date) : ''})}
+                    placeholder="選擇生效日期"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">投保金額</label>
-                  <input 
+                  <Input 
                     type="number"
                     value={formData.insuranceAmount || ''}
                     onChange={e => setFormData({...formData, insuranceAmount: parseFloat(e.target.value) || 0})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    className="text-sm h-9"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">職位</label>
-                  <input 
+                  <Input 
                     type="text"
                     value={formData.position}
                     onChange={e => setFormData({...formData, position: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    className="text-sm h-9"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">出生日期</label>
-                  <input 
-                    type="date"
-                    value={formData.birthDate}
-                    onChange={e => setFormData({...formData, birthDate: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  <DatePicker
+                    value={formData.birthDate ? new Date(formData.birthDate) : undefined}
+                    onChange={(date) => setFormData({...formData, birthDate: date ? toLocalDateString(date) : ''})}
+                    placeholder="選擇出生日期"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">身分證字號</label>
-                  <input 
+                  <Input 
                     type="text"
                     value={formData.idNumber}
                     onChange={e => setFormData({...formData, idNumber: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    className="text-sm h-9"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">到職日期</label>
-                  <input 
-                    type="date"
-                    value={formData.joinDate}
-                    onChange={e => setFormData({...formData, joinDate: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  <DatePicker
+                    value={formData.joinDate ? new Date(formData.joinDate) : undefined}
+                    onChange={(date) => setFormData({...formData, joinDate: date ? toLocalDateString(date) : ''})}
+                    placeholder="選擇到職日期"
                   />
                 </div>
 
@@ -387,38 +402,38 @@ export default function InsuranceManagement() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">學歷</label>
-                  <input 
+                  <Input 
                     type="text"
                     value={formData.personalInfo.education}
                     onChange={e => setFormData({
                       ...formData,
                       personalInfo: {...formData.personalInfo, education: e.target.value}
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    className="text-sm h-9"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">地址</label>
-                  <input 
+                  <Input 
                     type="text"
                     value={formData.personalInfo.address}
                     onChange={e => setFormData({
                       ...formData,
                       personalInfo: {...formData.personalInfo, address: e.target.value}
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    className="text-sm h-9"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">電話</label>
-                  <input 
+                  <Input 
                     type="text"
                     value={formData.personalInfo.phone}
                     onChange={e => setFormData({
                       ...formData,
                       personalInfo: {...formData.personalInfo, phone: e.target.value}
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    className="text-sm h-9"
                   />
                 </div>
 
@@ -427,74 +442,69 @@ export default function InsuranceManagement() {
                   <h3 className="font-medium text-gray-700 mb-3">繳交文件</h3>
                 </div>
                 <div className="col-span-2 grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-2">
-                    <input 
-                      type="checkbox"
+                  <div className="flex items-center gap-2">
+                    <Checkbox
                       checked={formData.documents.idCopy}
-                      onChange={e => setFormData({
+                      onCheckedChange={(checked) => setFormData({
                         ...formData,
-                        documents: {...formData.documents, idCopy: e.target.checked}
+                        documents: {...formData.documents, idCopy: checked as boolean}
                       })}
-                      className="w-4 h-4"
                     />
                     <span className="text-sm">身分證影本</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input 
-                      type="checkbox"
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
                       checked={formData.documents.healthCert}
-                      onChange={e => setFormData({
+                      onCheckedChange={(checked) => setFormData({
                         ...formData,
-                        documents: {...formData.documents, healthCert: e.target.checked}
+                        documents: {...formData.documents, healthCert: checked as boolean}
                       })}
-                      className="w-4 h-4"
                     />
                     <span className="text-sm">健保卡影本</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input 
-                      type="checkbox"
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
                       checked={formData.documents.bankInfo}
-                      onChange={e => setFormData({
+                      onCheckedChange={(checked) => setFormData({
                         ...formData,
-                        documents: {...formData.documents, bankInfo: e.target.checked}
+                        documents: {...formData.documents, bankInfo: checked as boolean}
                       })}
-                      className="w-4 h-4"
                     />
                     <span className="text-sm">銀行帳戶資料</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input 
-                      type="checkbox"
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
                       checked={formData.documents.workCert}
-                      onChange={e => setFormData({
+                      onCheckedChange={(checked) => setFormData({
                         ...formData,
-                        documents: {...formData.documents, workCert: e.target.checked}
+                        documents: {...formData.documents, workCert: checked as boolean}
                       })}
-                      className="w-4 h-4"
                     />
                     <span className="text-sm">工作證明</span>
-                  </label>
+                  </div>
                 </div>
               </div>
               <div className="flex gap-2 mt-4">
-                <button
+                <Button
                   onClick={handleAddRecord}
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700 disabled:bg-gray-400"
+                  size="sm"
+                  className="text-sm h-9"
                 >
-                  {createMutation.isPending || updateMutation.isPending ? '處理中...' : '保存'}
-                </button>
-                <button
+                  {createMutation.isPending || updateMutation.isPending ? '処理中...' : '保存'}
+                </Button>
+                <Button
                   onClick={() => {
                     setShowForm(false);
                     setEditingId(null);
                     resetForm();
                   }}
-                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md text-sm hover:bg-gray-400"
+                  variant="outline"
+                  size="sm"
+                  className="text-sm h-9"
                 >
                   取消
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -7,7 +7,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "glass-card bg-card/65 backdrop-blur-2xl text-card-foreground flex flex-col gap-6 rounded-2xl border-2 border-primary/15 py-6 shadow-2xl hover:shadow-3xl transition-all duration-400 hover:bg-card/75 hover:border-primary/30 hover:scale-102 hover:-translate-y-1 group animate-fade-in",
+        "glass-card bg-card/65 backdrop-blur-2xl text-card-foreground flex flex-col gap-6 rounded-2xl border-2 border-primary/15 py-6 shadow-2xl hover:shadow-xl transition-all duration-400 hover:bg-card/75 hover:border-primary/30 hover:scale-100 hover:-translate-y-0.5 group animate-fade-in",
         className
       )}
       {...props}
@@ -20,7 +20,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-4",
         className
       )}
       {...props}
