@@ -146,10 +146,10 @@ export default function SystemLayout({
       {/* 同步狀態浮窗 */}
       <SyncStatusFloat state={syncState.state} />
       {/* ===== 頂部系統標題欄 ===== */}
-      <header className="relative z-40" style={{ background: '#ffffff', borderBottom: '2px solid #f59e0b' }}>
+      <header className="relative z-40" style={{ background: 'linear-gradient(180deg, oklch(0.16 0.04 260) 0%, oklch(0.12 0.03 260) 100%)' }}>
         {/* 頂部霓虹線 */}
         <div className="absolute top-0 left-0 right-0 h-[2px]"
-          style={{ background: '#f59e0b' }}
+          style={{ background: 'linear-gradient(90deg, oklch(0.75 0.2 155), oklch(0.7 0.2 240), oklch(0.8 0.18 195), oklch(0.6 0.25 290))' }}
         />
 
         {/* 第一行：系統名稱 + 日期時間 + 用戶信息 */}
@@ -204,7 +204,7 @@ export default function SystemLayout({
         </div>
 
         {/* 第二行：主菜單 */}
-        <nav className="relative z-50 flex items-center gap-0 px-0 py-0 overflow-visible" style={{ background: '#f59e0b' }}>
+        <nav className="relative z-50 flex items-center gap-1 px-4 py-1.5 border-t border-blue-500/20 overflow-visible">
           {filteredMenus.map((menu) => (
             <div
               key={menu.key}
@@ -213,10 +213,13 @@ export default function SystemLayout({
               onMouseLeave={() => setHoveredMenu(null)}
             >
               <button
-                className="px-4 py-2 text-xs font-medium text-white hover:opacity-90 transition-all border-r"
+                className="px-3 py-1.5 text-xs font-medium rounded-t-lg transition-all"
                 style={{
-                  background: activeMenu === menu.key ? '#f97316' : '#f59e0b',
-                  borderRightColor: '#f97316',
+                  background: activeMenu === menu.key
+                    ? 'linear-gradient(180deg, oklch(0.25 0.08 240), oklch(0.2 0.06 260))'
+                    : 'transparent',
+                  color: activeMenu === menu.key ? 'oklch(0.85 0.15 195)' : 'oklch(0.7 0.1 195)',
+                  boxShadow: activeMenu === menu.key ? '0 0 12px oklch(0.7 0.2 240 / 40%)' : 'none',
                 }}
               >
                 {menu.label}
@@ -224,14 +227,15 @@ export default function SystemLayout({
 
               {/* 子菜單 */}
               {hoveredMenu === menu.key && (
-                <div className="absolute top-full left-0 mt-0 bg-gray-600 border border-gray-500 rounded-b-lg shadow-lg z-[9999] min-w-max">
+                <div className="absolute top-full left-0 mt-0 bg-[#1a1f3a]/95 backdrop-blur-sm border border-blue-500/30 rounded-b-lg shadow-lg z-[9999] min-w-max">
                   {menu.subItems.filter(canAccessSubMenu).map((subItem, idx) => (
                     <a
                       key={idx}
                       href={subItem.href}
-                      className="block px-4 py-2 text-xs text-white hover:bg-gray-700 transition-colors whitespace-nowrap border-b"
+                      className="block px-4 py-2 text-xs hover:bg-blue-500/20 transition-colors whitespace-nowrap"
                       style={{
-                        borderBottomColor: '#555',
+                        color: activeSubMenu === subItem.href ? 'oklch(0.85 0.15 195)' : 'oklch(0.7 0.1 195)',
+                        borderBottom: idx < menu.subItems.filter(canAccessSubMenu).length - 1 ? '1px solid oklch(0.2 0.02 240)' : 'none',
                       }}
                     >
                       {subItem.label}
@@ -245,7 +249,7 @@ export default function SystemLayout({
       </header>
 
       {/* 主內容區 */}
-      <main className="relative z-10 flex-1 overflow-auto" style={{ background: '#fef3c7' }}>
+      <main className="relative z-10 flex-1 overflow-auto" style={{ background: 'oklch(0.16 0.02 260)' }}>
         {children}
       </main>
     </div>

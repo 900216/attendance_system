@@ -7,8 +7,6 @@ import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 
 interface Employee {
   id: string;
@@ -141,35 +139,32 @@ export default function Reports() {
           <div className="flex items-center gap-4 flex-wrap mb-2">
             <div className="flex items-center gap-2">
               <label className="text-xs text-[#333] font-medium">營業日期：</label>
-              <Input
+              <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="text-xs h-8 w-32"
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
               />
               <span className="text-xs text-[#666]">~</span>
-              <Input
+              <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="text-xs h-8 w-32"
+                className="text-xs border border-[#999] rounded-sm px-2 py-1 bg-white text-[#333]"
               />
             </div>
-            <Button
+            <button
               onClick={generateReport}
-              size="sm"
-              className="text-xs h-8"
+              className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
             >
               生成報表
-            </Button>
-            <Button
+            </button>
+            <button
               onClick={handleExportCSV}
-              variant="outline"
-              size="sm"
-              className="text-xs h-8"
+              className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0] text-[#333] font-medium"
             >
               導出 CSV
-            </Button>
+            </button>
           </div>
           <div className="text-[10px] text-[#666]">
             <span>店號/店名：100001 / 總部</span>

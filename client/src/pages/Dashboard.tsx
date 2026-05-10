@@ -8,8 +8,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'wouter';
 import { localStorage_util } from '@/lib/storage';
 import SystemLayout from '@/components/SystemLayout';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   getHolidaysForYear,
   getMonthHolidays,
@@ -127,36 +125,29 @@ export default function Dashboard() {
         <div className="tech-card rounded-lg p-4">
           <div className="flex items-center gap-4 flex-wrap">
             <label className="text-xs font-medium" style={{ color: 'oklch(0.7 0.1 195)' }}>ZONE：</label>
-            <Select value={selectedZone} onValueChange={(val) => setSelectedZone(val)}>
-              <SelectTrigger className="text-xs h-8 w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {zones.map(z => <SelectItem key={z.id} value={z.id}>{z.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <select
+              value={selectedZone}
+              onChange={(e) => setSelectedZone(e.target.value)}
+              className="text-xs rounded-md px-3 py-1.5 tech-select"
+            >
+              {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
+            </select>
             <label className="text-xs font-medium" style={{ color: 'oklch(0.7 0.1 195)' }}>區：</label>
-            <Select>
-              <SelectTrigger className="text-xs h-8 w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {filteredStores.length > 0 ? (
-                  Array.from(new Set(filteredStores.map(s => s.district || ''))).filter(Boolean).map(d => (
-                    <SelectItem key={d} value={d}>{d}</SelectItem>
-                  ))
-                ) : <SelectItem value="all">全部</SelectItem>}
-              </SelectContent>
-            </Select>
+            <select className="text-xs rounded-md px-3 py-1.5 tech-select">
+              {filteredStores.length > 0 ? (
+                Array.from(new Set(filteredStores.map(s => s.district || ''))).filter(Boolean).map(d => (
+                  <option key={d} value={d}>{d}</option>
+                ))
+              ) : <option>全部</option>}
+            </select>
             <label className="text-xs font-medium" style={{ color: 'oklch(0.7 0.1 195)' }}>門市：</label>
-            <Select value={selectedStore} onValueChange={(val) => setSelectedStore(val)}>
-              <SelectTrigger className="text-xs h-8 w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {filteredStores.map(s => <SelectItem key={s.id} value={s.id}>{s.code} {s.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <select
+              value={selectedStore}
+              onChange={(e) => setSelectedStore(e.target.value)}
+              className="text-xs rounded-md px-3 py-1.5 tech-select"
+            >
+              {filteredStores.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
+            </select>
           </div>
         </div>
 
@@ -229,12 +220,12 @@ export default function Dashboard() {
             }}>
             <h2 className="text-sm font-bold neon-text-blue">正職國定假日表（依行政院人事行政總處公告）</h2>
             <div className="flex gap-2">
-              <Button onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() - 3); setCurrentMonth(d); }}
-                size="sm" className="text-[10px] h-7">◀ 前三月</Button>
-              <Button onClick={() => setCurrentMonth(new Date())}
-                size="sm" className="text-[10px] h-7 font-bold">本月</Button>
-              <Button onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() + 3); setCurrentMonth(d); }}
-                size="sm" className="text-[10px] h-7">後三月 ▶</Button>
+              <button onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() - 3); setCurrentMonth(d); }}
+                className="px-3 py-1 text-[10px] rounded-md tech-btn">◀ 前三月</button>
+              <button onClick={() => setCurrentMonth(new Date())}
+                className="px-3 py-1 text-[10px] rounded-md tech-btn-cyan font-bold">本月</button>
+              <button onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() + 3); setCurrentMonth(d); }}
+                className="px-3 py-1 text-[10px] rounded-md tech-btn">後三月 ▶</button>
             </div>
           </div>
           <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
