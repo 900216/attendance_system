@@ -1,0 +1,1 @@
+ALTER TABLE `announcements` MODIFY COLUMN `type` enum('緊急公告','一般公告','維護通知') NOT NULL DEFAULT '一般公告';

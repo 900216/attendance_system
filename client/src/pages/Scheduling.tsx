@@ -605,6 +605,29 @@ export default function Scheduling() {
     setTimeout(() => w.print(), 500);
   };
 
+  const exportToPDF = () => {
+    try {
+      const el = printRef.current;
+      if (!el) { toast.error("無法取得列印內容"); return; }
+      const storeName = selectedStore ? (filteredStores.find(s => s.id === selectedStore)?.name || "總部") : "全部門市";
+      const filename = `班表_${storeName}_${new Date().toISOString().split("T")[0]}.html`;
+      const htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>班表列印</title><style>body{font-family:"Microsoft JhengHei",sans-serif;font-size:10px;margin:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:3px 5px;text-align:center}th{background:#e0e0e0}.title{font-size:14px;font-weight:bold;text-align:center;margin-bottom:10px}.info{font-size:10px;margin-bottom:10px}.holiday{background:#fff0f0;color:#cc0000}.restday{background:#f0f5ff;color:#0055aa}.leave{background:#f0fff0;color:#006600}@media print{body{margin:5mm}}</style></head><body>${el.innerHTML}</body></html>`;
+      const blob = new Blob([htmlContent], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("班表已導出");
+    } catch (error) {
+      console.error("導出失敗:", error);
+      toast.error("導出失敗");
+    }
+  };
+
   // 自動帶入假別
   const autoFillLeaves = () => {
     const newSchedules = [...schedules];
@@ -1009,6 +1032,7 @@ export default function Scheduling() {
               <span className="text-sm font-bold">列印預覽 - 門市人員週排班表</span>
               <div className="flex gap-2">
                 <button onClick={executePrint} className="px-3 py-1 text-xs bg-white text-[#4a6fa5] rounded-sm font-bold hover:bg-gray-100">列印</button>
+                <button onClick={exportToPDF} className="px-3 py-1 text-xs bg-green-500 text-white rounded-sm font-bold hover:bg-green-600">導出PDF</button>
                 <button onClick={() => setShowPrintPreview(false)} className="px-3 py-1 text-xs bg-transparent text-white border border-white/50 rounded-sm hover:bg-white/20">關閉</button>
               </div>
             </div>

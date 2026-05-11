@@ -218,6 +218,7 @@ export const announcements = mysqlTable("announcements", {
   title: varchar("title", { length: 255 }).notNull(),
   content: text("content").notNull(),
   type: mysqlEnum("type", ["緊急公告", "一般公告", "維護通知"]).default("一般公告").notNull(),
+  priority: mysqlEnum("priority", ["高", "中", "低"]).default("中").notNull(), // 優先級
   publishedAt: date("publishedAt").notNull(), // 上架日期
   expiresAt: date("expiresAt"), // 下架日期（可選）
   isActive: boolean("isActive").default(true).notNull(),

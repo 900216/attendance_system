@@ -1,0 +1,2 @@
+ALTER TABLE `announcements` MODIFY COLUMN `type` enum('紧急公告','一般公告','維護通知') NOT NULL DEFAULT '一般公告';--> statement-breakpoint
+ALTER TABLE `announcements` ADD `priority` enum('高','中','低') DEFAULT '中' NOT NULL;

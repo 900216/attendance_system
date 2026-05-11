@@ -103,9 +103,17 @@ function AnnouncementsList() {
     );
   }
 
+  // 按優先級排序公告（高 > 中 > 低）
+  const priorityOrder = { '高': 0, '中': 1, '低': 2 };
+  const sortedAnnouncements = [...activeAnnouncements].sort((a, b) => {
+    const priorityA = priorityOrder[a.priority as keyof typeof priorityOrder] ?? 1;
+    const priorityB = priorityOrder[b.priority as keyof typeof priorityOrder] ?? 1;
+    return priorityA - priorityB;
+  });
+
   return (
     <div className="space-y-3">
-      {activeAnnouncements.map((announcement: any) => {
+      {sortedAnnouncements.map((announcement: any) => {
         const bgColor = announcement.type === '緊急公告' ? '#fef2f2' : announcement.type === '維護通知' ? '#fef3c7' : '#eff6ff';
         const borderColor = announcement.type === '緊急公告' ? '#ef4444' : announcement.type === '維護通知' ? '#f59e0b' : '#3b82f6';
         const titleColor = announcement.type === '緊急公告' ? '#991b1b' : announcement.type === '維護通知' ? '#92400e' : '#1e40af';
