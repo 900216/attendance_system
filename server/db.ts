@@ -281,27 +281,27 @@ export async function getAnnouncementsList(storeId?: string): Promise<Announceme
   if (!db) return [];
   
   const today = new Date().toISOString().split('T')[0];
-  let query: any = db.select().from(announcements);
+  const { lte, gte, or, isNull, sql } = await import('drizzle-orm');
   
   // 篩選條件：活躍、已發布、未過期
   const conditions = [
     eq(announcements.isActive, true),
+    sql`DATE(${announcements.publishedAt}) <= ${today}`,
+    or(
+      sql`DATE(${announcements.expiresAt}) >= ${today}`,
+      isNull(announcements.expiresAt)
+    ),
   ];
   
-  // 按日期篩選
-  query = query.where(
-    and(
-      ...conditions,
-      // publishedAt <= today
-      // expiresAt >= today OR expiresAt IS NULL
-    )
-  );
+  let query: any = db.select().from(announcements).where(and(...conditions));
   
   if (storeId) {
     // 顯示該分店的公告或全店公告
+    const { or: orOp } = await import('drizzle-orm');
     query = query.where(
-      and(
-        eq(announcements.isActive, true),
+      orOp(
+        eq(announcements.storeId, storeId),
+        isNull(announcements.storeId)
       )
     );
   }
