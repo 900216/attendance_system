@@ -1032,11 +1032,11 @@ export default function Scheduling() {
                   <p>製表日期：{new Date().toLocaleString('zh-TW')}</p>
                 </div>
               </div>
-              <table className="w-full text-[13px] border-collapse">
+              <table className="w-full text-[11px] border-collapse">
                 <thead>
                   <tr className="bg-[#e0e0e0]">
-                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">員工編號</th>
-                    <th className="border border-[#333] px-2 py-1 text-[13px] font-bold">姓名</th>
+                    <th className="border border-[#333] px-1 py-0.5 text-[11px] font-bold">員工編號</th>
+                    <th className="border border-[#333] px-1 py-0.5 text-[11px] font-bold">姓名</th>
                     {weekDates.map((d, i) => {
                       const info = getSmartDayType(d);
                       const headerClass = info.type === 'national_holiday' ? 'bg-[#ff2222] text-white' : info.type === 'holiday' ? 'bg-[#ffe0e0] text-[#cc0000]' : info.type === 'restday' ? 'bg-[#e0f0ff] text-[#0055aa]' : '';
@@ -1089,6 +1089,24 @@ export default function Scheduling() {
                 </tbody>
               </table>
               <div className="mt-3 text-[11px] text-[#666]">
+              {/* 頁腳 */}
+              <div className="mt-4 pt-3 border-t border-gray-400 text-[10px] text-[#666]">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-bold mb-1">注意事項：</p>
+                    <p>*報表僅計算在本店上班的排班類工時(非審核工時)。費用依勞基法計算。</p>
+                    <p>*正職員工休息日、例假日、國定假日出勤需依勞基法加倍發給工資。</p>
+                    <p>*公司內部文件，禁止外洩。</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="mb-4">
+                      <p className="font-bold mb-2">簽名欄：</p>
+                      <div className="border-t border-gray-400 w-24 h-8"></div>
+                      <p className="text-[9px] mt-1">主管簽名</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
                 <p>*報表僅計算在本店上班的排班類工時(非審核工時)。費用依勞基法計算。</p>
                 <p>*正職員工休息日、例假日、國定假日出勤需依勞基法加倍發給工資。</p>
                 <p>*公司內部文件，禁止外洩。</p>
