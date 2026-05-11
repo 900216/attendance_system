@@ -190,3 +190,17 @@
 - [x] 實現 PDF 導出功能
 - [ ] 添加多週期列印選項（需要實現 UI 控制器選擇週期範圍）
 - [x] 測試班表列印改進功能
+
+
+## 新需求 - 背景顏色統一
+
+### 登錄後頁面背景顏色調整
+- [x] 調整 Dashboard 頁面背景顏色至黃色系
+- [x] 調整 Scheduling 頁面背景顏色至黃色系
+- [x] 調整 Attendance 頁面背景顏色至黃色系
+- [x] 調整 Employees 頁面背景顏色至黃色系
+- [x] 調整 Reports 頁面背景顏色至黃色系
+- [x] 調整 Settings 頁面背景顏色至黃色系
+- [x] 調整 SystemLayout 組件背景顏色至黃色系（已添加 backgroundColor prop）
+- [x] 調整 DashboardLayout 組件背景顏色至黃色系
+- [x] 測試所有頁面背景顏色一致性（所有 72 個測試都通過）

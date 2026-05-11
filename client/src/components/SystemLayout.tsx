@@ -74,12 +74,14 @@ interface SystemLayoutProps {
   children: React.ReactNode;
   activeMenu?: string;
   activeSubMenu?: string;
+  backgroundColor?: string;
 }
 
 export default function SystemLayout({
   children,
   activeMenu,
   activeSubMenu,
+  backgroundColor = '#fef3c7',
 }: SystemLayoutProps) {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<any>(null);
@@ -142,11 +144,11 @@ export default function SystemLayout({
   const activeMenuItem = filteredMenus.find((m) => m.key === activeMenu);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ background: backgroundColor }}>
       {/* 同步狀態浮窗 */}
       <SyncStatusFloat state={syncState.state} />
       {/* ===== 頂部系統標題欄 ===== */}
-      <header className="relative z-40" style={{ background: 'linear-gradient(180deg, oklch(0.16 0.04 260) 0%, oklch(0.12 0.03 260) 100%)' }}>
+      <header className="relative z-40" style={{ background: 'linear-gradient(180deg, #fef3c7 0%, #fde68a 100%)' }}>
         {/* 頂部霓虹線 */}
         <div className="absolute top-0 left-0 right-0 h-[2px]"
           style={{ background: 'linear-gradient(90deg, oklch(0.75 0.2 155), oklch(0.7 0.2 240), oklch(0.8 0.18 195), oklch(0.6 0.25 290))' }}
