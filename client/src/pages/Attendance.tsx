@@ -103,7 +103,7 @@ export default function Attendance() {
     <SystemLayout activeMenu="attendance" activeSubMenu="/attendance">
       <div className="max-w-6xl mx-auto">
         {/* 標題區 */}
-        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm">
+        <div className="bg-[#fde68a] text-gray-800 px-4 py-2 rounded-t-sm border border-[#fcd34d]">
           <span className="text-sm font-bold">簽到/簽退</span>
         </div>
 
@@ -171,7 +171,7 @@ export default function Attendance() {
             </div>
             <button
               onClick={loadRecords}
-              className="px-3 py-1 text-xs bg-[#4a6fa5] text-white border border-[#3a5f95] rounded-sm hover:bg-[#3a5f95] font-medium"
+              className="px-3 py-1 text-xs bg-[#fde68a] text-gray-800 border border-[#fcd34d] rounded-sm hover:bg-[#fcd34d] font-medium"
             >
               查詢
             </button>

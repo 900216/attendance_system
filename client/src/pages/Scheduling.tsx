@@ -663,13 +663,13 @@ export default function Scheduling() {
     <SystemLayout activeMenu="scheduling" activeSubMenu="/scheduling">
       <div className="max-w-full mx-auto">
         {/* 標題區 */}
-        <div className="bg-[#4a6fa5] text-white px-4 py-2 rounded-t-sm flex items-center justify-between">
+        <div className="bg-[#fde68a] text-gray-800 px-4 py-2 rounded-t-sm flex items-center justify-between border border-[#fcd34d]">
           <span className="text-sm font-bold">排班作業（依勞基法制度）</span>
           <div className="flex gap-2">
-            <button onClick={() => setShowCostTable(false)} className={`px-3 py-1 text-[11px] rounded-sm border ${!showCostTable ? 'bg-white text-[#4a6fa5] border-white font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>安排班表</button>
-            <button onClick={() => setShowCostTable(true)} className={`px-3 py-1 text-[11px] rounded-sm border ${showCostTable ? 'bg-white text-[#4a6fa5] border-white font-bold' : 'bg-transparent text-white border-white/50 hover:bg-white/20'}`}>開啟本週費用排班表</button>
-            <button onClick={handlePrint} className="px-3 py-1 text-[11px] rounded-sm border bg-transparent text-white border-white/50 hover:bg-white/20">列印本週班表</button>
-            <button onClick={autoFillLeaves} className="px-3 py-1 text-[11px] rounded-sm border bg-[#28a745] text-white border-[#28a745] hover:bg-[#218838]">帶入已核准假別</button>
+            <button onClick={() => setShowCostTable(false)} className={`px-3 py-1 text-[11px] rounded-sm border ${!showCostTable ? 'bg-gray-800 text-[#fde68a] border-gray-800 font-bold' : 'bg-transparent text-gray-800 border-gray-800/50 hover:bg-gray-800/20'}`}>安排班表</button>
+            <button onClick={() => setShowCostTable(true)} className={`px-3 py-1 text-[11px] rounded-sm border ${showCostTable ? 'bg-gray-800 text-[#fde68a] border-gray-800 font-bold' : 'bg-transparent text-gray-800 border-gray-800/50 hover:bg-gray-800/20'}`}>開啟本週費用排班表</button>
+            <button onClick={handlePrint} className="px-3 py-1 text-[11px] rounded-sm border bg-transparent text-gray-800 border-gray-800/50 hover:bg-gray-800/20">列印本週班表</button>
+            <button onClick={autoFillLeaves} className="px-3 py-1 text-[11px] rounded-sm border bg-[#22c55e] text-white border-[#22c55e] hover:bg-[#16a34a]">帶入已核准假別</button>
           </div>
         </div>
 
@@ -688,7 +688,7 @@ export default function Scheduling() {
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <button onClick={() => setWeekOffset(o => o - 1)} className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0]">◀ 上週</button>
-            <button onClick={() => setWeekOffset(0)} className="px-3 py-1 text-xs bg-[#4a6fa5] text-white rounded-sm hover:bg-[#3a5f95]">本週</button>
+            <button onClick={() => setWeekOffset(0)} className="px-3 py-1 text-xs bg-[#fde68a] text-gray-800 rounded-sm hover:bg-[#fcd34d] border border-[#fcd34d]">本週</button>
             <button onClick={() => setWeekOffset(o => o + 1)} className="px-3 py-1 text-xs bg-[#f0f0f0] border border-[#999] rounded-sm hover:bg-[#e0e0e0]">下週 ▶</button>
             <span className="border-l border-[#ccc] h-5 mx-1"></span>
             <label className="text-xs font-bold">人員類型：</label>
