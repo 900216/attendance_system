@@ -95,6 +95,8 @@ export default function Scheduling() {
   const [zones, setZonesState] = useState<Zone[]>([]);
   const [filteredStores, setFilteredStores] = useState<Store[]>([]);
   const [draggedSchedule, setDraggedSchedule] = useState<ScheduleEntry | null>(null);
+  const [multiWeekMode, setMultiWeekMode] = useState(false);
+  const [multiWeekCount, setMultiWeekCount] = useState(1);
   const [deviceId] = useState(() => `device-${Math.random().toString(36).substr(2, 9)}`);
   const syncClient = useSyncClient(user?.id || '', deviceId);
   const weekKey = useMemo(() => `scheduling-week-${weekOffset}`, [weekOffset]);

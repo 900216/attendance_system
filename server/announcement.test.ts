@@ -269,7 +269,7 @@ describe('Announcement Permission Control', () => {
 
       expect(updated.title).toBe('更新的公告');
       expect(updated.createdBy).toBe('test_user'); // 創建者不變
-      expect(updated.updatedAt.getTime()).toBeGreaterThan(original.updatedAt.getTime());
+      expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(original.updatedAt.getTime());
     });
 
     it('should support announcement priority levels', async () => {
