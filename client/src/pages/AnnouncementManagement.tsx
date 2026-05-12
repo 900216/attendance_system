@@ -246,6 +246,10 @@ export default function AnnouncementManagement() {
                       上架：{format(new Date(announcement.publishedAt), 'yyyy-MM-dd', { locale: zhTW })}
                       {announcement.expiresAt && ` | 下架：${format(new Date(announcement.expiresAt), 'yyyy-MM-dd', { locale: zhTW })}`}
                     </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      發布者：{announcement.createdBy} | 發布時間：{format(new Date(announcement.createdAt), 'yyyy-MM-dd HH:mm', { locale: zhTW })}
+                      {announcement.updatedAt && announcement.updatedAt !== announcement.createdAt && ` | 編輯時間：${format(new Date(announcement.updatedAt), 'yyyy-MM-dd HH:mm', { locale: zhTW })}`}
+                    </p>
                   </div>
                   <div className="flex gap-2">
                     <Button

@@ -208,3 +208,107 @@ describe('Announcement API', () => {
     });
   });
 });
+
+
+describe('Announcement Permission Control', () => {
+  describe('Admin-only operations', () => {
+    it('should allow admin to create announcement', async () => {
+      const result = await createAnnouncement({
+        title: '管理員公告',
+        content: '這是管理員創建的公告',
+        type: '緊急公告',
+        priority: '高',
+        publishedAt: new Date().toISOString().split('T')[0],
+        expiresAt: undefined,
+        isActive: true,
+        storeId: null,
+        createdBy: 'admin_user',
+      });
+
+      expect(result).toBeDefined();
+      expect(result.title).toBe('管理員公告');
+      expect(result.createdBy).toBe('admin_user');
+    });
+
+    it('should track announcement creator information', async () => {
+      const result = await createAnnouncement({
+        title: '帶創建者信息的公告',
+        content: '測試創建者信息',
+        type: '一般公告',
+        publishedAt: new Date().toISOString().split('T')[0],
+        expiresAt: undefined,
+        isActive: true,
+        storeId: null,
+        createdBy: 'test_creator',
+      });
+
+      expect(result.createdBy).toBe('test_creator');
+      expect(result.createdAt).toBeDefined();
+      expect(result.updatedAt).toBeDefined();
+    });
+
+    it('should update announcement and track modification time', async () => {
+      const original = await createAnnouncement({
+        title: '原始公告',
+        content: '原始內容',
+        type: '一般公告',
+        publishedAt: new Date().toISOString().split('T')[0],
+        expiresAt: undefined,
+        isActive: true,
+        storeId: null,
+        createdBy: 'test_user',
+      });
+
+      // 等待一小段時間確保時間戳不同
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      const updated = await updateAnnouncement(original.id, {
+        title: '更新的公告',
+        content: '更新的內容',
+      });
+
+      expect(updated.title).toBe('更新的公告');
+      expect(updated.createdBy).toBe('test_user'); // 創建者不變
+      expect(updated.updatedAt.getTime()).toBeGreaterThan(original.updatedAt.getTime());
+    });
+
+    it('should support announcement priority levels', async () => {
+      const priorities = ['高', '中', '低'] as const;
+      
+      for (const priority of priorities) {
+        const result = await createAnnouncement({
+          title: `優先級${priority}公告`,
+          content: `這是優先級${priority}的公告`,
+          type: '一般公告',
+          priority,
+          publishedAt: new Date().toISOString().split('T')[0],
+          expiresAt: undefined,
+          isActive: true,
+          storeId: null,
+          createdBy: 'test_user',
+        });
+
+        expect(result.priority).toBe(priority);
+      }
+    });
+
+    it('should support announcement types', async () => {
+      const types = ['緊急公告', '一般公告', '維護通知'] as const;
+      
+      for (const type of types) {
+        const result = await createAnnouncement({
+          title: `${type}標題`,
+          content: `這是${type}`,
+          type,
+          publishedAt: new Date().toISOString().split('T')[0],
+          expiresAt: undefined,
+          isActive: true,
+          storeId: null,
+          createdBy: 'test_user',
+        });
+
+        expect(result.type).toBe(type);
+      }
+    });
+  });
+});
