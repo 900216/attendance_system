@@ -1029,7 +1029,18 @@ export default function Scheduling() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
           <div className="bg-white rounded-sm shadow-xl max-w-6xl w-full max-h-[90vh] overflow-auto m-4">
             <div className="bg-[#4a6fa5] text-white px-4 py-2 flex items-center justify-between sticky top-0 z-10">
-              <span className="text-sm font-bold">列印預覽 - 門市人員週排班表</span>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold">列印預覽 - 門市人員週排班表</span>
+                <label className="flex items-center gap-2 text-xs">
+                  <input type="checkbox" checked={multiWeekMode} onChange={(e) => setMultiWeekMode(e.target.checked)} className="w-4 h-4" />
+                  <span>多週期列印</span>
+                </label>
+                {multiWeekMode && (
+                  <select value={multiWeekCount} onChange={(e) => setMultiWeekCount(Number(e.target.value))} className="px-2 py-1 text-xs bg-white text-[#4a6fa5] rounded-sm">
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n}週</option>)}
+                  </select>
+                )}
+              </div>
               <div className="flex gap-2">
                 <button onClick={executePrint} className="px-3 py-1 text-xs bg-white text-[#4a6fa5] rounded-sm font-bold hover:bg-gray-100">列印</button>
                 <button onClick={exportToPDF} className="px-3 py-1 text-xs bg-green-500 text-white rounded-sm font-bold hover:bg-green-600">導出PDF</button>
