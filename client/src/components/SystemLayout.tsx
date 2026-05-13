@@ -218,10 +218,10 @@ export default function SystemLayout({
                 className="px-3 py-1.5 text-xs font-medium rounded-t-lg transition-all"
                 style={{
                   background: activeMenu === menu.key
-                    ? 'linear-gradient(180deg, oklch(0.88 0.15 85), oklch(0.92 0.1 85))'
+                    ? 'linear-gradient(180deg, oklch(0.25 0.08 240), oklch(0.2 0.06 260))'
                     : 'transparent',
-                  color: activeMenu === menu.key ? 'oklch(0.25 0.02 260)' : 'oklch(0.5 0.05 260)',
-                  boxShadow: activeMenu === menu.key ? '0 0 12px oklch(0.72 0.22 50 / 40%)' : 'none',
+                  color: activeMenu === menu.key ? 'oklch(0.85 0.15 195)' : 'oklch(0.7 0.1 195)',
+                  boxShadow: activeMenu === menu.key ? '0 0 12px oklch(0.7 0.2 240 / 40%)' : 'none',
                 }}
               >
                 {menu.label}
@@ -229,15 +229,15 @@ export default function SystemLayout({
 
               {/* 子菜單 */}
               {hoveredMenu === menu.key && (
-                <div className="absolute top-full left-0 mt-0 bg-white/95 backdrop-blur-sm border border-yellow-300 rounded-b-lg shadow-lg z-[9999] min-w-max">
+                <div className="absolute top-full left-0 mt-0 bg-[#1a1f3a]/95 backdrop-blur-sm border border-blue-500/30 rounded-b-lg shadow-lg z-[9999] min-w-max">
                   {menu.subItems.filter(canAccessSubMenu).map((subItem, idx) => (
                     <a
                       key={idx}
                       href={subItem.href}
-                      className="block px-4 py-2 text-xs hover:bg-yellow-100 transition-colors whitespace-nowrap"
+                      className="block px-4 py-2 text-xs hover:bg-blue-500/20 transition-colors whitespace-nowrap"
                       style={{
-                        color: activeSubMenu === subItem.href ? 'oklch(0.25 0.02 260)' : 'oklch(0.5 0.05 260)',
-                        borderBottom: idx < menu.subItems.filter(canAccessSubMenu).length - 1 ? '1px solid oklch(0.85 0.12 80)' : 'none',
+                        color: activeSubMenu === subItem.href ? 'oklch(0.85 0.15 195)' : 'oklch(0.7 0.1 195)',
+                        borderBottom: idx < menu.subItems.filter(canAccessSubMenu).length - 1 ? '1px solid oklch(0.2 0.02 240)' : 'none',
                       }}
                     >
                       {subItem.label}
@@ -251,7 +251,7 @@ export default function SystemLayout({
       </header>
 
       {/* 主內容區 */}
-      <main className="relative z-10 flex-1 overflow-auto" style={{ background: 'oklch(0.97 0.08 90)' }}>
+      <main className="relative z-10 flex-1 overflow-auto" style={{ background: 'oklch(0.16 0.02 260)' }}>
         {children}
       </main>
     </div>

@@ -1,3 +1,4 @@
+@import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -39,288 +40,294 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  /* 黃色主題自訂色 */
-  --color-yellow-light: oklch(0.95 0.1 90);
-  --color-yellow-main: oklch(0.88 0.15 85);
-  --color-yellow-medium: oklch(0.82 0.18 80);
-  --color-yellow-dark: oklch(0.75 0.2 75);
-  --color-orange-accent: oklch(0.72 0.22 50);
-  --color-red-accent: oklch(0.65 0.25 25);
-  --color-green-accent: oklch(0.75 0.2 155);
-  --color-text-dark: oklch(0.25 0.02 260);
-  --color-text-light: oklch(0.95 0.01 90);
+  /* 科技風格自訂色 */
+  --color-neon-blue: oklch(0.7 0.2 240);
+  --color-neon-cyan: oklch(0.8 0.18 195);
+  --color-neon-green: oklch(0.75 0.2 155);
+  --color-neon-purple: oklch(0.6 0.25 290);
+  --color-neon-orange: oklch(0.75 0.2 55);
+  --color-neon-pink: oklch(0.7 0.22 350);
+  --color-dark-bg: oklch(0.18 0.025 260);
+  --color-dark-card: oklch(0.22 0.03 260);
+  --color-dark-surface: oklch(0.25 0.035 260);
 }
 
 :root {
-  /* 黃色主題色彩方案 */
-  --primary: oklch(0.72 0.22 50);
+  --primary: oklch(0.65 0.2 240);
   --primary-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.88 0.15 85);
-  --sidebar-primary-foreground: oklch(0.25 0.02 260);
-  --chart-1: oklch(0.72 0.22 50);
-  --chart-2: oklch(0.75 0.2 155);
-  --chart-3: oklch(0.65 0.25 25);
-  --chart-4: oklch(0.7 0.2 240);
-  --chart-5: oklch(0.75 0.2 195);
+  --sidebar-primary: oklch(0.7 0.2 240);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --chart-1: oklch(0.7 0.2 240);
+  --chart-2: oklch(0.8 0.18 195);
+  --chart-3: oklch(0.75 0.2 155);
+  --chart-4: oklch(0.6 0.25 290);
+  --chart-5: oklch(0.75 0.2 55);
   --radius: 0.5rem;
-  
-  /* 背景色 - 淺黃色 */
-  --background: oklch(0.97 0.08 90);
-  --foreground: oklch(0.25 0.02 260);
-  
-  /* 卡片色 - 白色/淺黃色 */
-  --card: oklch(0.99 0.02 90);
-  --card-foreground: oklch(0.25 0.02 260);
-  
-  /* 彈出框 - 白色 */
-  --popover: oklch(0.99 0.02 90);
-  --popover-foreground: oklch(0.25 0.02 260);
-  
-  /* 次要色 - 中黃色 */
-  --secondary: oklch(0.88 0.15 85);
-  --secondary-foreground: oklch(0.25 0.02 260);
-  
-  /* 靜音色 - 淺黃色 */
-  --muted: oklch(0.92 0.1 85);
-  --muted-foreground: oklch(0.5 0.05 260);
-  
-  /* 強調色 - 橙色 */
-  --accent: oklch(0.72 0.22 50);
-  --accent-foreground: oklch(0.98 0 0);
-  
-  /* 破壞性色 - 紅色 */
+  --background: oklch(0.16 0.025 260);
+  --foreground: oklch(0.92 0.01 240);
+  --card: oklch(0.20 0.03 260);
+  --card-foreground: oklch(0.92 0.01 240);
+  --popover: oklch(0.22 0.03 260);
+  --popover-foreground: oklch(0.92 0.01 240);
+  --secondary: oklch(0.25 0.03 260);
+  --secondary-foreground: oklch(0.85 0.01 240);
+  --muted: oklch(0.27 0.025 260);
+  --muted-foreground: oklch(0.65 0.02 240);
+  --accent: oklch(0.7 0.2 195);
+  --accent-foreground: oklch(0.1 0.02 260);
   --destructive: oklch(0.65 0.25 25);
   --destructive-foreground: oklch(0.98 0 0);
-  
-  /* 邊框色 - 淺黃色邊框 */
-  --border: oklch(0.85 0.12 80);
-  
-  /* 輸入框色 - 白色 */
-  --input: oklch(0.99 0.02 90);
-  
-  /* 焦點環色 - 橙色 */
-  --ring: oklch(0.72 0.22 50);
-  
-  /* 側邊欄色 - 淺黃色 */
-  --sidebar: oklch(0.97 0.08 90);
-  --sidebar-foreground: oklch(0.25 0.02 260);
-  --sidebar-accent: oklch(0.88 0.15 85);
-  --sidebar-accent-foreground: oklch(0.25 0.02 260);
-  --sidebar-border: oklch(0.85 0.12 80);
-  --sidebar-ring: oklch(0.72 0.22 50);
+  --border: oklch(0.33 0.04 260);
+  --input: oklch(0.25 0.03 260);
+  --ring: oklch(0.65 0.2 240);
+  --sidebar: oklch(0.17 0.03 260);
+  --sidebar-foreground: oklch(0.9 0.01 240);
+  --sidebar-accent: oklch(0.30 0.04 260);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.33 0.04 260);
+  --sidebar-ring: oklch(0.65 0.2 240);
 }
 
 .dark {
-  /* 深色模式 - 保持黃色主題 */
-  --primary: oklch(0.72 0.22 50);
+  --primary: oklch(0.65 0.2 240);
   --primary-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.88 0.15 85);
-  --sidebar-primary-foreground: oklch(0.25 0.02 260);
-  --background: oklch(0.97 0.08 90);
-  --foreground: oklch(0.25 0.02 260);
-  --card: oklch(0.99 0.02 90);
-  --card-foreground: oklch(0.25 0.02 260);
-  --popover: oklch(0.99 0.02 90);
-  --popover-foreground: oklch(0.25 0.02 260);
-  --secondary: oklch(0.88 0.15 85);
-  --secondary-foreground: oklch(0.25 0.02 260);
-  --muted: oklch(0.92 0.1 85);
-  --muted-foreground: oklch(0.5 0.05 260);
-  --accent: oklch(0.72 0.22 50);
-  --accent-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.7 0.2 240);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --background: oklch(0.16 0.025 260);
+  --foreground: oklch(0.92 0.01 240);
+  --card: oklch(0.20 0.03 260);
+  --card-foreground: oklch(0.92 0.01 240);
+  --popover: oklch(0.22 0.03 260);
+  --popover-foreground: oklch(0.92 0.01 240);
+  --secondary: oklch(0.25 0.03 260);
+  --secondary-foreground: oklch(0.85 0.01 240);
+  --muted: oklch(0.27 0.025 260);
+  --muted-foreground: oklch(0.65 0.02 240);
+  --accent: oklch(0.7 0.2 195);
+  --accent-foreground: oklch(0.1 0.02 260);
   --destructive: oklch(0.65 0.25 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.85 0.12 80);
-  --input: oklch(0.99 0.02 90);
-  --ring: oklch(0.72 0.22 50);
-  --sidebar: oklch(0.97 0.08 90);
-  --sidebar-foreground: oklch(0.25 0.02 260);
-  --sidebar-accent: oklch(0.88 0.15 85);
-  --sidebar-accent-foreground: oklch(0.25 0.02 260);
-  --sidebar-border: oklch(0.85 0.12 80);
-  --sidebar-ring: oklch(0.72 0.22 50);
+  --border: oklch(0.33 0.04 260);
+  --input: oklch(0.25 0.03 260);
+  --ring: oklch(0.65 0.2 240);
+  --chart-1: oklch(0.7 0.2 240);
+  --chart-2: oklch(0.8 0.18 195);
+  --chart-3: oklch(0.75 0.2 155);
+  --chart-4: oklch(0.6 0.25 290);
+  --chart-5: oklch(0.75 0.2 55);
+  --sidebar: oklch(0.17 0.03 260);
+  --sidebar-foreground: oklch(0.9 0.01 240);
+  --sidebar-accent: oklch(0.30 0.04 260);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.33 0.04 260);
+  --sidebar-ring: oklch(0.65 0.2 240);
 }
 
 @layer base {
   * {
-    border-color: var(--border);
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-family: 'Noto Sans TC', 'Orbitron', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
   body {
-    background: var(--background);
-    color: var(--foreground);
-  }
-  
-  /* 表格行交替色 */
-  tbody tr:nth-child(odd) {
-    background: oklch(0.99 0.02 90);
-  }
-  tbody tr:nth-child(even) {
-    background: oklch(0.97 0.08 90);
-  }
-  
-  /* 表格邊框 */
-  table {
-    border-collapse: collapse;
-  }
-  table th {
-    background: oklch(0.92 0.1 85);
-    color: oklch(0.25 0.02 260);
-    border-color: oklch(0.85 0.12 80);
-  }
-  table td {
-    border-color: oklch(0.85 0.12 80);
+    @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, oklch(0.25 0.08 240 / 30%) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, oklch(0.23 0.06 290 / 20%) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, oklch(0.20 0.05 195 / 15%) 0%, transparent 50%);
+    background-attachment: fixed;
   }
 }
 
 @layer components {
   .container {
-    max-width: 100%;
+    width: 100%;
     margin-left: auto;
     margin-right: auto;
     padding-left: 1rem;
     padding-right: 1rem;
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
   }
 
   .flex {
-    display: flex;
-    min-width: 0;
     min-height: 0;
+    min-width: 0;
   }
 
-  .button-primary {
-    background: oklch(0.72 0.22 50);
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    transition: background-color 0.2s;
-  }
-  .button-primary:hover {
-    background: oklch(0.68 0.25 45);
+  @media (min-width: 640px) {
+    .container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
   }
 
-  .button-secondary {
-    background: oklch(0.92 0.1 85);
-    color: oklch(0.25 0.02 260);
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    transition: background-color 0.2s;
-  }
-  .button-secondary:hover {
-    background: oklch(0.88 0.15 85);
+  @media (min-width: 1024px) {
+    .container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+      max-width: 1280px;
+    }
   }
 
-  .button-danger {
-    background: oklch(0.65 0.25 25);
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    transition: background-color 0.2s;
+  /* 科技風格霓虹發光效果 */
+  .neon-glow-blue {
+    box-shadow: 0 0 5px oklch(0.7 0.2 240 / 40%), 0 0 20px oklch(0.7 0.2 240 / 20%), inset 0 0 5px oklch(0.7 0.2 240 / 10%);
   }
-  .button-danger:hover {
-    background: oklch(0.60 0.28 20);
+  .neon-glow-cyan {
+    box-shadow: 0 0 5px oklch(0.8 0.18 195 / 40%), 0 0 20px oklch(0.8 0.18 195 / 20%), inset 0 0 5px oklch(0.8 0.18 195 / 10%);
   }
-
-  .button-success {
-    background: oklch(0.75 0.2 155);
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    transition: background-color 0.2s;
+  .neon-glow-green {
+    box-shadow: 0 0 5px oklch(0.75 0.2 155 / 40%), 0 0 20px oklch(0.75 0.2 155 / 20%), inset 0 0 5px oklch(0.75 0.2 155 / 10%);
   }
-  .button-success:hover {
-    background: oklch(0.70 0.22 150);
+  .neon-glow-purple {
+    box-shadow: 0 0 5px oklch(0.6 0.25 290 / 40%), 0 0 20px oklch(0.6 0.25 290 / 20%), inset 0 0 5px oklch(0.6 0.25 290 / 10%);
   }
-
-  .card-yellow {
-    background: oklch(0.99 0.02 90);
-    border: 2px solid oklch(0.85 0.12 80);
-    border-radius: 0.5rem;
-    padding: 1rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  .neon-text-blue {
+    color: oklch(0.75 0.2 240);
+    text-shadow: 0 0 8px oklch(0.7 0.2 240 / 60%), 0 0 20px oklch(0.7 0.2 240 / 30%);
+  }
+  .neon-text-cyan {
+    color: oklch(0.85 0.18 195);
+    text-shadow: 0 0 8px oklch(0.8 0.18 195 / 60%), 0 0 20px oklch(0.8 0.18 195 / 30%);
+  }
+  .neon-text-green {
+    color: oklch(0.8 0.2 155);
+    text-shadow: 0 0 8px oklch(0.75 0.2 155 / 60%), 0 0 20px oklch(0.75 0.2 155 / 30%);
   }
 
-  .input-yellow {
-    background: oklch(0.99 0.02 90);
-    border: 2px solid oklch(0.85 0.12 80);
-    border-radius: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    color: oklch(0.25 0.02 260);
+  /* 科技風格卡片 */
+  .tech-card {
+    background: oklch(0.20 0.03 260 / 80%);
+    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 10%), inset 0 1px 0 oklch(1 0 0 / 5%);
   }
-  .input-yellow::placeholder {
-    color: oklch(0.6 0.05 260);
-  }
-
-  .badge-yellow {
-    background: oklch(0.92 0.1 85);
-    color: oklch(0.25 0.02 260);
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 500;
+  .tech-card:hover {
+    border-color: oklch(0.5 0.12 240 / 60%);
+    box-shadow: 0 0 20px oklch(0.7 0.2 240 / 20%), inset 0 1px 0 oklch(1 0 0 / 8%);
   }
 
-  .badge-orange {
-    background: oklch(0.88 0.15 55);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 500;
+  /* 科技風格按鈕 */
+  .tech-btn {
+    background: linear-gradient(135deg, oklch(0.25 0.05 240) 0%, oklch(0.2 0.04 260) 100%);
+    border: 1px solid oklch(0.4 0.1 240 / 60%);
+    color: oklch(0.85 0.08 240);
+    transition: all 0.2s ease;
+  }
+  .tech-btn:hover {
+    background: linear-gradient(135deg, oklch(0.3 0.08 240) 0%, oklch(0.25 0.06 260) 100%);
+    border-color: oklch(0.6 0.15 240 / 80%);
+    box-shadow: 0 0 12px oklch(0.7 0.2 240 / 30%);
+    color: oklch(0.95 0.02 240);
+  }
+  .tech-btn-primary {
+    background: linear-gradient(135deg, oklch(0.5 0.18 240) 0%, oklch(0.4 0.2 260) 100%);
+    border: 1px solid oklch(0.6 0.2 240 / 70%);
+    color: oklch(0.98 0 0);
+    text-shadow: 0 0 6px oklch(0.7 0.2 240 / 40%);
+  }
+  .tech-btn-primary:hover {
+    background: linear-gradient(135deg, oklch(0.55 0.2 240) 0%, oklch(0.45 0.22 260) 100%);
+    box-shadow: 0 0 18px oklch(0.7 0.2 240 / 50%);
+  }
+  .tech-btn-cyan {
+    background: linear-gradient(135deg, oklch(0.45 0.15 195) 0%, oklch(0.35 0.12 210) 100%);
+    border: 1px solid oklch(0.6 0.18 195 / 70%);
+    color: oklch(0.98 0 0);
+  }
+  .tech-btn-cyan:hover {
+    background: linear-gradient(135deg, oklch(0.5 0.18 195) 0%, oklch(0.4 0.15 210) 100%);
+    box-shadow: 0 0 18px oklch(0.8 0.18 195 / 40%);
   }
 
-  .badge-red {
-    background: oklch(0.82 0.18 25);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 500;
+  /* 科技風格表格 */
+  .tech-table {
+    border: 1px solid oklch(0.3 0.05 240 / 60%);
+    background: oklch(0.18 0.025 260 / 90%);
+  }
+  .tech-table th {
+    background: linear-gradient(180deg, oklch(0.25 0.05 240) 0%, oklch(0.20 0.04 260) 100%);
+    border-bottom: 2px solid oklch(0.5 0.15 240 / 50%);
+    color: oklch(0.85 0.1 240);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tech-table td {
+    border-bottom: 1px solid oklch(0.30 0.03 260 / 50%);
+    color: oklch(0.85 0.02 240);
+  }
+  .tech-table tr:hover td {
+    background: oklch(0.25 0.04 240 / 40%);
   }
 
-  .badge-green {
-    background: oklch(0.85 0.15 155);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 500;
+  /* 科技風格輸入框 */
+  .tech-input {
+    background: oklch(0.20 0.03 260 / 80%);
+    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    color: oklch(0.9 0.02 240);
+    transition: all 0.2s ease;
+  }
+  .tech-input:focus {
+    border-color: oklch(0.6 0.18 240);
+    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 30%);
+    outline: none;
+  }
+  .tech-input::placeholder {
+    color: oklch(0.5 0.03 240);
   }
 
-  .alert-yellow {
-    background: oklch(0.92 0.1 85);
-    color: oklch(0.25 0.02 260);
-    border: 2px solid oklch(0.85 0.12 80);
-    border-radius: 0.5rem;
-    padding: 1rem;
-    margin-bottom: 1rem;
+  /* 科技風格選擇框 */
+  .tech-select {
+    background: oklch(0.20 0.03 260 / 80%);
+    border: 1px solid oklch(0.35 0.06 240 / 50%);
+    color: oklch(0.9 0.02 240);
+  }
+  .tech-select:focus {
+    border-color: oklch(0.6 0.18 240);
+    box-shadow: 0 0 10px oklch(0.7 0.2 240 / 30%);
   }
 
-  .section-header h2 {
-    font-size: 1.125rem;
-    font-weight: 700;
+  /* 動態掃描線效果 */
+  .scanline::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, oklch(0.8 0.18 195 / 60%), transparent);
+    animation: scanline 3s ease-in-out infinite;
+  }
+  @keyframes scanline {
+    0%, 100% { top: 0; opacity: 0; }
+    50% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
   }
 
-  .form-label {
-    border-color: oklch(0.85 0.12 80);
+  /* 脈衝動畫 */
+  @keyframes pulse-neon {
+    0%, 100% { box-shadow: 0 0 5px oklch(0.7 0.2 240 / 30%); }
+    50% { box-shadow: 0 0 20px oklch(0.7 0.2 240 / 60%), 0 0 40px oklch(0.7 0.2 240 / 20%); }
+  }
+  .pulse-neon {
+    animation: pulse-neon 2s ease-in-out infinite;
   }
 
-  .form-value {
-    color: oklch(0.25 0.02 260);
+  /* 漸層邊框 */
+  .gradient-border {
+    position: relative;
   }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .bg-yellow-theme {
-    background: oklch(0.97 0.08 90);
-  }
-
-  .text-light {
-    color: oklch(0.6 0.05 260);
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, oklch(0.7 0.2 240), oklch(0.8 0.18 195), oklch(0.75 0.2 155));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
 }
