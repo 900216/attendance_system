@@ -124,7 +124,7 @@ export default function Dashboard() {
         {/* ZONE/門市選擇區域 */}
         <div className="tech-card rounded-lg p-4">
           <div className="flex items-center gap-4 flex-wrap">
-            <label className="text-xs font-medium" style={{ color: 'oklch(0.7 0.1 195)' }}>ZONE：</label>
+            <label className="text-xs font-medium text-dark">ZONE：</label>
             <select
               value={selectedZone}
               onChange={(e) => setSelectedZone(e.target.value)}
@@ -132,7 +132,7 @@ export default function Dashboard() {
             >
               {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
             </select>
-            <label className="text-xs font-medium" style={{ color: 'oklch(0.7 0.1 195)' }}>區：</label>
+            <label className="text-xs font-medium text-dark">區：</label>
             <select className="text-xs rounded-md px-3 py-1.5 tech-select">
               {filteredStores.length > 0 ? (
                 Array.from(new Set(filteredStores.map(s => s.district || ''))).filter(Boolean).map(d => (
@@ -140,7 +140,7 @@ export default function Dashboard() {
                 ))
               ) : <option>全部</option>}
             </select>
-            <label className="text-xs font-medium" style={{ color: 'oklch(0.7 0.1 195)' }}>門市：</label>
+            <label className="text-xs font-medium text-dark">門市：</label>
             <select
               value={selectedStore}
               onChange={(e) => setSelectedStore(e.target.value)}
@@ -155,11 +155,11 @@ export default function Dashboard() {
         <div className="tech-card rounded-lg overflow-hidden">
           <div className="px-4 py-2.5 flex items-center justify-between"
             style={{
-              background: 'linear-gradient(90deg, oklch(0.2 0.06 240) 0%, oklch(0.16 0.04 260) 100%)',
-              borderBottom: '1px solid oklch(0.4 0.1 240 / 40%)',
+              background: 'linear-gradient(90deg, oklch(0.88 0.15 85) 0%, oklch(0.92 0.1 85) 100%)',
+              borderBottom: '1px solid oklch(0.82 0.18 80)',
             }}>
-            <h2 className="text-sm font-bold neon-text-cyan">工作清單列表</h2>
-            <div className="w-2 h-2 rounded-full" style={{ background: 'oklch(0.75 0.2 155)', boxShadow: '0 0 8px oklch(0.75 0.2 155 / 60%)' }} />
+            <h2 className="text-sm font-bold text-dark">工作清單列表</h2>
+            <div className="w-2 h-2 rounded-full" style={{ background: 'oklch(0.72 0.22 50)', boxShadow: '0 0 8px oklch(0.72 0.22 50 / 60%)' }} />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs tech-table">
@@ -175,20 +175,18 @@ export default function Dashboard() {
                 {workItems.map((item) => (
                   <tr key={item.id} className="cursor-pointer transition-all"
                     onClick={() => { if (item.category === '排班作業') setLocation('/scheduling'); }}>
-                    <td className="px-3 py-2.5" style={{ borderRight: '1px solid oklch(0.25 0.03 260 / 40%)' }}>
-                      <span className="cursor-pointer hover:underline" style={{ color: 'oklch(0.75 0.18 195)' }}>
+                    <td className="px-3 py-2.5" style={{ borderRight: '1px solid oklch(0.85 0.12 80)' }}>
+                      <span className="cursor-pointer hover:underline text-dark">
                         {item.title}{item.dateRange && `(${item.dateRange})`}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5" style={{ borderRight: '1px solid oklch(0.25 0.03 260 / 40%)' }}>{item.category}</td>
-                    <td className="px-3 py-2.5 font-mono" style={{ borderRight: '1px solid oklch(0.25 0.03 260 / 40%)' }}>{item.date}</td>
+                    <td className="px-3 py-2.5" style={{ borderRight: '1px solid oklch(0.85 0.12 80)' }}>{item.category}</td>
+                    <td className="px-3 py-2.5 font-mono" style={{ borderRight: '1px solid oklch(0.85 0.12 80)' }}>{item.date}</td>
                     <td className="px-3 py-2.5">
                       {item.status === '未完成' ? (
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold"
                           style={{
-                            background: 'oklch(0.3 0.08 55 / 40%)',
-                            color: 'oklch(0.85 0.15 55)',
-                            border: '1px solid oklch(0.6 0.15 55 / 40%)',
+                            background: 'oklch(0.92 0.1 85)',                            color: 'oklch(0.85 0.15 55)',                          borderTop: '1px solid oklch(0.85 0.12 80)',
                             boxShadow: '0 0 6px oklch(0.75 0.2 55 / 20%)',
                           }}>
                           ⚡ {item.status}
@@ -196,9 +194,9 @@ export default function Dashboard() {
                       ) : (
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold"
                           style={{
-                            background: 'oklch(0.25 0.06 155 / 40%)',
-                            color: 'oklch(0.8 0.15 155)',
-                            border: '1px solid oklch(0.5 0.12 155 / 40%)',
+                            background: 'oklch(0.92 0.1 85)',
+                            color: 'oklch(0.25 0.02 260)',
+                            border: '1px solid oklch(0.85 0.12 80)',
                           }}>
                           ✓ {item.status}
                         </span>
@@ -215,10 +213,10 @@ export default function Dashboard() {
         <div className="tech-card rounded-lg overflow-hidden">
           <div className="px-4 py-2.5 flex items-center justify-between"
             style={{
-              background: 'linear-gradient(90deg, oklch(0.22 0.08 240) 0%, oklch(0.18 0.06 260) 100%)',
-              borderBottom: '2px solid oklch(0.5 0.15 240 / 50%)',
+              background: 'linear-gradient(90deg, oklch(0.88 0.15 85) 0%, oklch(0.92 0.1 85) 100%)',
+              borderBottom: '2px solid oklch(0.82 0.18 80)',
             }}>
-            <h2 className="text-sm font-bold neon-text-blue">正職國定假日表（依行政院人事行政總處公告）</h2>
+            <h2 className="text-sm font-bold text-dark">正職國定假日表（依行政院人事行政總處公告）</h2>
             <div className="flex gap-2">
               <button onClick={() => { const d = new Date(currentMonth); d.setMonth(d.getMonth() - 3); setCurrentMonth(d); }}
                 className="px-3 py-1 text-[10px] rounded-md tech-btn">◀ 前三月</button>
@@ -239,23 +237,23 @@ export default function Dashboard() {
               return (
                 <div key={mi} className="rounded-lg overflow-hidden"
                   style={{
-                    border: isCurrentMonth ? '1px solid oklch(0.5 0.15 240 / 60%)' : '1px solid oklch(0.3 0.05 260 / 50%)',
-                    boxShadow: isCurrentMonth ? '0 0 15px oklch(0.7 0.2 240 / 15%)' : 'none',
+                    border: isCurrentMonth ? '1px solid oklch(0.82 0.18 80)' : '1px solid oklch(0.85 0.12 80)',
+                    boxShadow: isCurrentMonth ? '0 0 15px oklch(0.72 0.22 50 / 15%)' : 'none',
                   }}>
                   <div className="text-center py-2 text-xs font-bold"
                     style={{
                       background: isCurrentMonth
-                        ? 'linear-gradient(90deg, oklch(0.35 0.15 240), oklch(0.3 0.12 260))'
-                        : 'oklch(0.18 0.03 260)',
-                      color: isCurrentMonth ? 'oklch(0.95 0.02 195)' : 'oklch(0.7 0.06 240)',
+                        ? 'linear-gradient(90deg, oklch(0.88 0.15 85), oklch(0.92 0.1 85))'
+                        : 'oklch(0.97 0.08 90)',
+                      color: isCurrentMonth ? 'oklch(0.25 0.02 260)' : 'oklch(0.5 0.05 260)',
                       textShadow: isCurrentMonth ? '0 0 10px oklch(0.8 0.18 195 / 50%)' : 'none',
-                      borderBottom: '1px solid oklch(0.3 0.05 240 / 40%)',
+                      borderBottom: '1px solid oklch(0.85 0.12 80)',
                     }}>
                     {year}年{month + 1}月
                   </div>
-                  <table className="w-full text-[10px]" style={{ background: 'oklch(0.13 0.025 260)' }}>
+                  <table className="w-full text-[10px]" style={{ background: 'oklch(0.99 0.02 90)' }}>
                     <thead>
-                      <tr style={{ background: 'oklch(0.17 0.03 260)' }}>
+                      <tr style={{ background: 'oklch(0.97 0.08 90)' }}>
                         {['日', '一', '二', '三', '四', '五', '六'].map((d) => (
                           <th key={d} className="py-1.5 text-center font-semibold"
                             style={{ color: d === '六' || d === '日' ? 'oklch(0.7 0.2 25)' : 'oklch(0.65 0.06 240)' }}>
@@ -283,7 +281,7 @@ export default function Dashboard() {
                               textEl = (
                                 <div className="w-6 h-6 rounded-full flex items-center justify-center mx-auto text-[10px] font-bold"
                                   style={{
-                                    background: 'linear-gradient(135deg, oklch(0.5 0.18 195), oklch(0.4 0.15 240))',
+                                    background: 'linear-gradient(135deg, oklch(0.75 0.2 155), oklch(0.72 0.22 50))',
                                     color: 'white',
                                     boxShadow: '0 0 10px oklch(0.8 0.18 195 / 60%)',
                                   }}>
@@ -294,7 +292,7 @@ export default function Dashboard() {
                               textEl = (
                                 <div className="w-6 h-6 rounded-full flex items-center justify-center mx-auto text-[10px] font-bold"
                                   style={{
-                                    background: 'linear-gradient(135deg, oklch(0.5 0.22 25), oklch(0.4 0.2 15))',
+                                    background: 'linear-gradient(135deg, oklch(0.72 0.22 50), oklch(0.65 0.25 25))',
                                     color: 'white',
                                     boxShadow: '0 0 10px oklch(0.65 0.25 25 / 50%)',
                                   }}>
@@ -318,11 +316,11 @@ export default function Dashboard() {
                     </tbody>
                   </table>
                   {monthHolidays.length > 0 && (
-                    <div className="px-2 py-2" style={{ background: 'oklch(0.15 0.04 25 / 30%)', borderTop: '1px solid oklch(0.3 0.06 25 / 30%)' }}>
+                    <div className="px-2 py-2" style={{ background: 'oklch(0.92 0.1 85)', borderTop: '1px solid oklch(0.85 0.12 80)' }}>
                       {monthHolidays.map((h, i) => (
                         <div key={i} className="flex items-center gap-1.5 text-[9px] leading-relaxed">
                           <span className="inline-block w-2 h-2 rounded-full shrink-0"
-                            style={{ background: 'oklch(0.65 0.25 25)', boxShadow: '0 0 4px oklch(0.65 0.25 25 / 60%)' }} />
+                            style={{ background: 'oklch(0.72 0.22 50)', boxShadow: '0 0 4px oklch(0.72 0.22 50 / 60%)' }} />
                           <span style={{ color: 'oklch(0.8 0.08 25)' }}>
                             {h.date.split('-')[1]}/{h.date.split('-')[2]} {h.name}
                           </span>
@@ -337,16 +335,16 @@ export default function Dashboard() {
 
           {/* 圖例說明 */}
           <div className="px-4 pb-3 flex items-center gap-6 text-[10px] pt-2 mx-4"
-            style={{ borderTop: '1px solid oklch(0.3 0.05 240 / 30%)' }}>
+            style={{ borderTop: '1px solid oklch(0.85 0.12 80)' }}>
             <span className="font-semibold" style={{ color: 'oklch(0.7 0.08 240)' }}>圖例：</span>
             <span className="flex items-center gap-1.5">
               <span className="inline-block w-4 h-4 rounded-full text-white text-[8px] flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, oklch(0.5 0.22 25), oklch(0.4 0.2 15))', boxShadow: '0 0 6px oklch(0.65 0.25 25 / 40%)' }}>1</span>
+                style={{ background: 'linear-gradient(135deg, oklch(0.72 0.22 50), oklch(0.65 0.25 25))', boxShadow: '0 0 6px oklch(0.72 0.22 50 / 40%)' }}>1</span>
               <span style={{ color: 'oklch(0.75 0.08 25)' }}>國定假日</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="inline-block w-4 h-4 rounded-full text-white text-[8px] flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, oklch(0.5 0.18 195), oklch(0.4 0.15 240))', boxShadow: '0 0 6px oklch(0.8 0.18 195 / 40%)' }}>1</span>
+                style={{ background: 'linear-gradient(135deg, oklch(0.75 0.2 155), oklch(0.72 0.22 50))', boxShadow: '0 0 6px oklch(0.75 0.2 155 / 40%)' }}>1</span>
               <span style={{ color: 'oklch(0.75 0.1 195)' }}>今日</span>
             </span>
             <span className="flex items-center gap-1.5">
@@ -360,10 +358,10 @@ export default function Dashboard() {
         <div className="tech-card rounded-lg overflow-hidden">
           <div className="px-4 py-2.5 flex items-center justify-between"
             style={{
-              background: 'linear-gradient(90deg, oklch(0.2 0.06 240) 0%, oklch(0.16 0.04 260) 100%)',
-              borderBottom: '1px solid oklch(0.4 0.1 240 / 40%)',
+              background: 'linear-gradient(90deg, oklch(0.88 0.15 85) 0%, oklch(0.92 0.1 85) 100%)',
+              borderBottom: '1px solid oklch(0.82 0.18 80)',
             }}>
-            <h2 className="text-sm font-bold neon-text-cyan">{currentYear} 年度國定假日一覽表（依行政院人事行政總處公告）</h2>
+            <h2 className="text-sm font-bold text-dark">{currentYear} 年度國定假日一覽表（依行政院人事行政總處公告）</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs tech-table">
@@ -386,19 +384,17 @@ export default function Dashboard() {
 
                   return (
                     <tr key={idx} style={{ opacity: isPast ? 0.5 : 1 }}>
-                      <td className="px-3 py-2 text-center font-mono" style={{ color: 'oklch(0.55 0.06 240)', borderRight: '1px solid oklch(0.25 0.03 260 / 40%)' }}>{idx + 1}</td>
-                      <td className="px-3 py-2" style={{ borderRight: '1px solid oklch(0.25 0.03 260 / 40%)' }}>
+                      <td className="px-3 py-2 text-center font-mono" style={{ color: 'oklch(0.25 0.02 260)', borderRight: '1px solid oklch(0.85 0.12 80)' }}>{idx + 1}</td>
+                      <td className="px-3 py-2" style={{ borderRight: '1px solid oklch(0.85 0.12 80)' }}>
                         <span className="font-medium" style={{
                           color: isSubstitute ? 'oklch(0.8 0.15 55)' : 'oklch(0.75 0.2 25)',
                           textShadow: isSubstitute ? 'none' : '0 0 6px oklch(0.65 0.25 25 / 30%)',
                         }}>
                           {h.name}
                         </span>
+                                           <td className="px-3 py-2 text-center font-mono" style={{ borderRight: '1px solid oklch(0.85 0.12 80)', color: 'oklch(0.25 0.02 260)' }}>{idx + 1}</td>                  {h.date.replace(/-/g, '/')}
                       </td>
-                      <td className="px-3 py-2 text-center font-mono" style={{ borderRight: '1px solid oklch(0.25 0.03 260 / 40%)', color: 'oklch(0.8 0.05 240)' }}>
-                        {h.date.replace(/-/g, '/')}
-                      </td>
-                      <td className="px-3 py-2 text-center" style={{ borderRight: '1px solid oklch(0.25 0.03 260 / 40%)' }}>
+                      <td className="px-3 py-2 text-center" style={{ borderRight: '1px solid oklch(0.85 0.12 80)' }}>
                         <span style={{ color: dow === 0 || dow === 6 ? 'oklch(0.7 0.2 25)' : 'oklch(0.75 0.05 240)', fontWeight: dow === 0 || dow === 6 ? 700 : 400 }}>
                           星期{dayNames[dow]}
                         </span>
@@ -414,7 +410,7 @@ export default function Dashboard() {
             </table>
           </div>
           <div className="px-4 py-2.5 text-[10px]"
-            style={{ borderTop: '1px solid oklch(0.3 0.05 240 / 30%)', background: 'oklch(0.12 0.025 260 / 60%)', color: 'oklch(0.55 0.06 240)' }}>
+            style={{ borderTop: '1px solid oklch(0.85 0.12 80)', background: 'oklch(0.92 0.1 85)', color: 'oklch(0.25 0.02 260)' }}>
             <p>※ 依據《勞動基準法》第37條及《紀念日及節日實施辦法》，國定假日出勤應加倍發給工資。</p>
             <p>※ 國定假日遇週六提前至週五補假，遇週日順延至週一補假。</p>
             <p>※ 正職員工於國定假日出勤，工資應加倍發給（原有工資照給外，再加發一日工資）。</p>
