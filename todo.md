@@ -273,3 +273,19 @@
 - [x] 更新設計指南文檔
 - [x] 記錄所有使用的色彩值
 - [x] 創建色彩調色板文檔
+
+
+## 新需求 - 修復 Tailwind 警告
+
+### Tailwind 粗高修復
+- [x] 移除所有 bg-white 的使用，改用 oklch 顏色值
+- [x] 移除所有 @apply 的間距項目（px-、py-、p- 等）
+- [x] 移除所有 @apply 的顏色項目（text-gray-、border-yellow- 等）
+- [x] 移除所有 @apply 的佈局項目（flex、min-w-0 等）
+- [x] 修復所有 index.css 中的格式上的錯誤
+
+### 構建驗證
+- [x] 產生環境構建成功（pnpm build 成功）
+- [x] 所有 77 個單元測試通過
+- [x] TypeScript 編譯無錯誤
+- [x] 開發服務器正常運行
